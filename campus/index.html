@@ -102,6 +102,21 @@ body:has(.ownerLift) .note{margin:6px 0 12px}
 .ownerLift #moment .pair div{padding:10px}
 .ownerLift summary{padding:12px 0;cursor:pointer;color:#35516b}
 .compact .ownerLift #peakLink{background:transparent;font-size:15px}
+body:has(.journey) h1{font-size:clamp(21px,4vw,28px);margin:12px 0}
+.compact .journey{border:0;padding:20px;border-radius:18px}
+.journey h2{display:none}
+.journey .actions{margin:0 0 22px}
+.journey small{color:#445d72;font-size:14px}
+.journey #estimate{font-size:30px;letter-spacing:-.04em;color:#10384a}
+#journeySummary{display:block}
+.segments{height:12px;margin:15px 0;background:#007869;border-radius:12px;overflow:hidden}
+.segments div{background:#315888;height:100%;border-right:2px solid white}
+.legs{display:flex;gap:20px;flex-wrap:wrap}
+.legs div{flex:auto;color:#315888}
+.legs div+div{color:#006d60}
+.legs strong{font-size:20px;color:inherit}
+.journey p{font-size:15px;color:#415974}
+.journey summary{padding:12px 0;border-top:1px solid #dae4e8;cursor:pointer;color:#355471}
 </style>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true">
 <symbol id="person" viewBox="0 0 10 16"><circle cx="5" cy="2.5" r="2.3"/><path d="M1 10V7Q1 5 5 5T9 7V10H8V8H7V16H5.5V11H4.5V16H3V8H2V10Z"/></symbol>
@@ -394,13 +409,30 @@ function rolePage(){
   floor.value=chooseFloor()
   if(mode==='guest'){
    trip.querySelectorAll('p,.pair').forEach(el=>el.remove())
-   trip.insertAdjacentHTML('beforeend','<p>해당 층 승객의 평균 탑승 대기</p><strong class="big" id="estimate" role="status"></strong><div id="waitCompare"></div><p>출근 시간대 모의 기록입니다. 현재 도착 예정 시간은 제공하지 않습니다.</p>')
+   document.querySelector('h1').textContent='목적층까지 얼마나 걸릴까요?'
+   document.querySelector('.note').textContent='출근 시간 모의 기록 · 실시간 도착 안내가 아닙니다.'
+   view.classList.add('journey')
+   const trips=[false,true].map(z=>simulate(180,42,z,true,false,3600).history)
+   const duration=seconds=>{
+    const n=Math.round(seconds)
+    return (n>=60?Math.floor(n/60)+'분 ':'')+(n%60||!n?n%60+'초':'')
+   }
+   trip.insertAdjacentHTML('beforeend','<section id="journeySummary" aria-live="polite"></section><details id="policies"><summary>배차 방식별 평균 대기 비교</summary><div id="waitCompare"></div><p>같은 승객이 모두 내릴 때까지 계산했습니다. 평균은 각각 초 단위로 반올림합니다. 배차 방식은 건물에서 정합니다.</p></details>')
    floor.onchange=()=>{
-    const row=simulate.destination(runs[1],+floor.value)
-    const baseline=simulate.destination(runs[0],+floor.value)
-    const max=Math.max(1,baseline.mean||0,row.mean||0)
-    get('waitCompare').innerHTML=[baseline,row].map((r,i)=>`<div style="margin:12px 0">${i?'구역 우선':'도착순'} · ${r.count?Math.round(r.mean)+'초'+(r.waiting?' 이상':''):'표본 없음'}<div style="background:#e6edf3;border-radius:7px"><div style="width:${100*(r.mean||0)/max}%;background:${i?'#007961':'#607993'};height:12px;border-radius:7px"></div></div></div>`).join('')
-    get('estimate').textContent=row.count?row.mean.toFixed(0)+'초'+(row.waiting?' 이상':''):'표본 없음'
+    const riders=trips.map(a=>a.filter(p=>p.f===+floor.value))
+    const box=get('journeySummary')
+    get('policies').hidden=!riders[1].length
+    if(!riders[1].length){box.textContent='선택한 층의 모의 기록이 없습니다.';return}
+    const mean=(a,fn)=>a.reduce((sum,p)=>sum+fn(p),0)/a.length
+    const waits=riders.map(a=>mean(a,p=>p.boarded-p.t))
+    const ride=mean(riders[1],p=>p.delivered-p.boarded)
+    const total=waits[1]+ride
+    const values=riders[1].map(p=>p.delivered-p.t)
+    box.innerHTML='<small>1층 → '+floor.value+'층 · 구역 우선 배차</small><strong id="estimate">평균 '+duration(total)+'</strong>'+
+     '<div class="segments" aria-hidden="true"><div style="width:'+100*waits[1]/total+'%"></div></div>'+
+     '<div class="legs"><div>로비 대기<strong>'+duration(waits[1])+'</strong></div><div>탑승 후 이동<strong>'+duration(ride)+'</strong></div></div>'+
+     '<p>모의 승객 '+values.length+'명 · 총 소요 시간<br>'+duration(Math.min(...values))+' ~ '+duration(Math.max(...values))+'</p>'
+    get('waitCompare').innerHTML=waits.map((v,i)=>'<p>'+(i?'구역 우선':'도착순')+' · '+duration(v)+'</p>').join('')
    }
   }else{
    trip.insertAdjacentHTML('beforeend','<div class="actions"><a id="repeat">자주 가는 층</a><a id="visit" target="_blank" rel="noopener">방문객 화면 열기 ↗</a></div><p>자주 가는 층 링크를 즐겨찾기에 추가하면 다음에도 같은 층으로 열립니다.</p>')
