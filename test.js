@@ -14,3 +14,94 @@ for(let n of [0,180,450,900])for(let z of [false,true]){
  console.log(n,z,q,p95,bins)
 }
 assert(!simulate(180,42,true,false).some(s=>s.cars.some(c=>!c[1].endsWith('명'))))
+
+for(const zoned of [false,true]){
+ const run=simulate(900,42,zoned)
+ const {board,q,p95,bins}=run.at(-1)
+ assert.deepEqual([board,q,p95,bins],zoned?[188,712,517,[8,15,15,150]]:[178,722,512,[8,10,20,140]])
+ for(const job of ['로봇','화물']){
+  const trip=run.flatMap(s=>s.cabins.filter(c=>c.job===job))
+  assert.deepEqual([...new Set(trip.map(c=>c.phase))],['상차','상승','하역','복귀'])
+  assert.equal(trip.filter(c=>c.phase==='하역').length,job==='로봇'?12:35)
+ }
+ for(const [t,s] of run.entries()){
+  assert.equal(s.t,t)
+  assert.equal(s.arr,s.q+s.cabins.reduce((n,c)=>n+c.count,0)+s.done)
+  assert.equal(s.done,s.exits.reduce((a,b)=>a+b))
+  for(const [i,c] of s.cabins.entries()){
+   assert(c.position>=1&&c.position<=16)
+   if(c.job)assert.equal(c.count,0)
+   const delta=c.count-(run[t-1]?.cabins[i].count??0)
+   if(delta>0)assert(c.phase==='탑승'&&c.position===1)
+   if(delta<0)assert(c.phase==='하차'&&c.off===-delta&&c.position>1)
+  }
+ }
+}
+
+// Reconstruct each cohort independently from passenger timestamps.
+for(const n of [0,180,450,900]){
+ const runs=[false,true].map(z=>simulate(n,42,z))
+ const inputs=run=>run.history.map(({id,t,f})=>[id,t,f])
+ assert.deepEqual(inputs(runs[0]),inputs(runs[1]))
+ for(const [policy,run] of runs.entries()){
+  assert.equal(run.history.length,n)
+  assert.equal(new Set(run.history.map(p=>p.id)).size,n)
+  for(const p of run.history){
+   if(p.boarded!=null)assert(p.boarded>=p.t)
+   if(p.delivered!=null)assert(p.delivered>p.boarded)
+  }
+  for(const s of run){
+   const all=[],boarded=[]
+   let delivered=0
+   for(const p of run.history){
+    if(p.t>s.t)continue
+    const on=p.boarded<=s.t
+    const seconds=(on?p.boarded:s.t)-p.t
+    all.push(seconds)
+    if(on)boarded.push(seconds)
+    if(p.delivered<=s.t)delivered++
+   }
+   const percentile=a=>a.sort((a,b)=>a-b)[Math.ceil(95*a.length/100)-1]??'–'
+   const riding=s.cabins.reduce((sum,c)=>sum+c.count,0)
+   assert.deepEqual([s.arr,s.q,riding,s.done,s.board],
+    [all.length,all.length-boarded.length,boarded.length-delivered,delivered,boarded.length])
+   assert.equal(s.lower95,percentile(all))
+   assert.equal(s.p95,percentile(boarded))
+   if(!s.q)assert.equal(s.lower95,s.p95)
+  }
+  if(n===900)assert.equal(run.at(-1).lower95,[519,518][policy])
+ }
+}
+
+// The extended run must preserve every original frame without new arrivals.
+for(const zoned of [false,true]){
+ const run=limit=>simulate(900,42,zoned,true,false,limit)
+ const full=run(3600),cut=run(1200)
+ assert.deepEqual(full.slice(0,601),run(600).slice())
+ assert.deepEqual(full.slice(0,1201),cut.slice())
+ assert.equal(cut.drain.complete,false)
+ assert.equal(cut.drain.final95,null)
+ assert.equal(cut.drain.lastDelivery,null)
+ assert(cut.at(-1).q>0)
+ assert.equal(full.drain.complete,true)
+ assert.equal(full.drain.lastDelivery,zoned?2842:2881)
+ assert.equal(full.drain.final95,zoned?2357:2405)
+ const waits=full.history.map(p=>p.boarded-p.t).sort((a,b)=>a-b)
+ assert.equal(waits[854],full.drain.final95)
+ assert.equal(full.at(-1).done,900)
+ assert.equal(new Set(full.history.map(p=>p.id)).size,900)
+ for(const p of full.history)assert(p.t<300&&p.t<=p.boarded&&p.boarded<p.delivered)
+ for(const s of full.slice(600)){
+  const onboard=s.cabins.reduce((sum,c)=>sum+c.count,0)
+  assert.equal(s.arr,900)
+  assert.equal(s.q+onboard+s.done,900)
+  assert.equal(s.board,s.done+onboard)
+  assert.equal(s.done,s.exits.reduce((a,b)=>a+b))
+  assert(s.lower95<=full.drain.final95)
+ }
+ const riding=run(full.length-2)
+ assert(!riding.drain.complete&&riding.at(-1).q===0)
+ assert.equal(riding.drain.final95,full.drain.final95)
+ assert.throws(()=>run(3601),RangeError)
+ console.log(zoned,cut.at(-1).q,cut.at(-1).board-cut.at(-1).done,full.drain)
+}

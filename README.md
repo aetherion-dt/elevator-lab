@@ -1,14 +1,103 @@
 # Aetherion Elevator Lab
 
+**Morning up-peak elevator dispatch simulation · Synthetic data**
+
+For building operations teams and simulation engineers, the question is simple. **Does floor zoning shorten long waits when robot and freight trips compete with commuters for three elevators?**
+
+Replay first-in, first-out (FIFO) boarding and floor zoning side by side with identical arrivals. The simulator tracks each passenger through boarding and delivery, so you can compare the 95th percentile (P95) for passengers already aboard or delivered with the final P95 for everyone.
+
+**출근 피크 승강기 배차 비교** · 같은 합성 승객을 대상으로 도착순과 구역 우선 배차를 비교한다. 10분 시점에 아직 기다리는 승객까지 추적하면 두 정책의 순위가 달라진다.
+
+![At 08:10, the FIFO tower on the left has 722 waiting and the zoned tower on the right has 712. Both panels show car occupancy, floor deliveries and final waiting times for 900 synthetic arrivals.](docs/dispatch-900.png)
+
+**Reading the snapshot.** At 08:10 the boarded P95 favors FIFO by 5 seconds (512 vs 517). More than 700 people are still waiting in each run. The fixed summaries above the live counts show the reversal after everyone boards. Zoning reduces the final P95 by 48 seconds in this run (2,405 vs 2,357).
+
+## Quick start
+
+1. Open [index.html](index.html) locally with [model.js](model.js) alongside it and scripting enabled. No installation or build is required for the demo. The default 180-passenger view starts at 08:03.
+2. To reproduce the screenshot, select **과부하 900명**. Keep robot and freight trips enabled and **저층 집중** off. Enable **잔여 승객 처리**, leave the cap at **60분** and select **10분 시점**.
+3. Select **계산 끝** to inspect the last delivery. Drag the slider to pause and seek. Select **재생** at the end to replay.
+
+### Reproduce the overload comparison from the command line
+
+Use Node.js in the repository root (verified with v25.4.0). The model and tests use only local files and built-in modules. No package installation is needed. Run the following in a POSIX shell. The first command runs the regression suite and exits with status 0 on success.
+
+```sh
+node test.js
+node -e 'const simulate = require("./model.js")
+for (const zoned of [false, true]) {
+  const run = simulate(900, 42, zoned, true, false, 3600)
+  const {q, p95, lower95} = run[600]
+  console.log(zoned ? "Zoned" : "FIFO", q, p95, lower95, run.drain.final95, run.drain.lastDelivery)
+}'
+```
+
+The second command prints policy, queue at 600 seconds, boarded P95, all-arrival P95 lower bound, final P95 and last delivery time. Times are in seconds.
+
+```text
+FIFO 722 512 519 2405 2881
+Zoned 712 517 518 2357 2842
+```
+
+## Reading the synchronized building sections
+
+Both panels use the same elapsed second. Each shaft shows the car's passenger count or its dedicated job in purple. The labels beneath A, B and C show boarding, ascent, unloading, return or idle time. The lobby shows up to ten silhouettes alongside the full queue count. Floor bars scale to the busiest destination in each panel. During a stop, a highlighted +N replaces the cumulative floor count with the number leaving that car or cars at that floor. Riders count as boarded or delivered at the start of the corresponding dwell.
+
+Use the four buttons to seek to the first occurrence in either policy. For the default 180 arrivals, boarding starts at second 5, passenger unloading at 20, robot unloading at 164 and freight unloading at 202. Switching off dedicated service disables both service shortcuts. Dragging the timeline pauses playback. The display samples one-second frames, including half-floor positions between stops. It shows aggregate counts, not individual routes or physical door motion.
+
+## Dispatch model
+
+Three cars each carry up to ten passengers from the lobby. Seed 42 generates uniform arrival seconds from 0 to 299 and destinations from floors 2 to 16. Selecting **저층 집중** restricts destinations to floors 2–8. Each second, arrivals enter the queue before cars A, B and C dispatch in order. FIFO boards the oldest requests first. Zoning prioritizes waits of at least 75 seconds, then the preferred zone, then other riders, preserving arrival order within each group. A prefers floors 2–8, B prefers 9–16 and C follows the oldest request.
+
+Cars take 5 seconds to board, 2 seconds per floor and 4 seconds per destination in ascending order. At the next available lobby dispatch from second 60, B takes a dedicated robot trip to floor 9 with 8 seconds loading and 12 unloading. From second 150, C serves freight to floor 14 with 20 seconds loading and 35 unloading.
+
+## Passenger waiting times at 600 seconds
+
+| Arrivals | FIFO waiting | Zoned waiting | FIFO boarded P95 | Zoned boarded P95 | FIFO lower bound | Zoned lower bound |
+|---:|---:|---:|---:|---:|---:|---:|
+| 180 | 7 | 0 | 266 s | 235 s | 274 s | 235 s |
+| 450 | 267 | 257 | 459 s | 446 s | 462 s | 453 s |
+| 900 | 722 | 712 | 512 s | 517 s | 519 s | 518 s |
+
+At time t, count each passenger with arrival time a ≤ t once. Use boarding time minus a for those already boarded and t − a for everyone still waiting. Sort those values and take rank ceil(0.95 × arrivals), starting at 1. This bounds the eventual P95 from below for that same cohort. Future arrivals are excluded. A dash denotes an empty cohort. The histogram still covers boarded passengers only.
+
+### Optional clearance comparison
+
+The original stream ends after second 299. No additional riders or recurring service jobs enter during clearance. The summary stays fixed while the live metrics follow the slider. **10분 시점** jumps to the baseline and **계산 끝** to the later endpoint. Each completed panel holds its last frame. The time cap runs from 08:00, including the original ten minutes.
+
+Call `simulate(900,42,zoned,true,false,3600)` with either policy flag. The sixth argument defaults to 600 and accepts integer seconds through 3600. With an extension, `run.drain.final95` stays null until all passengers board. Delivery completion requires everyone to exit, even if all waits are already known. The 1200-second cap leaves 542 waiting and zero riding for FIFO, versus 522 waiting and eight riding for zoning. Neither final percentile is known then.
+
+## Verification
+
+[Regression tests](test.js) print one baseline row per scenario. Each row gives arrivals, zoning flag, waiting count, boarded P95 in seconds and counts for 0–29, 30–59, 60–89 and 90+ seconds. The flag is false for FIFO and true for zoning. A dash means no one boarded. The last two lines report capped queues, riders still aboard and full clearance results.
+
+The test run passed for both policies at 0, 180, 450 and 900 arrivals. Checks cover repeatability, passenger accounting, histogram totals, capacity, floor bounds, service trips and overload backlog. A separate service-off check passed.
+
+The simulation result exposes passenger records in `run.history` with synthetic ID, arrival second `t`, floor `f`, and timestamps `boarded` and `delivered` when observed. Frames expose `p95` and `lower95`. Tests reconstruct both percentiles and the waiting, onboard and delivered counts from timestamps at every second for both policies and all four demand levels including zero.
+
+The 900-arrival regression checks both policies across 601 frames each. At every second, arrivals equal the queue plus onboard and delivered passengers. Destination totals equal deliveries. Dedicated trips carry no passengers. Tests also check unloading durations and exact end counts, P95 and histogram bins.
+
+### Manual browser check
+
+The repository includes no automated UI test suite. Use the quick start in a browser at widths of 375 and 1440 CSS pixels. Compare both queues with the screenshot, seek to the end and restart. Switch the cap to 20 minutes and confirm both panels show 미완료 (incomplete). No browser testing packages are required.
+
+At 375 and 1440 CSS pixels, browser checks compared car positions, occupancy labels, passenger totals and metrics against the selected frame during event jumps, replay and seeking. Both widths also passed replay and horizontal overflow checks.
+
+## Assumptions and limitations
+
+Wait ends at boarding. Boarded P95 uses the nearest rank among boarded riders only. People still waiting are excluded, so compare P95 with queue size. The single seed and fixed horizon cannot establish a general policy advantage. The simulation omits downward demand, acceleration and door reopening. No building observations were used for calibration. Mobile checks used a simulated viewport.
+
+## 한국어 실험 안내
+
 브라우저에서 index.html을 열고 재생하거나 시간 막대를 움직인다. 첫 화면은 08시 03분이다. 끝에서 재생하면 처음으로 돌아간다. Node 환경에서 `node test.js`로 재현한다.
 
-## 합성 실험
+### 합성 실험
 
 시드 42의 32비트 선형 합동 생성기로 승객마다 도착 초(0~299)와 목적층(2~16층, 저층 집중 시 2~8층)을 균등 추출한다. 두 정책은 동일한 승객을 사용한다. 1초 단위로 도착 처리 후 A, B, C 순서로 배차한다. 도착순은 가장 오래 기다린 10명까지 태운다. 구역 우선은 75초 이상 대기자, 선호 구역, 나머지 순으로 각 그룹 안에서 도착순을 유지한다. A는 8층 이하, B는 9층 이상, C는 맨 앞 승객과 같은 구역을 선호한다.
 
 로비 탑승 즉시 대기시간을 확정한다. 승차 5초, 층당 2초, 오름차순 정차당 4초 후 로비로 직행한다. B는 60초부터 로봇(9층, 상차 8초, 하차 12초), C는 150초부터 화물(14층, 상차 20초, 하역 35초)을 다음 로비 배차 때 우선 처리한다. 전용 운행 중에는 승객을 받지 않는다.
 
-## 600초 결과
+### 600초 결과
 
 기본 운행 일정, 전 층 수요. 각 칸은 미탑승 인원 / 탑승자 P95 초다.
 
@@ -18,4 +107,22 @@
 |450|267 / 459|257 / 446|
 |900|722 / 512|712 / 517|
 
-900명에서는 두 방식 모두 대부분을 태우지 못한다. 구역 우선은 10명을 더 태웠지만 P95가 5초 길다. P95는 탑승 대기시간을 정렬해 인원 × 0.95를 올림한 순위로 구한다. 미탑승자가 빠져 전체 대기 경험을 과소평가할 수 있다. 단일 시드이며 하행 수요, 가감속, 문 재개방, 실제 건물 관측치는 반영하지 않았다.
+900명에서는 두 방식 모두 대부분을 태우지 못한다. 구역 우선은 10명을 더 태웠지만 P95가 5초 길다. 탑승자 P95는 탑승 대기시간을 정렬해 인원 × 0.95를 올림한 순위로 구한다. 미탑승자가 빠져 전체 대기 경험을 과소평가할 수 있다. 단일 시드이며 하행 수요, 가감속, 문 재개방, 실제 건물 관측치는 반영하지 않았다.
+
+### 단면 조작법
+
+탑승·하차·로봇 하역·화물 하역 버튼은 두 정책 중 해당 사건이 먼저 발생하는 시점으로 함께 이동한다. 각 승강기 아래에 운행 단계가 표시된다. 층별 도착 막대는 각 정책에서 도착 인원이 가장 많은 층을 기준으로 그린다. 하차 중에는 누계 대신 해당 층에서 내리는 인원을 +로 표시한다. 로비 그림은 최대 10명이며 옆 숫자가 실제 대기 인원이다. 승차와 하차는 문이 열리는 시점에 일괄 집계한다.
+
+### 전체 도착자 대기시간 하한
+
+전체 P95 하한은 탑승자의 확정 대기시간과 미탑승자의 현재까지 경과 시간을 합친 표본의 95백분위다. 아직 도착하지 않은 사람은 제외한다. 900명 실험에서 구역 우선은 도착순보다 탑승자 P95가 5초 길고 전체 P95 하한은 1초 낮다. 각각 712명과 722명이 대기 중이므로 최종 P95 순위는 확정할 수 없다.
+
+### 잔여 승객 처리
+
+기본 10분 결과는 그대로 유지된다. 잔여 승객 처리를 켜면 고정 요약에서 10분 하한과 최종 대기 P95를 비교할 수 있다. 상한은 시작부터 20분 또는 60분이다. 대기자가 남으면 최종 P95는 미확정으로 표시한다. 전원 탑승 후에도 차내 승객이 있으면 하차는 미완료다. 최종 대기는 승차까지의 시간이며 목적층까지의 이동 시간은 포함하지 않는다. 단일 합성 수요가 끝난 뒤의 결과이므로 지속 유입 조건으로 일반화할 수 없다.
+
+900명·시드 42·전용 운행 활성화·저층 집중 해제 조건에서 60분 상한으로 계산하면 최종 대기 P95는 도착순 2,405초, 구역 우선 2,357초다. 마지막 하차는 시작 후 각각 2,881초와 2,842초에 발생한다.
+
+## License
+
+[MIT License](LICENSE) · Copyright 2026 Aetherion.
