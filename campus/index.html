@@ -1,0 +1,341 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aetherion · Elevator Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#0b131d;color:#eff6ff;font:15px system-ui;margin: auto;max-width:1060px;padding:3vw;font-variant-numeric:tabular-nums}
+header,section,nav,article,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{letter-spacing:3px;color:#73ecd4;font-weight:800;font-size:13px}
+small,p,label,footer{color:#afbed0;line-height:1.7}header small{margin-left:auto;letter-spacing:1px}
+h1{font-size:clamp(24px,4vw,42px);letter-spacing:-.05em;margin:25px 0 12px}
+select,button{background:#203248;color:inherit;border:1px solid #395069;border-radius:9px;padding:10px;font:inherit}
+button{cursor:pointer;background:#72ead0;color:#08201f;font-weight:bold;min-width:80px}
+input{accent-color:#72ead0}nav{margin:18px 0}#timeline{flex:1;min-width:80px}time{font: bold 20px monospace}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+aside{background:linear-gradient(145deg,#192738,#101d2b);border:1px solid #2c4055;border-radius:18px;padding:20px;--c:#ffb574}
+aside+aside{--c:#70edd1}h2{font-size:19px;color:var(--c);margin:0 0 14px}
+article{justify-content:space-between}strong{display:block;font-size:27px}article div:last-child strong{color:var(--c)}
+.row{display:grid;grid-template-columns:74px 1fr 42px;align-items:center;font-size:13px;line-height:25px;text-align:right;gap:10px}
+i{background:#304154;border-radius:4px}em{background:var(--c);display:block;height:8px;border-radius:4px}
+footer{margin-top:16px;font-size:13px}
+@media(max-width:650px){main{gap:6px}aside{padding:9px}article{gap:4px}strong{font-size:18px}small{font-size:11px}.row{grid-template-columns:51px 1fr 24px;font-size:11px;gap:4px}h2{font-size:15px}nav{gap:6px}time{font-size:15px}button{min-width:58px;padding:8px}body{padding:12px}}
+.grid{display:grid;grid-template-columns:9% repeat(3,23%) 22%;text-align:center;font-size:12px;color:#9eb2c9}
+.roof{margin-top:10px;line-height:24px}
+.tower{height:352px;background:repeating-linear-gradient(to top,#324052 0 1px,transparent 1px 22px),#0a1420;line-height:22px}
+.track{position:relative;border-inline:1px solid #304257;background:#779aca0d}
+b{position:absolute;left:0;right:0;background:var(--c);color:#102031;border-radius:4px;line-height:21px;box-shadow:0 0 10px #ffffff24}
+b.service{background:#c6aaff}
+svg{width:10px;height:14px;vertical-align:middle;fill:currentColor}
+.exit{height:22px;background:linear-gradient(90deg,#34475b var(--fill),transparent 0)}
+.active{background:var(--c);color:#102031;font-weight:bold}
+.status{line-height:24px;color:#eef5ff}
+.lobby{display:flex;align-items:center;justify-content:space-between;color:var(--c);background:#09131e;padding:6px;font-size:13px;border-radius:5px}
+.totals{margin:8px 0;font-size:13px}
+#jump{gap:6px;margin-bottom:12px}
+#jump button{color:#cad8eb;background:transparent;font-size:13px;padding:6px 10px}
+#jump button:disabled{opacity:.4}
+@media(max-width:650px){.grid{font-size:10px}.grid svg{width:8px}.lobby,.totals{font-size:11px}.lobby svg{width:7px}aside{min-width:0;padding:6px}.tower{line-height:22px}.roof{font-size:10px}.status{letter-spacing:-.5px}#jump button{padding:5px}}
+.bound{display:flex;justify-content:space-between;align-items:center;background:#0a1624;padding:7px;border-radius:6px;margin-top:8px;font-size:13px;color:#c4d5ea}
+.bound output{color:var(--c);font-weight:700;font-size:18px}
+@media(max-width:650px){.bound{font-size:11px;flex-wrap:wrap;padding:4px}.bound output{font-size:15px}}
+#study{margin-bottom:12px}#study button{font-size:13px;padding:7px}
+.summary{padding:8px;background:#10202e;font-size:13px;line-height:1.7;border-left:2px solid var(--c);margin:8px 0}
+.summary div{color:var(--c);font-weight:bold}
+@media(max-width:650px){.summary{padding:4px;font-size:11px}}
+.waits{font-size:13px;line-height:1.65;margin-top:8px;color:#c4d5ea}
+.waits span{color:var(--c);font-weight:700}
+@media(max-width:650px){.waits{font-size:11px;word-break:keep-all}}
+body{background:#f1f6fa;color:#142e45;padding-top:22px}
+header{color:#00695f}header small,label,footer,#study small{color:#425b71}
+select,#jump button{background:white;color:#17354d;border-color:#b8cbd9}
+button,select,#jump button,#study button{min-height:44px;cursor:pointer}
+button,#study button{background:#006b61;color:white;border:0}
+button:disabled{opacity:.52;cursor:default}
+input{accent-color:#00776b}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+:focus-visible{outline:3px solid #347aff;outline-offset:3px}
+aside{color:white}
+#roles{display:flex;gap:4px;background:#dbe6ef;padding:4px;border-radius:14px;width:fit-content}
+#roles button{background:none;color:#3d556c;padding-inline:22px}
+#roles [aria-pressed=true]{background:white;color:#075c58;box-shadow:0 2px 6px #18304a18}
+.workspace{background:white;padding:20px;border-radius:18px;border:1px solid #d6e3ed;margin:14px 0;box-shadow:0 6px 20px #182d4e08}
+.workspace h2{color:#152e47;margin:0 0 6px}
+.workspace p,.note{color:#476179;font-size:14px;margin:6px 0}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#undo{background:#e3efef;color:#19534f}
+#trend{display:block;width:100%;height:116px;background:repeating-linear-gradient(to bottom,#e6eef5 0 1px,transparent 1px 25%)}
+.axis,.pair{display:flex;justify-content:space-between;gap:8px;color:#445e75;font-size:13px}
+.pair>div{flex:1;background:#eef5fa;padding:12px;border-radius:10px}
+.pair strong{color:#163754;font-size:21px}
+#result{color:#006056;font-weight:650}
+#notice{color:#8b3800}
+@media(max-width:650px){.workspace{padding:12px}#roles{width:100%}#roles button{flex:1;padding-inline:6px}nav{position:sticky;bottom:6px;z-index:3;padding:6px;background:#fff;border-radius:12px;box-shadow:0 3px 15px #20375020}#timeline{min-width:52px}#jump button{flex:1}.actions button{flex:1}.pair>div{padding:8px}.pair strong{font-size:18px}label{min-height:44px;display:flex;align-items:center}}
+.compact{max-width:700px;padding:clamp(16px,4vw,36px);line-height:1.6;word-break:keep-all}
+.compact button,.compact select,.compact a{min-height:54px;font-size:17px;padding:12px 16px}
+.compact select{flex:1}
+.compact .actions>*{flex:auto}
+.compact a{display:inline-flex;align-items:center;color:#00685f;border-radius:10px;background:#e1f4f0;text-decoration:none}
+.compact .workspace{padding:20px}
+.big{font-size:clamp(30px,6vw,46px);color:#00685f;letter-spacing:-.04em}
+.warn{background:#fff0e9;color:#963e18;border:1px solid #efbea5}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0}
+.links a{color:#00645c;padding:10px 0}
+.compact .pair{margin:14px 0}
+.compact #trend{margin-top:16px;height:155px}
+</style>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="person" viewBox="0 0 10 16"><circle cx="5" cy="2.5" r="2.3"/><path d="M1 10V7Q1 5 5 5T9 7V10H8V8H7V16H5.5V11H4.5V16H3V8H2V10Z"/></symbol>
+</svg>
+<header>AETHERION / LIFT LAB <small>합성 입력 · SEED 42</small></header>
+<h1>출근 피크 배차 비교</h1>
+<div id="roles" role="group" aria-label="보기 선택"><button id="admin" aria-pressed="true">관리자</button><button id="rider" aria-pressed="false">이용자</button></div>
+<p class="note">합성 데이터 시뮬레이션 · 실제 장치·예약과 연결되지 않으며 역할 구분은 접근 권한 인증이 아닙니다.</p>
+<div class="workspace">
+<div id="ops">
+<h2>1층 로비 혼잡 추이</h2>
+<p id="peaks"></p>
+<svg id="trend" role="img" aria-labelledby="peaks" viewBox="0 0 600 110" preserveAspectRatio="none">
+<polyline fill="none" stroke="#b64c16" stroke-width="3" vector-effect="non-scaling-stroke"/>
+<polyline fill="none" stroke="#00746c" stroke-dasharray="7 4" stroke-width="3" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="axis"><span>08:00</span><span>08:05</span><span>08:10</span></div>
+<div class="actions"><label for="due">B호기 로봇</label><select id="due"></select><button id="apply">모의 적용</button><button id="undo" disabled>되돌리기</button></div>
+<p id="reservation"></p><div id="notice" role="status"></div>
+</div>
+<div id="trip" hidden>
+<h2>1층에서 출발</h2>
+<div class="actions"><label for="floor">목적층</label><select id="floor"></select></div>
+<p>08:10 기준 목적층별 평균 대기 · 미탑승자의 경과 시간 포함</p>
+<div class="pair" id="choices"></div><p id="result" role="status"></p>
+<p>두 배차 방식의 모의 비교입니다. 승객이 실제 배차를 선택할 수는 없습니다.</p>
+</div></div>
+<section id="settings"><select id="demand" aria-label="5분 유입 인원"><option value="180">출근 180명</option><option value="450">혼잡 450명</option><option value="900">과부하 900명</option></select>
+<label><input id="jobs" type="checkbox" checked><span id="robotLabel">로봇 08:01</span> · 화물 08:02:30</label>
+<label><input id="low" type="checkbox">저층 집중</label>
+<label><input id="extend" type="checkbox">잔여 승객 처리</label>
+<select id="limit" aria-label="시작부터 계산 상한" disabled><option value="3600">상한 60분</option><option value="1200">상한 20분</option></select></section>
+<nav><button id="play">재생</button><time></time><input aria-label="경과 초" id="timeline" type="range" min="0" max="600" value="180"><select id="speed" aria-label="재생 속도"><option>10</option><option>1</option><option>30</option></select>배</nav>
+<div id="study" hidden>
+<button id="baseline">10분 시점</button> <button id="end">계산 끝</button>
+<small>08:05부터 신규 도착 없음 · 먼저 끝난 쪽은 마지막 하차 화면 유지</small>
+</div>
+<section id="jump"><button>탑승</button><button>하차</button><button>로봇 하역</button><button>화물 하역</button></section>
+<main><aside></aside><aside></aside></main>
+<footer>승객 평균은 탑승자 기준이며 화물은 예약부터 상차 시작까지입니다. 차이는 상차 시작 후 표시합니다. 승객 최장은 미탑승자의 현재 대기도 포함합니다.<br>층별 도착은 누계이며 하차 중에는 해당 인원을 +로 표시합니다. 로비 아이콘은 최대 10명까지 표시합니다. 보라색은 전용 운행입니다.<br>08:00부터 5분간 1층 유입 · 08:10 기본 종료 · 각 10인승 3대 · 왼쪽부터 A/B/C<br>
+전체 P95 하한은 현재까지 도착한 사람 전원을 대상으로 미탑승자의 경과 대기를 포함합니다. 탑승 P95와 분포는 현재까지 탑승한 사람의 대기시간 기준입니다. 미탑승은 도착 후 아직 대기 중인 인원입니다. 막대를 전체 설정 인원에 대한 비율로 표시합니다.<br>
+대안은 A 저층, B 고층, C 최장 대기자 구역을 우선합니다. 75초 이상 대기자는 구역보다 먼저 탑니다. 로봇과 화물은 예약 시각 이후 해당 차량이 로비에서 비는 즉시 전용 운행합니다.</footer>
+<script src="model.js"></script><script>
+const get=id=>document.getElementById(id),slider=get('timeline'),play=get('play'),panels=[...document.querySelectorAll('aside')]
+let runs,timer,robotDue=60,previous=null
+const stamp=t=>'08:'+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+for(let t=0;t<=300;t+=30)get('due').add(new Option(stamp(t),t))
+for(let f=2;f<=16;f++)get('floor').add(new Option(f+'층',f))
+get('floor').value=9
+function destination(){
+ const floor=+get('floor').value
+ const rows=runs.map(r=>simulate.destination(r,floor))
+ get('choices').innerHTML=rows.map((r,i)=>'<div>'+['도착순','구역 우선'][i]+'<strong>'+(r.count?r.mean.toFixed(1)+'초'+(r.waiting?' 이상':''):'–')+'</strong>미탑승 '+r.waiting+' / '+r.count+'명</div>').join('')
+ const diff=rows[0].mean-rows[1].mean
+ get('result').textContent=!rows[0].count?'이 층으로 가는 승객이 없습니다. 다른 층을 선택하세요.':
+ rows.some(r=>r.waiting)?'대기 중인 승객이 있어 최종 평균 순위는 미정입니다.':
+ Math.abs(diff)<0.05?'두 방식의 평균 대기가 같습니다.':(diff>0?'구역 우선':'도착순')+'에서 평균 '+Math.abs(diff).toFixed(1)+'초 덜 기다렸습니다.'
+}
+function dashboard(){
+ const queues=runs.map(r=>r.slice(0,601).map(s=>s.q))
+ const peaks=queues.map(q=>Math.max(...q))
+ get('peaks').textContent='최대 대기 · 도착순 실선 '+peaks[0]+'명 / 구역 우선 점선 '+peaks[1]+'명'
+ get('trend').querySelectorAll('polyline').forEach((line,i)=>line.setAttribute('points',queues[i].map((v,t)=>t+','+(106-102*v/Math.max(1,...peaks))).join(' ')))
+ const off=!get('jobs').checked
+ get('due').value=robotDue
+ get('due').disabled=get('apply').disabled=off
+ get('undo').disabled=off||previous===null
+ get('robotLabel').textContent='로봇 '+stamp(robotDue)
+ get('reservation').textContent=off?'전용 운행 꺼짐 · 아래에서 로봇과 화물을 켜세요.':
+ '예약 '+stamp(robotDue)+' · 모의 상차 시작 '+runs.map((r,i)=>['도착순 ','구역 우선 '][i]+stamp(r.findIndex(s=>s.cabins[1].job==='로봇'))).join(' / ')
+ destination()
+}
+function changeSlot(next,undo){
+ if(next===robotDue){get('notice').textContent='이미 적용된 시각입니다.';return}
+ const before=runs.map(r=>r[600].q)
+ previous=undo?null:robotDue
+ robotDue=next
+ reset()
+ get('notice').textContent=(undo?'복원':'적용')+' · 10분 대기 '+runs.map((r,i)=>['도착순 ','구역 우선 '][i]+before[i]+' → '+r[600].q+'명').join(' / ')
+}
+get('apply').onclick=()=>changeSlot(+get('due').value,false)
+get('undo').onclick=()=>changeSlot(previous,true)
+get('floor').onchange=destination
+for(const id of ['admin','rider'])get(id).onclick=()=>{
+ get('ops').hidden=id==='rider'
+ get('trip').hidden=id==='admin'
+ for(const role of ['admin','rider'])get(role).setAttribute('aria-pressed',String(role===id))
+}
+const person='<svg aria-hidden="true"><use href="#person"/></svg>'
+const floors=Array.from({length:16},(_,i)=>16-i)
+const tower=`
+<div class="grid roof"><div>층</div><div>A</div><div>B</div><div>C</div><div>도착</div></div>
+<div class="grid tower">
+ <div>${floors.map(f=>'<div>'+f+'</div>').join('')}</div>
+ ${'<div class="track"><b></b></div>'.repeat(3)}
+ <div>${floors.map(()=>'<div class="exit"></div>').join('')}</div>
+</div>
+<div class="grid status"><div></div><div></div><div></div><div></div></div>
+<div class="lobby"></div><div class="totals"></div>`
+panels.forEach((panel,k)=>{
+ panel.innerHTML='<h2>'+['01　도착순','02　구역 우선'][k]+'</h2><div class="summary" hidden></div><article>'+['탑승 P95','탑승 누계','미탑승'].map(x=>'<div><small>'+x+'</small><strong></strong></div>').join('')+'</article><div class="bound"><span>전체 P95 하한</span><output></output></div><div class="waits"></div>'+tower+'<small>탑승 대기시간 분포 · 명</small>'+['0–29초','30–59초','60–89초','90초 이상'].map(x=>'<div class="row">'+x+'<i><em></em></i><span></span></div>').join('')
+})
+function draw(){
+ let t=+slider.value
+ document.querySelector('time').textContent=[8+Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')
+ panels.forEach((p,k)=>{
+  let s=runs[k][t]||runs[k].at(-1)
+  const w=simulate.waitComparison(runs[k],s.t),m=w.longest
+  const cargo=!w.enabled?'운행 꺼짐':w.freight==null?'예약 전':w.freight+'초'+(w.loaded?'':' 대기 중')
+  const gap=w.gap==null?'–':(w.gap>=0?'+':'')+w.gap.toFixed(1)+'초'
+  p.querySelector('.waits').innerHTML=[
+   '탑승자 평균 '+(w.mean==null?'–':w.mean.toFixed(1)+'초'),
+   '화물 1건 · '+cargo,
+   '<span>승객 − 화물 '+gap+'</span>',
+   m?'승객 최장 '+m.seconds+'초 · '+(m.boarded?'탑승':'대기 중'):'승객 최장 –',
+   m?'#'+m.id+' · '+m.floor+'층행 · 시작 후 '+m.arrival+'초 도착':''
+  ].join('<br>')
+  p.querySelector('output').textContent=s.arr?s.lower95+'초':'–'
+  p.querySelectorAll('strong').forEach((el,i)=>el.textContent=[s.board?s.p95+'초':'–',s.board,s.q][i])
+  p.querySelectorAll('b').forEach((el,i)=>{
+   const c=s.cabins[i]
+   el.style.bottom=(c.position-1)*22+'px'
+   el.className=c.job?'service':''
+   el.innerHTML=c.job||person+c.count
+   p.querySelector('.status').children[i+1].textContent=c.phase
+  })
+  p.querySelectorAll('.exit').forEach((el,i)=>{
+   const floor=16-i
+   const leaving=s.cabins.reduce((n,c)=>n+(c.position===floor?c.off:0),0)
+   el.classList.toggle('active',leaving>0)
+   el.style.setProperty('--fill',100*s.exits[floor]/Math.max(1,...s.exits)+'%')
+   el.textContent=leaving?'+'+leaving:s.exits[floor]||'·'
+  })
+  p.querySelector('.lobby').innerHTML='<span>'+person.repeat(Math.min(10,s.q))+'</span>대기 '+s.q
+  p.querySelector('.totals').textContent='차내 '+(s.board-s.done)+'명 · 하차 '+s.done+'명'
+  p.querySelectorAll('.row').forEach((el,i)=>{
+   el.querySelector('em').style.width=s.bins[i]*100/get('demand').value+'%'
+   el.querySelector('span').textContent=s.bins[i]
+  })
+ })
+}
+function stop(){clearInterval(timer);timer=null;play.textContent='재생'}
+function reset(){
+ stop()
+ const extended=get('extend').checked
+ get('limit').disabled=!extended
+ get('study').hidden=!extended
+ const limit=extended?+get('limit').value:600
+ runs=[false,true].map(z=>simulate(+get('demand').value,42,z,get('jobs').checked,get('low').checked,limit,robotDue))
+ get('notice').textContent=''
+ dashboard()
+ slider.max=Math.max(...runs.map(r=>r.length-1))
+ panels.forEach((p,k)=>{
+  const box=p.querySelector('.summary'),run=runs[k],end=run.at(-1)
+  box.hidden=!extended
+  if(!extended)return
+  const {complete,lastDelivery,final95}=run.drain
+  const outcome=complete?'하차 완료 · '+lastDelivery+'초 경과':
+   '상한 도달 · 미완료<br>대기 '+end.q+'명 · 차내 '+(end.board-end.done)+'명'
+  box.innerHTML='10분 하한 '+run[600].lower95+'초<div>최종 P95 '+(final95==null?'미확정':final95+'초')+'</div>'+outcome
+ })
+ draw()
+ document.querySelectorAll('#jump button').forEach((button,i)=>{
+  const t=runs[0].slice(0,601).findIndex((s,t)=>runs.some(run=>run[t].cabins.some(c=>
+   i<2?c.phase===button.textContent:c.job+' '+c.phase===button.textContent)))
+  button.disabled=t<0
+  button.onclick=()=>{stop();slider.value=t;draw()}
+ })
+}
+get('settings').onchange=reset
+get('baseline').onclick=()=>{stop();slider.value=600;draw()}
+get('end').onclick=()=>{stop();slider.value=slider.max;draw()}
+slider.oninput=()=>{stop();draw()}
+play.onclick=()=>{
+ if(timer)return stop()
+ if(slider.value===slider.max){slider.value=0;draw()}
+ play.textContent='정지'
+ timer=setInterval(()=>{slider.value=+slider.value+1;draw();if(slider.value===slider.max)stop()},1000/get('speed').value)
+}
+get('speed').onchange=stop
+reset()
+const params=new URLSearchParams(location.search)
+const role=params.get('role')
+const names=new Map([['desk','관리실'],['field','현장 점검'],['owner','건물 소유주'],['staff','상주 직원'],['guest','방문객']])
+function chooseFloor(){
+ const value=Number(params.get('floor'))
+ return Number.isInteger(value)&&value>=2&&value<=16?value:9
+}
+function rolePage(){
+ if(!role||role==='desk'){
+  if(role)get('roles').remove()
+  document.querySelector('h1').insertAdjacentHTML('afterend','<div class="links">'+Array.from(names,([key,name])=>'<a href="?role='+key+'">'+name+'</a>').join('')+'</div>')
+  return
+ }
+ const mode=names.has(role)?role:'guest'
+ const title=names.get(mode)
+ const ops=get('ops'),trip=get('trip')
+ document.title=title+' · Aetherion Elevator Lab'
+ document.body.className='compact'
+ document.body.innerHTML='<header>AETHERION / LIFT LAB</header><h1>'+title+'</h1><p class="note">합성 데이터 · 실제 호출이나 예약이 없는 모의 화면입니다. 역할별 보기는 접근 권한을 인증하지 않습니다.</p><div class="workspace" id="view"></div>'
+ const view=get('view')
+ if(mode==='owner'){
+  ops.querySelector('.actions').remove()
+  ops.querySelector('#reservation').remove()
+  ops.querySelector('#notice').remove()
+  view.innerHTML='<h2>출근 10분 요약 · 180명</h2><p>08:10 기준 미해결 건은 아직 탑승하지 못한 승객 수입니다.</p><div class="pair">'+runs.map((run,i)=>{
+   const s=run[600]
+   return '<div>'+['도착순','구역 우선'][i]+'<strong>미탑승 '+s.q+'명</strong>차내 '+(s.board-s.done)+'명 · 하차 '+s.done+'명<br>탑승 P95 '+s.p95+'초</div>'
+  }).join('')+'</div>'
+  view.append(ops)
+  const pending=runs[0].history.filter(p=>!(p.boarded<=600))
+  const floors=[...new Set(pending.map(p=>p.f))].sort((a,b)=>a-b)
+  ops.insertAdjacentHTML('beforeend','<h2 style="margin-top:22px">도착순 미해결 목적층</h2><p>'+ (floors.map(f=>f+'층 '+pending.filter(p=>p.f===f).length+'명').join(' · ')||'없음')+'</p>')
+ }else if(mode==='field'){
+  let state='open'
+  function inspect(){
+   const cancelled=state==='cancelled'
+   const run=cancelled?simulate(180,42,false,true,false,600,null):runs[0]
+   const start=run.findIndex(s=>s.cabins[1].job==='로봇')
+   view.innerHTML='<h2>로봇 예약 1건 · B호기</h2><strong class="big">1층 → 9층</strong><p>예약 08:01 · 도착순 배차</p><div class="pair"><div>상차 시작<strong>'+(cancelled?'취소됨':stamp(start))+'</strong></div><div>10분 로비 대기<strong>'+run[600].q+'명</strong></div></div><div role="status">'+
+    ({open:'예약 전 점검 · 이 화면에서만 변경됩니다.',checked:'점검 완료 · 예약 유지',confirm:'이 모의 예약을 취소할까요? 화물 일정은 유지됩니다.',cancelled:'모의 취소 완료 · 로봇 운행 제외'})[state]+'</div><div class="actions">'+
+    (cancelled?'<button data-next="open">예약 복원</button>':state==='confirm'?'<button data-next="checked">돌아가기</button><button class="warn" data-next="cancelled">취소 확정</button>':state==='open'?'<button data-next="checked">예약 정보 확인</button>':'<button class="warn" data-next="confirm">모의 예약 취소</button>')+'</div>'
+   view.querySelectorAll('button').forEach(b=>b.onclick=()=>{state=b.dataset.next;inspect();view.querySelector('button').focus()})
+  }
+  inspect()
+ }else{
+  trip.hidden=false
+  view.append(trip)
+  const floor=get('floor')
+  floor.value=chooseFloor()
+  if(mode==='guest'){
+   trip.querySelectorAll('p,.pair').forEach(el=>el.remove())
+   trip.insertAdjacentHTML('beforeend','<p>해당 층 승객의 평균 탑승 대기</p><strong class="big" id="estimate" role="status"></strong><p>출근 시간대 모의 기록입니다. 현재 도착 예정 시간은 제공하지 않습니다.</p>')
+   floor.onchange=()=>{
+    const row=simulate.destination(runs[1],+floor.value)
+    get('estimate').textContent=row.count?row.mean.toFixed(0)+'초'+(row.waiting?' 이상':''):'표본 없음'
+   }
+  }else{
+   trip.insertAdjacentHTML('beforeend','<div class="actions"><a id="repeat">자주 가는 층</a><a id="visit" target="_blank" rel="noopener">방문객 화면 열기 ↗</a></div><p>자주 가는 층 링크를 즐겨찾기에 추가하면 다음에도 같은 층으로 열립니다.</p>')
+   floor.onchange=()=>{
+    destination()
+    if(get('peakLink'))get('peakLink').href='peak.html?role=staff&building=C&floor='+floor.value
+    get('repeat').href='?role=staff&floor='+floor.value
+    get('repeat').textContent=floor.value+'층 바로가기'
+    get('visit').href='?role=guest&floor='+floor.value
+   }
+  }
+  floor.onchange()
+ }
+}
+rolePage()
+if(!role||['desk','owner','staff'].includes(role)){
+ const link=document.createElement('a')
+ link.id='peakLink'
+ link.href='peak.html?role='+(role||'desk')+'&building=C'+(role==='staff'?'&floor='+chooseFloor():'')
+ link.textContent='고층 대기 비교 · 20 / 32 / 48층 →'
+ link.style.cssText='display:inline-block;color:#005b54;padding:12px 0;font-weight:700'
+ document.querySelector('h1').after(link)
+}
+</script></html>

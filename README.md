@@ -14,6 +14,14 @@ Replay first-in, first-out (FIFO) boarding and floor zoning side by side with id
 
 **Reading the snapshot.** At 08:10 the boarded P95 favors FIFO by 5 seconds (512 vs 517). More than 700 people are still waiting in each run. The fixed summaries above the live counts show the reversal after everyone boards. Zoning reduces the final P95 by 48 seconds in this run (2,405 vs 2,357).
 
+## [Morning elevator demand](https://labs.atrn.ai/demo/elevator-lab/campus/peak.html)
+
+Select a tower and floor, then jump to the floor with the longest wait. Results describe the modeled arrival pattern, not measured lift performance.
+
+This interactive example uses simulated operations. It sends no commands to building equipment. · 고층 출근 피크
+
+[![Morning elevator demand](docs/campus.jpg)](https://labs.atrn.ai/demo/elevator-lab/campus/peak.html)
+
 ## Quick start
 
 1. Open [index.html](index.html) locally with [model.js](model.js) alongside it and scripting enabled. No installation or build is required for the demo. The default 180-passenger view starts at 08:03.
