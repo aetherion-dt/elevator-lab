@@ -293,15 +293,46 @@ function rolePage(){
   const floors=[...new Set(pending.map(p=>p.f))].sort((a,b)=>a-b)
   ops.insertAdjacentHTML('beforeend','<h2 style="margin-top:22px">도착순 미해결 목적층</h2><p>'+ (floors.map(f=>f+'층 '+pending.filter(p=>p.f===f).length+'명').join(' · ')||'없음')+'</p>')
  }else if(mode==='field'){
-  let state='open'
+  let state='open',due=60,timer,second
+  const baseline=simulate(180,42,false,true,false,600,null)
   function inspect(){
+   clearInterval(timer)
    const cancelled=state==='cancelled'
-   const run=cancelled?simulate(180,42,false,true,false,600,null):runs[0]
-   const start=run.findIndex(s=>s.cabins[1].job==='로봇')
-   view.innerHTML='<h2>로봇 예약 1건 · B호기</h2><strong class="big">1층 → 9층</strong><p>예약 08:01 · 도착순 배차</p><div class="pair"><div>상차 시작<strong>'+(cancelled?'취소됨':stamp(start))+'</strong></div><div>10분 로비 대기<strong>'+run[600].q+'명</strong></div></div><div role="status">'+
+   const planned=simulate(180,42,false,true,false,600,due)
+   const run=cancelled?baseline:planned
+   const start=planned.findIndex(s=>s.cabins[1].job==='로봇')
+   const arrival=planned.findIndex(s=>s.cabins[1].job==='로봇'&&s.cabins[1].position===9)
+   second=second??start
+   view.innerHTML='<h2>로봇 배송 · B호기</h2><label>예약 <select id="due" aria-label="예약 시각" '+(cancelled?'disabled':'')+'>'+[60,120,180].map(d=>'<option value="'+d+'" '+(due===d?'selected':'')+'>'+stamp(d)+'</option>').join('')+'</select></label>'+
+    '<div style="display:flex;align-items:center;gap:16px;margin:10px 0"><svg style="width:76px;height:260px;flex:none" viewBox="0 0 86 294" width="86" height="294" aria-label="B호기 위치" role="img"><rect x="32" width="50" height="294" fill="#e5eef4" rx="12"/>'+
+    Array.from({length:16},(_,i)=>'<text x="0" y="'+(287-i*18)+'" font-size="12" fill="#234155">'+(i+1)+'F</text><path d="M32 '+(283-i*18)+'h50" stroke="#bacdd9"/>').join('')+
+    '<g id="carB"><rect x="35" width="44" height="18" rx="4" fill="#00685f"/><text id="cargo" x="57" y="13" text-anchor="middle" font-size="11" fill="white"></text></g></svg>'+
+    '<div><strong id="clockB"></strong><p id="phaseB"></p><span style="font-weight:700" id="lineB"></span><p id="deltaB"></p></div></div>'+
+    '<div style="display:flex;gap:10px"><button id="watch">재생 ×4</button><input id="seek" type="range" aria-label="경과 초" min="0" max="600" style="min-width:0;flex:1"></div>'+
+    '<p>'+(cancelled?'예약 제외 · 승객과 화물만 운행':'1층 상차 '+stamp(start)+' → 9층 '+stamp(arrival)+'<br>예약 후 '+(start-due)+'초 대기 · B호기 로비 복귀 후 배차')+'</p><div role="status">'+
     ({open:'예약 전 점검 · 이 화면에서만 변경됩니다.',checked:'점검 완료 · 예약 유지',confirm:'이 모의 예약을 취소할까요? 화물 일정은 유지됩니다.',cancelled:'모의 취소 완료 · 로봇 운행 제외'})[state]+'</div><div class="actions">'+
     (cancelled?'<button data-next="open">예약 복원</button>':state==='confirm'?'<button data-next="checked">돌아가기</button><button class="warn" data-next="cancelled">취소 확정</button>':state==='open'?'<button data-next="checked">예약 정보 확인</button>':'<button class="warn" data-next="confirm">모의 예약 취소</button>')+'</div>'
-   view.querySelectorAll('button').forEach(b=>b.onclick=()=>{state=b.dataset.next;inspect();view.querySelector('button').focus()})
+   function render(){
+    const frame=run[second],cab=frame.cabins[1],diff=frame.q-baseline[second].q
+    get('clockB').textContent=stamp(second)
+    get('carB').setAttribute('transform','translate(0 '+(274-(cab.position-1)*18)+')')
+    get('cargo').textContent=cab.job||cab.count+'명'
+    get('phaseB').textContent='B호기 · '+cab.position+'층 '+cab.phase
+    get('lineB').textContent='로비 대기 '+frame.q+'명'
+    get('deltaB').textContent=cancelled?'예약 없는 기준 운행':'예약 제외 대비 '+(diff?Math.abs(diff)+'명 '+(diff>0?'많음':'적음'):'차이 없음')
+    get('seek').value=second
+   }
+   function pauseTrip(){clearInterval(timer);timer=null;get('watch').textContent='재생 ×4'}
+   get('watch').onclick=()=>{
+    if(timer)return pauseTrip()
+    if(second===600)second=0
+    get('watch').textContent='일시 정지'
+    timer=setInterval(()=>{second++;render();if(second===600)pauseTrip()},250)
+   }
+   get('seek').oninput=e=>{pauseTrip();second=+e.target.value;render()}
+   get('due').onchange=e=>{due=+e.target.value;second=null;state='open';inspect();get('due').focus()}
+   view.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{state=b.dataset.next;inspect();view.querySelector('[data-next]').focus()})
+   render()
   }
   inspect()
  }else{
