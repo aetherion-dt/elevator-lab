@@ -1,0 +1,69 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aetherion · Elevator Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#0b131d;color:#eff6ff;font:15px system-ui;margin: auto;max-width:1060px;padding:3vw;font-variant-numeric:tabular-nums}
+header,section,nav,article,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{letter-spacing:3px;color:#73ecd4;font-weight:800;font-size:13px}
+small,p,label,footer{color:#afbed0;line-height:1.7}header small{margin-left:auto;letter-spacing:1px}
+h1{font-size:clamp(24px,4vw,42px);letter-spacing:-.05em;margin:25px 0 12px}
+select,button{background:#203248;color:inherit;border:1px solid #395069;border-radius:9px;padding:10px;font:inherit}
+button{cursor:pointer;background:#72ead0;color:#08201f;font-weight:bold;min-width:80px}
+input{accent-color:#72ead0}nav{margin:18px 0}#timeline{flex:1;min-width:80px}time{font: bold 20px monospace}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+aside{background:linear-gradient(145deg,#192738,#101d2b);border:1px solid #2c4055;border-radius:18px;padding:20px;--c:#ffb574}
+aside+aside{--c:#70edd1}h2{font-size:19px;color:var(--c);margin:0 0 14px}
+article{justify-content:space-between}strong{display:block;font-size:27px}article div:last-child strong{color:var(--c)}
+.tower{background:repeating-linear-gradient(to top,#304054 0 1px,transparent 1px 6.25%),#0c1723;height:240px;margin:14px 0;display:flex;justify-content:space-around;border-radius:8px}
+.track{position:relative;width:23%;background:#749ac00e;border-inline:1px solid #304054}
+b{position:absolute;width:100%;height:26px;background:var(--c);color:#102031;border-radius:5px;text-align:center;font-size:12px;line-height:26px;transition:bottom .09s}
+.row{display:grid;grid-template-columns:74px 1fr 42px;align-items:center;font-size:13px;line-height:25px;text-align:right;gap:10px}
+i{background:#304154;border-radius:4px}em{background:var(--c);display:block;height:8px;border-radius:4px}
+footer{margin-top:16px;font-size:13px}
+@media(max-width:650px){main{gap:6px}aside{padding:9px}article{gap:4px}strong{font-size:18px}small{font-size:11px}.track{width:32%}b{font-size:10px;height:auto;line-height:14px;padding:2px}.row{grid-template-columns:51px 1fr 24px;font-size:11px;gap:4px}h2{font-size:15px}nav{gap:6px}time{font-size:15px}button{min-width:58px;padding:8px}body{padding:12px}}
+</style>
+<header>AETHERION / LIFT LAB <small>합성 입력 · SEED 42</small></header>
+<h1>출근 피크 배차 비교</h1>
+<section><select id="demand" aria-label="5분 유입 인원"><option value="180">출근 180명</option><option value="450">혼잡 450명</option><option value="900">과부하 900명</option></select>
+<label><input id="jobs" type="checkbox" checked>로봇 08:01 · 화물 08:02:30</label>
+<label><input id="low" type="checkbox">저층 집중</label></section>
+<nav><button id="play">재생</button><time></time><input aria-label="경과 초" id="timeline" type="range" min="0" max="600" value="180"><select id="speed" aria-label="재생 속도"><option>10</option><option>1</option><option>30</option></select>배</nav>
+<main><aside></aside><aside></aside></main>
+<footer>08:00부터 5분간 1층 유입 · 08:10 종료 · 각 10인승 3대 · 왼쪽부터 A/B/C<br>
+P95와 분포는 현재까지 탑승한 사람의 대기시간 기준입니다. 미탑승은 도착 후 아직 대기 중인 인원입니다. 막대를 전체 설정 인원에 대한 비율로 표시합니다.<br>
+대안은 A 저층, B 고층, C 최장 대기자 구역을 우선합니다. 75초 이상 대기자는 구역보다 먼저 탑니다. 로봇과 화물은 예약 시각 이후 해당 차량이 로비에서 비는 즉시 전용 운행합니다.</footer>
+<script src="model.js"></script><script>
+const get=id=>document.getElementById(id),slider=get('timeline'),play=get('play'),panels=[...document.querySelectorAll('aside')]
+let runs,timer
+panels.forEach((panel,k)=>{
+ panel.innerHTML='<h2>'+['01　도착순','02　구역 우선'][k]+'</h2><article>'+['탑승 P95','탑승 누계','미탑승'].map(x=>'<div><small>'+x+'</small><strong></strong></div>').join('')+'</article><div class="tower">'+ '<div class="track"><b></b></div>'.repeat(3)+'</div><small>탑승 대기시간 분포 · 명</small>'+['0–29초','30–59초','60–89초','90초 이상'].map(x=>'<div class="row">'+x+'<i><em></em></i><span></span></div>').join('')
+})
+function draw(){
+ let t=+slider.value
+ document.querySelector('time').textContent='08:'+ [Math.floor(t/60),t%60].map(x=>String(x).padStart(2,'0')).join(':')
+ panels.forEach((p,k)=>{
+  let s=runs[k][t]
+  p.querySelectorAll('strong').forEach((el,i)=>el.textContent=[s.p95+'초',s.board,s.q][i])
+  p.querySelectorAll('b').forEach((el,i)=>{
+   let [f,l]=s.cars[i]
+   el.style.bottom=(f-1)*13+'px'
+   el.textContent=f+'F '+l
+  })
+  p.querySelectorAll('.row').forEach((el,i)=>{
+   el.querySelector('em').style.width=s.bins[i]*100/get('demand').value+'%'
+   el.querySelector('span').textContent=s.bins[i]
+  })
+ })
+}
+function stop(){clearInterval(timer);timer=null;play.textContent='재생'}
+function reset(){stop();runs=[false,true].map(z=>simulate(+get('demand').value,42,z,get('jobs').checked,get('low').checked));draw()}
+document.querySelector('section').onchange=reset
+slider.oninput=()=>{stop();draw()}
+play.onclick=()=>{
+ if(timer)return stop()
+ if(+slider.value===600)slider.value=0
+ play.textContent='정지'
+ timer=setInterval(()=>{slider.value=+slider.value+1;draw();if(+slider.value===600)stop()},1000/get('speed').value)
+}
+get('speed').onchange=stop
+reset()
+</script></html>
