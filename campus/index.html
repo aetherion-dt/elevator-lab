@@ -92,6 +92,16 @@ body:has(.dispatch) .note{font-size:14px;margin:4px 0 12px}
 .dispatch .actions{margin-top:0}
 .dispatch [data-next=confirm]{background:#f4f6f8;color:#953526}
 .dispatch svg[role=img]{height:218px!important}
+body:has(.ownerLift) h1{font-size:21px;margin:6px 0}
+body:has(.ownerLift) .note{margin:6px 0 12px}
+.ownerLift small{color:#405971;font-size:14px}
+.ownerLift .headline{font-size:clamp(23px,4.6vw,32px);color:#05665b;letter-spacing:-.04em}
+.ownerLift p{font-size:15px;margin:6px 0 14px}
+.compact .ownerLift #trend{height:120px}
+.ownerLift #moment .pair{margin:4px 0 10px}
+.ownerLift #moment .pair div{padding:10px}
+.ownerLift summary{padding:12px 0;cursor:pointer;color:#35516b}
+.compact .ownerLift #peakLink{background:transparent;font-size:15px}
 </style>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true">
 <symbol id="person" viewBox="0 0 10 16"><circle cx="5" cy="2.5" r="2.3"/><path d="M1 10V7Q1 5 5 5T9 7V10H8V8H7V16H5.5V11H4.5V16H3V8H2V10Z"/></symbol>
@@ -297,14 +307,32 @@ function rolePage(){
   ops.querySelector('.actions').remove()
   ops.querySelector('#reservation').remove()
   ops.querySelector('#notice').remove()
-  view.innerHTML='<h2>출근 10분 요약 · 180명</h2><p>08:10 기준 미해결 건은 아직 탑승하지 못한 승객 수입니다.</p><div class="pair">'+runs.map((run,i)=>{
-   const s=run[600]
-   return '<div>'+['도착순','구역 우선'][i]+'<strong>미탑승 '+s.q+'명</strong>차내 '+(s.board-s.done)+'명 · 하차 '+s.done+'명<br>탑승 P95 '+s.p95+'초</div>'
-  }).join('')+'</div>'
+  document.querySelector('h1').textContent='출근 시간 승강기 운영'
+  document.querySelector('.note').textContent='08:00–08:10 · 승객 180명 · 모의 운행'
+  view.classList.add('ownerLift')
   view.append(ops)
-  const pending=runs[0].history.filter(p=>!(p.boarded<=600))
-  const floors=[...new Set(pending.map(p=>p.f))].sort((a,b)=>a-b)
-  ops.insertAdjacentHTML('beforeend','<h2 style="margin-top:22px">도착순 미해결 목적층</h2><p>'+ (floors.map(f=>f+'층 '+pending.filter(p=>p.f===f).length+'명').join(' · ')||'없음')+'</p>')
+  const seconds=runs.map(run=>run.slice(0,600).reduce((sum,x)=>sum+x.q,0))
+  const saved=seconds[0]-seconds[1]
+  const change=Math.abs(saved/seconds[0]*100).toFixed(1)
+  view.insertAdjacentHTML('afterbegin','<small>구역 우선 배차 · 도착순 대비</small><strong class="headline">누적 대기 '+change+'% '+(saved>=0?'감소':'증가')+'</strong>'+
+   '<p>10분 동안 승객 전체가 로비에서 기다린 시간이 약 '+Math.round(Math.abs(saved)/60)+'분 '+(saved>=0?'줄었습니다.':'늘었습니다.')+'</p>')
+  const graph=get('trend')
+  graph.insertAdjacentHTML('beforeend','<line id="cursor" x1="600" x2="600" y1="0" y2="110" stroke="#192f43" stroke-width="4"/>')
+  ops.insertAdjacentHTML('beforeend','<input id="cutoff" aria-label="출근 시간대 경과 초" style="width:100%;min-height:36px" type="range" min="0" max="600" value="600"><div id="moment" aria-live="polite"></div>'+
+   '<details id="basis"><summary>계산 기준과 08:10 미탑승 현황</summary><p>매초 로비 대기 인원을 합산한 뒤 분으로 환산했습니다. 아직 탑승하지 못한 사람도 08:10까지 포함합니다.</p>'+
+   runs.map((run,i)=>{
+    const s=run[600],pending=run.history.filter(p=>!(p.boarded<=600))
+    const floors=[...new Set(pending.map(p=>p.f))].sort((a,b)=>a-b)
+    return '<h3>'+['도착순','구역 우선'][i]+' · '+(seconds[i]/60).toFixed(1)+' 인·분</h3><p>미탑승 '+s.q+'명 · 차내 '+(s.board-s.done)+'명 · 하차 '+s.done+'명<br>탑승자 대기 시간 95백분위 '+s.p95+'초</p><p>미탑승 목적층 · '+(floors.map(f=>f+'층 '+pending.filter(p=>p.f===f).length+'명').join(', ')||'없음')+'</p>'
+   }).join('')+'</details>')
+  function reviewTime(){
+   const t=+get('cutoff').value
+   for(const attr of ['x1','x2'])get('cursor').setAttribute(attr,t)
+   get('cutoff').setAttribute('aria-valuetext',stamp(t))
+   get('moment').innerHTML='<small>'+stamp(t)+' · 현재 로비 대기</small><div class="pair">'+runs.map((run,i)=>'<div>'+['도착순','구역 우선'][i]+'<strong>'+run[t].q+'명</strong></div>').join('')+'</div>'
+  }
+  get('cutoff').oninput=reviewTime
+  reviewTime()
  }else if(mode==='field'){
   document.querySelector('h1').textContent='로봇 배송 점검'
   document.querySelector('.note').textContent='모의 운행 · 실제 승강기와 연결되지 않습니다.'
@@ -394,6 +422,7 @@ if(!role||['desk','owner','staff'].includes(role)){
  link.href='peak.html?role='+(role||'desk')+'&building=C'+(role==='staff'?'&floor='+chooseFloor():'')
  link.textContent='고층 대기 비교 · 20 / 32 / 48층 →'
  link.style.cssText='display:inline-block;color:#005b54;padding:12px 0;font-weight:700'
- document.querySelector('h1').after(link)
+ if(role==='owner')get('view').append(link)
+ else document.querySelector('h1').after(link)
 }
 </script></html>
