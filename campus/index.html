@@ -79,6 +79,19 @@ aside{color:white}
 .links a{color:#00645c;padding:10px 0}
 .compact .pair{margin:14px 0}
 .compact #trend{margin-top:16px;height:155px}
+body:has(.dispatch) h1{font-size:21px;margin:8px 0 0}
+body:has(.dispatch) .note{font-size:14px;margin:4px 0 12px}
+.compact .dispatch{padding:16px;border:0;border-radius:18px}
+.tripLead strong{font-size:clamp(22px,5vw,30px);line-height:1.35;letter-spacing:-.04em}
+.tripLead{margin-bottom:14px}
+.tripLead small,.tripLead div{color:#52677b;font-size:14px}
+.dispatch .timing{font-size:14px;color:#066658;margin-top:6px}
+.dispatch #clockB{font-size:19px}
+.dispatch #watch,.dispatch select{background:#eff4f7;color:#294659;border:0;min-height:44px;font-size:16px}
+.dispatch #impact summary{padding:12px 0;color:#395671;cursor:pointer;min-height:46px}
+.dispatch .actions{margin-top:0}
+.dispatch [data-next=confirm]{background:#f4f6f8;color:#953526}
+.dispatch svg[role=img]{height:218px!important}
 </style>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true">
 <symbol id="person" viewBox="0 0 10 16"><circle cx="5" cy="2.5" r="2.3"/><path d="M1 10V7Q1 5 5 5T9 7V10H8V8H7V16H5.5V11H4.5V16H3V8H2V10Z"/></symbol>
@@ -293,6 +306,9 @@ function rolePage(){
   const floors=[...new Set(pending.map(p=>p.f))].sort((a,b)=>a-b)
   ops.insertAdjacentHTML('beforeend','<h2 style="margin-top:22px">도착순 미해결 목적층</h2><p>'+ (floors.map(f=>f+'층 '+pending.filter(p=>p.f===f).length+'명').join(' · ')||'없음')+'</p>')
  }else if(mode==='field'){
+  document.querySelector('h1').textContent='로봇 배송 점검'
+  document.querySelector('.note').textContent='모의 운행 · 실제 승강기와 연결되지 않습니다.'
+  view.className='workspace dispatch'
   let state='open',due=60,timer,second
   const baseline=simulate(180,42,false,true,false,600,null)
   function inspect(){
@@ -303,15 +319,23 @@ function rolePage(){
    const start=planned.findIndex(s=>s.cabins[1].job==='로봇')
    const arrival=planned.findIndex(s=>s.cabins[1].job==='로봇'&&s.cabins[1].position===9)
    second=second??start
-   view.innerHTML='<h2>로봇 배송 · B호기</h2><label>예약 <select id="due" aria-label="예약 시각" '+(cancelled?'disabled':'')+'>'+[60,120,180].map(d=>'<option value="'+d+'" '+(due===d?'selected':'')+'>'+stamp(d)+'</option>').join('')+'</select></label>'+
+   const wait=start-due
+   const remaining=run[600].q
+   const summary=cancelled?'로봇 예약을 취소했어요':'예약 후 '+wait+'초 뒤 상차'
+   view.innerHTML='<div class="tripLead"><small>B호기 · 1층 → 9층</small><strong>'+summary+'</strong><div>'+(cancelled?'승객과 화물만 운행합니다.':'상차 '+stamp(start)+' · 도착 '+stamp(arrival))+'</div></div><label>예약 시각 <select id="due" aria-label="예약 시각" '+(cancelled?'disabled':'')+'>'+[60,120,180].map(d=>'<option value="'+d+'" '+(due===d?'selected':'')+'>'+stamp(d)+'</option>').join('')+'</select></label>'+
     '<div style="display:flex;align-items:center;gap:16px;margin:10px 0"><svg style="width:76px;height:260px;flex:none" viewBox="0 0 86 294" width="86" height="294" aria-label="B호기 위치" role="img"><rect x="32" width="50" height="294" fill="#e5eef4" rx="12"/>'+
     Array.from({length:16},(_,i)=>'<text x="0" y="'+(287-i*18)+'" font-size="12" fill="#234155">'+(i+1)+'F</text><path d="M32 '+(283-i*18)+'h50" stroke="#bacdd9"/>').join('')+
     '<g id="carB"><rect x="35" width="44" height="18" rx="4" fill="#00685f"/><text id="cargo" x="57" y="13" text-anchor="middle" font-size="11" fill="white"></text></g></svg>'+
     '<div><strong id="clockB"></strong><p id="phaseB"></p><span style="font-weight:700" id="lineB"></span><p id="deltaB"></p></div></div>'+
     '<div style="display:flex;gap:10px"><button id="watch">재생 ×4</button><input id="seek" type="range" aria-label="경과 초" min="0" max="600" style="min-width:0;flex:1"></div>'+
-    '<p>'+(cancelled?'예약 제외 · 승객과 화물만 운행':'1층 상차 '+stamp(start)+' → 9층 '+stamp(arrival)+'<br>예약 후 '+(start-due)+'초 대기 · B호기 로비 복귀 후 배차')+'</p><div role="status">'+
-    ({open:'예약 전 점검 · 이 화면에서만 변경됩니다.',checked:'점검 완료 · 예약 유지',confirm:'이 모의 예약을 취소할까요? 화물 일정은 유지됩니다.',cancelled:'모의 취소 완료 · 로봇 운행 제외'})[state]+'</div><div class="actions">'+
-    (cancelled?'<button data-next="open">예약 복원</button>':state==='confirm'?'<button data-next="checked">돌아가기</button><button class="warn" data-next="cancelled">취소 확정</button>':state==='open'?'<button data-next="checked">예약 정보 확인</button>':'<button class="warn" data-next="confirm">모의 예약 취소</button>')+'</div>'
+    '<details id="impact"><summary>08:10 로비 대기 '+remaining+'명 · 운행 비교</summary><p>같은 승객 180명과 화물 일정으로 계산했습니다. 로봇 예약이 없으면 08:10에 '+baseline[600].q+'명이 기다립니다.</p>'+(cancelled?'':'<p>예약 후 B호기가 1층에 복귀해야 상차할 수 있습니다. 예약 시각이 달라도 같은 운행에 배정될 수 있습니다.</p>')+'</details><div role="status">'+
+    ({open:'',checked:'점검 완료 · 예약 유지',confirm:'로봇 예약을 취소할까요? 화물은 그대로 운행합니다.',cancelled:''})[state]+'</div><div class="actions">'+
+    (cancelled?'<button data-next="open">예약 복원</button>':state==='confirm'?'<button data-next="checked">돌아가기</button><button class="warn" data-next="cancelled">취소 확정</button>':state==='open'?'<button data-next="checked">예약 확인 완료</button>':'<button class="warn" data-next="confirm">모의 예약 취소</button>')+'</div>'
+   if(!cancelled&&due===60){
+    const other=simulate(180,42,false,true,false,600,120)
+    const same=other.findIndex(s=>s.cabins[1].job==='로봇'&&s.cabins[1].position===9)===arrival
+    if(same)get('due').parentElement.insertAdjacentHTML('afterend','<div class="timing">08:02에 예약해도 9층 도착은 같아요.</div>')
+   }
    function render(){
     const frame=run[second],cab=frame.cabins[1],diff=frame.q-baseline[second].q
     get('clockB').textContent=stamp(second)
