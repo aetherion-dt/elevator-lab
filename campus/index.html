@@ -311,9 +311,12 @@ function rolePage(){
   floor.value=chooseFloor()
   if(mode==='guest'){
    trip.querySelectorAll('p,.pair').forEach(el=>el.remove())
-   trip.insertAdjacentHTML('beforeend','<p>해당 층 승객의 평균 탑승 대기</p><strong class="big" id="estimate" role="status"></strong><p>출근 시간대 모의 기록입니다. 현재 도착 예정 시간은 제공하지 않습니다.</p>')
+   trip.insertAdjacentHTML('beforeend','<p>해당 층 승객의 평균 탑승 대기</p><strong class="big" id="estimate" role="status"></strong><div id="waitCompare"></div><p>출근 시간대 모의 기록입니다. 현재 도착 예정 시간은 제공하지 않습니다.</p>')
    floor.onchange=()=>{
     const row=simulate.destination(runs[1],+floor.value)
+    const baseline=simulate.destination(runs[0],+floor.value)
+    const max=Math.max(1,baseline.mean||0,row.mean||0)
+    get('waitCompare').innerHTML=[baseline,row].map((r,i)=>`<div style="margin:12px 0">${i?'구역 우선':'도착순'} · ${r.count?Math.round(r.mean)+'초'+(r.waiting?' 이상':''):'표본 없음'}<div style="background:#e6edf3;border-radius:7px"><div style="width:${100*(r.mean||0)/max}%;background:${i?'#007961':'#607993'};height:12px;border-radius:7px"></div></div></div>`).join('')
     get('estimate').textContent=row.count?row.mean.toFixed(0)+'초'+(row.waiting?' 이상':''):'표본 없음'
    }
   }else{
