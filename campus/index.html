@@ -300,7 +300,7 @@ get('speed').onchange=stop
 reset()
 const params=new URLSearchParams(location.search)
 const role=params.get('role')
-const names=new Map([['desk','관리실'],['field','현장 점검'],['owner','건물 소유주'],['staff','상주 직원'],['guest','방문객']])
+const names=new Map([['desk','관리실'],['field','현장 점검'],['owner','건물 소유주'],['staff','입주사 직원'],['guest','방문객']])
 function chooseFloor(){
  const value=Number(params.get('floor'))
  return Number.isInteger(value)&&value>=2&&value<=16?value:9
