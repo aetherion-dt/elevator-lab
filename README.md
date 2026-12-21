@@ -22,6 +22,18 @@ This interactive example uses simulated operations. It sends no commands to buil
 
 [![Morning elevator demand](docs/campus.jpg)](https://labs.atrn.ai/demo/elevator-lab/campus/peak.html)
 
+## Station elevator closure notices · 역 승강기 폐쇄 공지
+
+Open [alerts.html](alerts.html) locally alongside the included scripts. The initial view uses a saved response. **최신 조회** requests [public alerts](https://api-v3.mbta.com/docs/swagger/index.html) once and falls back to the snapshot on failure. This independent view does not drive the synthetic dispatch model.
+
+Choose **합성 경계 예시**, then **유효 설비 중 누적 영향 최장 보기**. At 10:20 UTC, A has 20 minutes of coverage across two notices. At 10:40, A expires and B becomes the only eligible unit. At 10:50 neither unit is active. Run `node periods.test.js` to check these transitions.
+
+![Synthetic example at 10:40 UTC showing one active notice and two expired notices, with elevator B selected](docs/notice-priority.png)
+
+선택 시각에 유효한 공지가 있는 설비만 비교합니다. 공지 제목의 역명과 승강기 번호로 설비를 추정하고, 분석 시각까지의 구간을 합쳐 겹친 시간은 한 번만 셉니다. 식별할 수 없는 공지는 순위에서 제외됩니다. 조회본의 공지 적용 시간은 실제 정지 시간이나 전체 장애 이력을 의미하지 않습니다.
+
+MassDOT provides the notice data under its [Developers License Agreement](https://www.mass.gov/files/documents/2017/10/27/develop_license_agree_0.pdf). The saved fields in `alerts-data.js` and live records remain subject to those terms and are excluded from the MIT software license. Coverage may be incomplete or outdated. This independent demo is not endorsed by the data provider.
+
 ## Quick start
 
 1. Open [index.html](index.html) locally with [model.js](model.js) alongside it and scripting enabled. No installation or build is required for the demo. The default 180-passenger view starts at 08:03.

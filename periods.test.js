@@ -1,0 +1,29 @@
+const assert=require('node:assert/strict')
+const {periodAt,totalsAt,boundaries}=require('./periods')
+const rows=[[[0,20],[10,30]],[[15,40]],[[30,50]]].map(list=>({periods:list.map(([start,end])=>({start,end}))}))
+for(const [t,유효,만료,예정] of [[-1,0,0,3],[0,1,0,2],[15,2,0,1],[20,2,0,1],[29,2,0,1],[30,2,1,0],[40,1,2,0],[50,0,3,0]]){
+ assert.deepEqual(totalsAt(rows,t),{유효,만료,예정})
+}
+assert.deepEqual(boundaries(rows,20),[0,10,15,19,20,29,30,39,40,49,50])
+assert.equal(periodAt([{start:0,end:5},{start:10,end:20}],5).status,'예정')
+assert.equal(periodAt([{start:0,end:Infinity}],99999).status,'유효')
+assert.equal(periodAt([{start:0,end:50},{start:1,end:20}],50).period.end,50)
+assert.deepEqual(totalsAt([],0),{유효:0,만료:0,예정:0})
+
+const {equipment,impact}=require('./periods')
+assert.equal(equipment('Central Elevator 12 (platform)'),'Central Elevator 12')
+assert.equal(equipment('Elevator unknown'),null)
+const sample=rows.map((r,i)=>({...r,unit:i<2?'A':'B'}))
+for(const [t,gross,net] of [[0,0,0],[15,15,15],[20,25,20],[30,45,30],[40,55,40],[50,55,40]]){
+ assert.deepEqual(impact(sample,t)[0],{unit:'A',count:2,gross,net,duplicate:gross-net})
+}
+const triple=[[[0,10],[20,Infinity]],[[10,25]],[[22,24]]].map(list=>({unit:'A',periods:list.map(([start,end])=>({start,end}))}))
+assert.deepEqual(impact([...triple,...rows],30),[{unit:'A',count:3,gross:37,net:30,duplicate:7}])
+assert.equal(impact(sample,50)[1].net,20)
+
+const {priorityUnit}=require('./periods')
+assert.equal(priorityUnit(sample,39).unit,'A')
+assert.equal(priorityUnit(sample,40).unit,'B')
+assert.equal(priorityUnit(sample,50),null)
+assert.equal(priorityUnit([...sample,{unit:null,periods:[{start:-500,end:Infinity}]}],40).net,10)
+assert.equal(priorityUnit([...sample,{unit:'C',periods:[{start:-1,end:31}]}],30).unit,'C')

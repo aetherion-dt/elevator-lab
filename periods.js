@@ -1,0 +1,60 @@
+function periodAt(periods,t){
+ const active=periods.find(p=>p.start<=t&&t<p.end)
+ const next=periods.find(p=>p.start>t)
+ return {period:active||next||periods.reduce((a,b)=>a.end>b.end?a:b),
+  status:active?'유효':next?'예정':'만료'}
+}
+function totalsAt(rows,t){
+ const counts={유효:0,만료:0,예정:0}
+ for(const row of rows)counts[periodAt(row.periods,t).status]++
+ return counts
+}
+function boundaries(rows,t){
+ const points=new Set([t])
+ for(const {periods} of rows)for(const {start,end} of periods){
+  points.add(start)
+  if(Number.isFinite(end)){
+   points.add(end-1)
+   points.add(end)
+  }
+ }
+ return [...points].sort((a,b)=>a-b)
+}
+if(typeof module!=='undefined')module.exports={periodAt,totalsAt,boundaries}
+
+// Only group unambiguous station + elevator labels from the saved header format.
+function equipment(header){
+ const match=header.match(/^(.+? Elevator \d+)\s*\(/i)
+ return match&&!/\bElevator\b/i.test(header.slice(match[0].length))?match[1].trim().replace(/\s+/g,' '):null
+}
+function impact(rows,t){
+ const groups=new Map()
+ function union(periods){
+  let end=-Infinity,total=0
+  for(const p of [...periods].sort((a,b)=>a.start-b.start)){
+   const stop=Math.min(p.end,t)
+   total+=Math.max(0,stop-Math.max(end,p.start))
+   end=Math.max(end,stop)
+  }
+  return total
+ }
+ for(const row of rows){
+  if(!row.unit)continue
+  if(!groups.has(row.unit))groups.set(row.unit,[])
+  groups.get(row.unit).push(row.periods)
+ }
+ return Array.from(groups,([unit,lists])=>{
+  const gross=lists.reduce((sum,list)=>sum+union(list),0)
+  const net=union(lists.flat())
+  return {unit,count:lists.length,gross,net,duplicate:gross-net}
+ })
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{equipment,impact})
+
+// Rank only units with an active interval, including prior gaps in neither sum.
+function priorityUnit(rows,t){
+ const active=new Set(rows.filter(r=>r.unit&&periodAt(r.periods,t).status==='유효').map(r=>r.unit))
+ return impact(rows,t).filter(r=>active.has(r.unit))
+  .sort((a,b)=>b.net-a.net||a.unit.localeCompare(b.unit))[0]??null
+}
+if(typeof module!=='undefined')module.exports.priorityUnit=priorityUnit

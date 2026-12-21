@@ -1,0 +1,163 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>승강기 폐쇄 공지 | Aetherion</title>
+<style>
+*{box-sizing:border-box}body{max-width:850px;margin:auto;background:#eff5f8;color:#143147;font:16px/1.5 system-ui;padding:clamp(12px,3vw,32px);word-break:keep-all}
+a{color:#00665d}h1{font-size:clamp(24px,4vw,34px);margin:12px 0}
+section{background:white;border-radius:18px;padding:18px;margin:12px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap}button{background:#00675d;color:white;min-height:48px;font:inherit;border:none;border-radius:10px;padding:8px 13px;flex:auto}
+button:disabled{background:#536771}button:focus-visible,input:focus-visible{outline:3px solid #1663de;outline-offset:2px}
+p,footer{font-size:14px;color:#445968}#state{font-weight:bold;color:#00675d}
+#bar{display:flex;gap:4px;height:14px;margin:12px 0}i{flex:1;background:#dee8ee;border-radius:3px}i.on{background:#007b71}
+input{width:100%;height:36px;accent-color:#00675d}strong{font-size:21px}
+#item{border-left:4px solid #b95216;padding-left:12px;overflow-wrap:anywhere}
+#stack{display:flex;height:14px;overflow:hidden;border-radius:6px;margin:8px 0}
+#stack span{background:#007b71}#stack span:nth-child(2){background:#a24818}#stack span:last-child{background:#8395aa}
+select{display:block;width:100%;min-height:46px;font:inherit;border-radius:8px;background:white;color:inherit}
+#totals{font-weight:bold}#example{background:#526378}
+#impact{margin:12px 0;padding:12px;background:#eff6f6;border-radius:12px}
+#track{height:12px;background:#ca642c;border-radius:6px;overflow:hidden}
+#net{height:100%;background:#006b61}
+#impact p{margin:6px 0}
+</style>
+<a href="index.html">← 합성 배차 실험</a>
+<h1>역 승강기 폐쇄 공지</h1>
+<p>미국 매사추세츠 대중교통 · 공개 공지 기준입니다. 건물 센서나 실시간 운행 보증이 아니며 합성 배차 계산에는 반영하지 않습니다.</p>
+<nav><button id="refresh">최신 조회</button><button id="saved">저장본 보기</button><button id="example">합성 경계 예시</button></nav>
+<section>
+<div role="status" id="state"></div><p id="stamp"></p>
+<label for="point">기간 분석 시각 · UTC</label><select id="point"></select>
+<div id="stack" aria-hidden="true"></div><div id="totals" role="status"></div>
+<p>시작 포함 · 종료 제외 · 여러 구간이 겹쳐도 공지당 한 건입니다. 다음 구간이 남으면 예정으로 집계합니다.</p>
+<div id="impact">
+<button id="priority" style="width:100%;margin-bottom:10px">유효 설비 찾기</button>
+<label for="unit">설비별 순 영향 시간</label><select id="unit"></select>
+<p id="duration" role="status"></p>
+<div id="track" aria-hidden="true"><div id="net"></div></div>
+<p id="scope"></p>
+<p>역명과 승강기 번호가 같은 공지를 묶습니다. 공지별 구간을 먼저 합친 뒤 분석 시각까지 겹치는 시간을 뺍니다. 실제 정지 시간과 다를 수 있습니다.</p>
+</div>
+<strong id="count"></strong><div id="bar" aria-hidden="true"></div>
+<div id="item"><p id="overlap"></p><b id="name" lang="en"></b><p id="period"></p></div>
+<div id="controls"><label for="seek">시작 시각순 공지 탐색 · 실제 시간 간격 생략</label>
+<input type="range" id="seek" min="0" value="0">
+<nav><button id="prev">이전</button><button id="play">순차 재생</button><button id="next">다음</button></nav></div>
+</section>
+<footer>자료 제공 <a href="https://www.mbta.com/developers">MassDOT</a> · <a href="https://api-v3.mbta.com/docs/swagger/index.html">공개 API</a> · <a href="https://www.mass.gov/files/documents/2017/10/27/develop_license_agree_0.pdf">이용 조건</a>
+<p>휠체어 이용 관련 응답 중 승강기 폐쇄 공지만 표시합니다. 개별 공지의 적용 기간을 조회 시각과 비교합니다. 공지 부재나 기간 종료는 운행 재개 확인을 뜻하지 않습니다. 각 조회본에 포함된 공지만 탐색할 수 있으며 전체 장애 이력은 아닙니다.</p></footer>
+<script src="periods.js"></script><script src="alerts-data.js"></script><script>
+const $=id=>document.getElementById(id),seek=$('seek')
+const time=t=>new Date(t).toISOString().slice(0,19).replace('T',' ')+' UTC'
+let rows=[],timer
+function showImpact(){
+ const t=Number($('point').value)
+ const record=impact(rows,t).find(x=>x.unit===$('unit').value)
+ const duration=ms=>ms%60000===0?(ms/60000)+'분':(ms/1000).toLocaleString('ko-KR')+'초'
+ $('duration').textContent=record?'순 영향 '+duration(record.net)+' · 중복 차감 '+duration(record.duplicate)+' · 공지 합 '+duration(record.gross):'식별 가능한 설비 없음'
+ $('track').hidden=!record?.gross
+ $('net').style.width=record?.gross?100*record.net/record.gross+'%':'0%'
+ $('scope').textContent='분석 시각까지 · 식별 불가 '+rows.filter(r=>!r.unit).length+'건 제외'
+}
+function selectUnit(){
+ stop()
+ const t=Number($('point').value)
+ const matches=r=>r.unit===$('unit').value
+ const current=rows.findIndex(r=>matches(r)&&periodAt(r.periods,t).status==='유효')
+ seek.value=current<0?rows.findIndex(matches):current
+ render()
+}
+$('unit').onchange=selectUnit
+$('priority').onclick=()=>{
+ const top=priorityUnit(rows,Number($('point').value))
+ if(top){$('unit').value=top.unit;selectUnit()}
+}
+function analyze(){
+ const top=priorityUnit(rows,Number($('point').value))
+ $('priority').disabled=!top
+ $('priority').textContent=top?'유효 설비 중 누적 영향 최장 보기':'유효한 식별 설비 없음'
+ const t=Number($('point').value),counts=totalsAt(rows,t)
+ $('totals').textContent=Object.entries(counts).map(([name,n])=>name+' '+n+'건').join(' · ')
+ $('stack').replaceChildren(...Object.values(counts).map(n=>{
+  const bar=document.createElement('span');bar.style.flex=String(n);return bar
+ }))
+ render()
+}
+$('point').onchange=()=>{stop();analyze()}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='순차 재생'}
+function render(){
+ const i=+seek.value,row=rows[i]
+ const info=row&&periodAt(row.periods,Number($('point').value))
+ const r=row&&{...row,...info.period,status:info.status}
+ $('controls').hidden=$('item').hidden=!r
+ $('count').textContent=r?'공지 '+(i+1)+' / '+rows.length+' · '+r.status:'해당 공지 없음'
+ $('bar').replaceChildren(...rows.map((_,j)=>{const b=document.createElement('i');if(j<=i)b.className='on';return b}))
+ if(r?.unit)$('unit').value=r.unit
+ else $('unit').selectedIndex=-1
+ showImpact()
+ if(!r)return
+ $('overlap').textContent='표시 구간 시작 시점 · 유효 공지 '+totalsAt(rows,r.start).유효+'건'
+ $('name').textContent=r.header
+ $('period').textContent='시작 '+time(r.start)+' · 종료 '+(r.end===Infinity?'미정':time(r.end))+' · 공지 수정 '+time(r.updated)
+ $('prev').disabled=!i
+ $('next').disabled=i===rows.length-1
+ $('play').disabled=rows.length<2
+}
+function load(source,label){
+ stop()
+ const now=Date.parse(source.at)
+ const notices=source.data.filter(x=>x.attributes.effect==='ELEVATOR_CLOSURE').map(({attributes:a})=>{
+  const periods=a.active_period.map(p=>({start:Date.parse(p.start),end:p.end==null?Infinity:Date.parse(p.end)})).sort((x,y)=>x.start-y.start)
+  const updated=Date.parse(a.updated_at)
+  if(!a.header||!periods.length||!Number.isFinite(updated)||periods.some(p=>!(p.start<p.end)))throw Error()
+  return {start:periods[0].start,periods,unit:a.demoUnit||equipment(a.header),header:a.header,updated}
+ }).sort((a,b)=>a.start-b.start)
+ rows=notices
+ const units=impact(rows,now)
+ $('unit').replaceChildren(...units.map(x=>new Option(x.unit+' · '+x.count+'건',x.unit)))
+ $('unit').disabled=!units.length
+ $('state').textContent=label
+ $('stamp').textContent='기준 '+time(now)+' · 기준 시각 유효 '+totalsAt(rows,now).유효+'건'
+ $('point').replaceChildren(...boundaries(rows,now).map(t=>{
+  const tags=[]
+  if(t===now)tags.push('기준')
+  if(rows.some(r=>r.periods.some(p=>p.start===t)))tags.push('시작')
+  if(rows.some(r=>r.periods.some(p=>p.end===t)))tags.push('종료')
+  if(rows.some(r=>r.periods.some(p=>p.end===t+1)))tags.push('종료 직전')
+  return new Option(new Date(t).toISOString().replace('T',' ').slice(0,23)+' '+tags.join('·'),t)
+ }))
+ $('point').value=now
+ seek.max=Math.max(0,rows.length-1);seek.value=0;analyze()
+}
+$('example').onclick=()=>{
+ const at='2026-01-01T10:00:00Z',iso=m=>new Date(Date.parse(at)+m*60000).toISOString()
+ const data=[[[0,20],[10,30]],[[15,40]],[[30,50]]].map((list,i)=>({attributes:{
+  effect:'ELEVATOR_CLOSURE',demoUnit:i<2?'합성 A호기':'합성 B호기',header:'합성 예시 '+(i+1),updated_at:at,
+  active_period:list.map(([a,b])=>({start:iso(a),end:iso(b)}))}}))
+ load({at:iso(20),data},'합성 예시 · 실제 공지 아님')
+}
+function saved(){load(snapshot,'저장본 · 공개 공지 기록')}
+$('saved').onclick=saved
+$('refresh').onclick=async()=>{
+ stop()
+ $('example').disabled=$('saved').disabled=$('refresh').disabled=true
+ $('state').textContent='연결 중 · 이전 조회본 표시'
+ try{
+  const res=await fetch('https://api-v3.mbta.com/alerts?filter%5Bactivity%5D=USING_WHEELCHAIR',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)})
+  if(!res.ok)throw Error()
+  const data=await res.json()
+  load({data:data.data,at:new Date().toISOString()},'공개 API 응답 · 수동 조회')
+ }catch{load(snapshot,'연결 또는 응답 오류 · 저장본 표시')}
+ finally{$('example').disabled=$('saved').disabled=$('refresh').disabled=false}
+}
+seek.oninput=()=>{stop();render()}
+for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{stop();seek.value=+seek.value+step;render()}
+$('play').onclick=()=>{
+ if(timer)return stop()
+ if(seek.value===seek.max)seek.value=0
+ render();$('play').textContent='정지'
+ timer=setInterval(()=>{seek.value=+seek.value+1;render();if(seek.value===seek.max)stop()},2500)
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function motion(){stop();$('play').hidden=reduced.matches}
+reduced.onchange=motion
+motion();saved()
+</script></html>
