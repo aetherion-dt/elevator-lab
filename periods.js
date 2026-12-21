@@ -232,3 +232,25 @@ function pollHistory(initial){
  }
 }
 if(typeof module!=='undefined')module.exports.pollHistory=pollHistory
+
+// Compare the same snapshot at two instants, combining all notices for each unit.
+function unitSpan(rows,a,b){
+ const from=Math.min(a,b),to=Math.max(a,b)
+ const groups=new Map(),changes=[]
+ let before=0,after=0,excluded=0
+ for(const {unit,periods} of rows){
+  if(!unit){excluded++;continue}
+  if(!groups.has(unit))groups.set(unit,[])
+  groups.get(unit).push(...periods)
+ }
+ for(const [unit,periods] of groups){
+  const initial=periods.some(p=>p.start<=from&&from<p.end)
+  const events=coverageEvents(periods,from,to)
+  const final=events.length?events.at(-1).active:initial
+  if(initial)before++
+  if(final)after++
+  if(events.length)changes.push({unit,initial,final,events})
+ }
+ return {from,to,before,after,excluded,changes}
+}
+if(typeof module!=='undefined')module.exports.unitSpan=unitSpan

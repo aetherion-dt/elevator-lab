@@ -42,6 +42,10 @@ The gap indicator shows elapsed time between successful observations and the num
 
 조회 실패 시 저장본을 표시하고, 복구 후에는 성공 조회 간격과 중간 실패 횟수를 안내합니다. 두 조회 결과가 같아도 그사이에 공지가 없었다고 판단할 수 없습니다.
 
+Expand **두 시각의 설비 변화 비교** to compare the analysis time with another timestamp from the same response. The view orders the endpoints, merges overlapping notices per identified elevator and lists all transitions after the earlier instant through the later instant. Choose the synthetic example and compare 10:00 to 10:50 UTC to see a unit whose coverage starts and ends between checks. Switching snapshots resets the comparison.
+
+**두 시각의 설비 변화 비교**에서 비교 시각을 선택하면 구간 중간에만 공지가 적용된 설비도 표시됩니다. 실제 운행 이력이 아닌 조회본의 일정 비교입니다.
+
 Expand **향후 1시간** to find the earliest interval with the most distinct elevators under closure notices in the hour starting at the selected instant. The interval ends when the set changes or the hour ends. Open-ended notices count through the horizon. Unidentified equipment is excluded. This is schedule coverage, not a forecast of actual outages.
 
 The one-hour comparison recalculates the peak after excluding only open-ended periods. Check both times because the peak can move. The equipment list flags units supported only by open-ended notices at the original peak start. This count may differ from the change in peak size. Neither scenario establishes service availability.

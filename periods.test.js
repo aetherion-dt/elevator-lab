@@ -145,3 +145,16 @@ assert.equal(polls.accept(observation(181,[alertRow])).changes,null)
 assert.equal(polls.accept(observation(179)).interval,null)
 assert.throws(()=>polls.accept({at:'invalid',data:[]}))
 assert.equal(polls.accept(observation(180,[alertRow])).changes[0].kind,'added')
+
+const {unitSpan}=require('./periods')
+const swap=[interval('A',0,10),interval('B',10,20),interval('C',2,8),
+ interval('C',3,6),interval(null,0,Infinity)]
+const span=unitSpan(swap,0,10)
+assert.deepEqual([span.before,span.after,span.excluded],[1,1,1])
+assert.deepEqual(span.changes.map(c=>[c.unit,c.initial,c.final,c.events.length]),
+ [['A',true,false,1],['B',false,true,1],['C',false,false,2]])
+assert.deepEqual(unitSpan(swap,10,0),span)
+assert.deepEqual(unitSpan(swap,10,10).changes,[])
+assert.deepEqual(unitSpan([interval('A',0,10),interval('A',10,Infinity)],0,20).changes,[])
+assert.deepEqual(unitSpan([interval('A',0,2),interval('A',3,Infinity)],0,4).changes[0].events,
+ [{at:2,active:false},{at:3,active:true}])
