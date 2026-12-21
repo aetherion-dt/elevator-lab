@@ -27,3 +27,16 @@ assert.equal(priorityUnit(sample,40).unit,'B')
 assert.equal(priorityUnit(sample,50),null)
 assert.equal(priorityUnit([...sample,{unit:null,periods:[{start:-500,end:Infinity}]}],40).net,10)
 assert.equal(priorityUnit([...sample,{unit:'C',periods:[{start:-1,end:31}]}],30).unit,'C')
+
+const {checkedClosures}=require('./periods')
+const start='2026-01-01T01:00:00Z'
+const alertRow={id:'1',attributes:{effect:'ELEVATOR_CLOSURE',header:'Example',updated_at:start,active_period:[{start,end:null}]}}
+const other={id:'2',attributes:{effect:'DELAY'}}
+assert.deepEqual(checkedClosures({data:[]}),[])
+assert.deepEqual(checkedClosures({data:[other]}),[])
+assert.deepEqual(checkedClosures({data:[other,alertRow]}),[alertRow])
+for(const feed of [null,{}, {data:[],links:{next:'more'}},{data:[],errors:[{}]},
+ {data:[alertRow,alertRow]},{data:[{id:'3',attributes:{}}]}])assert.throws(()=>checkedClosures(feed))
+for(const interval of [{start},{start,end:start},{start:'2026-01-01T01:00:00',end:null},null]){
+ assert.throws(()=>checkedClosures({data:[other,{...alertRow,attributes:{...alertRow.attributes,active_period:[interval]}}]}))
+}

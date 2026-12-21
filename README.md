@@ -24,7 +24,7 @@ This interactive example uses simulated operations. It sends no commands to buil
 
 ## Station elevator closure notices · 역 승강기 폐쇄 공지
 
-Open [alerts.html](alerts.html) locally alongside the included scripts. The initial view uses a saved response. **최신 조회** requests [public alerts](https://api-v3.mbta.com/docs/swagger/index.html) once and falls back to the snapshot on failure. This independent view does not drive the synthetic dispatch model.
+Open [alerts.html](alerts.html) locally alongside the included scripts. The initial view uses a saved response. **최신 조회** requests [public alerts](https://api-v3.mbta.com/docs/swagger/index.html) once. A successful response with zero closure notices does not confirm service. If the request fails or the response contains duplicate IDs, missing alert fields, invalid closure periods or a next page, the view labels the fallback and displays the saved snapshot at its original timestamp. This independent view does not drive the synthetic dispatch model.
 
 Choose **합성 경계 예시**, then **유효 설비 중 누적 영향 최장 보기**. At 10:20 UTC, A has 20 minutes of coverage across two notices. At 10:40, A expires and B becomes the only eligible unit. At 10:50 neither unit is active. Run `node periods.test.js` to check these transitions.
 

@@ -143,9 +143,9 @@ $('refresh').onclick=async()=>{
  try{
   const res=await fetch('https://api-v3.mbta.com/alerts?filter%5Bactivity%5D=USING_WHEELCHAIR',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)})
   if(!res.ok)throw Error()
-  const data=await res.json()
-  load({data:data.data,at:new Date().toISOString()},'공개 API 응답 · 수동 조회')
- }catch{load(snapshot,'연결 또는 응답 오류 · 저장본 표시')}
+  const data=checkedClosures(await res.json())
+  load({data,at:new Date().toISOString()},data.length?'공개 API 응답 · 수동 조회':'조회 성공 · 폐쇄 공지 0건 · 운행 여부 미확인')
+ }catch{load(snapshot,'연결 오류 또는 불완전한 응답 · 저장본 표시')}
  finally{$('example').disabled=$('saved').disabled=$('refresh').disabled=false}
 }
 seek.oninput=()=>{stop();render()}

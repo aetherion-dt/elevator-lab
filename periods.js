@@ -58,3 +58,23 @@ function priorityUnit(rows,t){
   .sort((a,b)=>b.net-a.net||a.unit.localeCompare(b.unit))[0]??null
 }
 if(typeof module!=='undefined')module.exports.priorityUnit=priorityUnit
+
+// Never report an incomplete or malformed feed as zero closures.
+function checkedClosures(feed){
+ if(!Array.isArray(feed?.data)||feed.links?.next||feed.errors?.length)throw Error('Incomplete response')
+ const seen=new Set()
+ return feed.data.filter(row=>{
+  const a=row?.attributes
+  if(typeof row?.id!=='string'||!row.id.trim()||seen.has(row.id)||
+     typeof a?.effect!=='string'||!a.effect.trim())throw Error('Invalid alert')
+  seen.add(row.id)
+  if(a.effect!=='ELEVATOR_CLOSURE')return false
+  const timestamp=v=>typeof v==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(v)&&Number.isFinite(Date.parse(v))
+  if(typeof a.header!=='string'||!a.header.trim()||!timestamp(a.updated_at)||
+     !Array.isArray(a.active_period)||!a.active_period.length||
+     a.active_period.some(p=>!timestamp(p?.start)||(p.end!==null&&
+      (!timestamp(p.end)||Date.parse(p.end)<=Date.parse(p.start)))))throw Error('Invalid closure')
+  return true
+ })
+}
+if(typeof module!=='undefined')module.exports.checkedClosures=checkedClosures
