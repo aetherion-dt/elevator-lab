@@ -115,7 +115,7 @@ function endChanges(prior,row){
  }
  return changes.sort((a,b)=>a.start-b.start)
 }
-function closureChanges(previous,current){
+function closureChanges(previous,current,from,to){
  const signature=({attributes:a})=>JSON.stringify([a.header,a.active_period.map(p=>
   [Date.parse(p.start),p.end===null?null:Date.parse(p.end)]).sort()])
  const old=new Map(previous.map(row=>[row.id,row]))
@@ -126,6 +126,23 @@ function closureChanges(previous,current){
    const change={kind:prior?'changed':'added',header:row.attributes.header}
    if(prior)change.ends=endChanges(prior,row)
    changes.push(change)
+  }else if(Number.isFinite(from)&&Number.isFinite(to)&&from<to){
+   // Keep only transitions of the union, including short windows between polls.
+   const edges=new Map()
+   for(const p of row.attributes.active_period){
+    const start=Date.parse(p.start),end=p.end===null?Infinity:Date.parse(p.end)
+    edges.set(start,(edges.get(start)||0)+1)
+    edges.set(end,(edges.get(end)||0)-1)
+   }
+   let depth=0
+   const events=[]
+   for(const [at,delta] of [...edges].sort(([a],[b])=>a-b)){
+    if(at>to)break
+    const wasActive=depth>0
+    depth+=delta
+    if(at>from&&wasActive!==(depth>0))events.push({at,active:depth>0})
+   }
+   if(events.length)changes.push({kind:'elapsed',header:row.attributes.header,events})
   }
   old.delete(row.id)
  }

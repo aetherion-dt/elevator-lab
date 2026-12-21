@@ -82,3 +82,17 @@ assert.deepEqual(revision([firstPeriod,firstPeriod],[{start,end:null}]),[])
 assert.deepEqual(revision([firstPeriod],[{start,end:null},firstPeriod]),[])
 assert.deepEqual(revision([firstPeriod,nextPeriod],[{...nextPeriod,end:null},firstPeriod]).map(x=>x.kind),['open'])
 assert.deepEqual(closureChanges([alertRow],[revised])[0].ends,[])
+
+// Transition counts are per unchanged notice, not per interval or event.
+const ms=Date.parse(start)
+const windowRow=pairs=>({...alertRow,attributes:{...alertRow.attributes,
+ active_period:pairs.map(([a,b])=>({start:new Date(ms+a).toISOString(),end:b===null?null:new Date(ms+b).toISOString()}))}})
+const windows=windowRow([[30,40],[0,20],[10,30],[50,null]])
+const elapsed=(a,b)=>closureChanges([windows],[windows],ms+a,ms+b)
+assert.deepEqual(elapsed(-1,40)[0].events,[{at:ms,active:true},{at:ms+40,active:false}])
+assert.deepEqual(elapsed(0,39),[])
+assert.deepEqual(elapsed(40,50)[0].events,[{at:ms+50,active:true}])
+assert.deepEqual(elapsed(50,500),[])
+assert.deepEqual(elapsed(50,0),[])
+assert.deepEqual(closureChanges([windows],[alertRow],ms-1,ms+50).map(x=>x.kind),['changed'])
+assert.deepEqual(closureChanges([windows],[],ms-1,ms+50).map(x=>x.kind),['missing'])
