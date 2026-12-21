@@ -32,6 +32,10 @@ select{display:block;width:100%;min-height:46px;font:inherit;border-radius:8px;b
 </details>
 <label for="point">기간 분석 시각 · UTC</label><select id="point"></select>
 <div id="stack" aria-hidden="true"></div><div id="totals" role="status"></div>
+<div id="outlook" style="margin:12px 0;overflow-wrap:anywhere">
+<button id="jumpEvent" style="width:100%">다음 전환 보기</button>
+<details id="upcoming"><summary style="padding:12px 0;cursor:pointer"></summary><ul></ul></details>
+</div>
 <p>시작 포함 · 종료 제외 · 여러 구간이 겹쳐도 공지당 한 건입니다. 다음 구간이 남으면 예정으로 집계합니다.</p>
 <div id="impact">
 <button id="priority" style="width:100%;margin-bottom:10px">유효 설비 찾기</button>
@@ -75,11 +79,34 @@ $('priority').onclick=()=>{
  const top=priorityUnit(rows,Number($('point').value))
  if(top){$('unit').value=top.unit;selectUnit()}
 }
+function preview(t){
+ const next=nextCoverage(rows,t),button=$('jumpEvent'),list=$('upcoming')
+ button.disabled=list.hidden=!next
+ button.onclick=null
+ button.textContent='조회본에 다음 공지 전환 없음'
+ if(!next)return
+ const starts=next.changes.filter(c=>c.active).length
+ button.textContent='다음 전환으로 이동 · '+time(next.at)
+ list.querySelector('summary').textContent='적용 시작 '+starts+'건 · 종료 '+(next.changes.length-starts)+'건 · 대상 보기'
+ list.querySelector('ul').replaceChildren(...next.changes.map(c=>{
+  const li=document.createElement('li')
+  li.textContent=(c.active?'시작 · ':'종료 · ')+rows[c.index].header
+  return li
+ }))
+ button.onclick=()=>{
+  stop()
+  $('point').value=next.at
+  seek.value=next.changes[0].index
+  analyze()
+  if(button.disabled)$('point').focus({preventScroll:true})
+ }
+}
 function analyze(){
  const top=priorityUnit(rows,Number($('point').value))
  $('priority').disabled=!top
  $('priority').textContent=top?'유효 설비 중 누적 영향 최장 보기':'유효한 식별 설비 없음'
  const t=Number($('point').value),counts=totalsAt(rows,t)
+ preview(t)
  $('totals').textContent=Object.entries(counts).map(([name,n])=>name+' '+n+'건').join(' · ')
  $('stack').replaceChildren(...Object.values(counts).map(n=>{
   const bar=document.createElement('span');bar.style.flex=String(n);return bar

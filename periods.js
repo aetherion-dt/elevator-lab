@@ -127,21 +127,10 @@ function closureChanges(previous,current,from,to){
    if(prior)change.ends=endChanges(prior,row)
    changes.push(change)
   }else if(Number.isFinite(from)&&Number.isFinite(to)&&from<to){
-   // Keep only transitions of the union, including short windows between polls.
-   const edges=new Map()
-   for(const p of row.attributes.active_period){
-    const start=Date.parse(p.start),end=p.end===null?Infinity:Date.parse(p.end)
-    edges.set(start,(edges.get(start)||0)+1)
-    edges.set(end,(edges.get(end)||0)-1)
-   }
-   let depth=0
-   const events=[]
-   for(const [at,delta] of [...edges].sort(([a],[b])=>a-b)){
-    if(at>to)break
-    const wasActive=depth>0
-    depth+=delta
-    if(at>from&&wasActive!==(depth>0))events.push({at,active:depth>0})
-   }
+   const periods=row.attributes.active_period.map(p=>({
+    start:Date.parse(p.start),end:p.end===null?Infinity:Date.parse(p.end)
+   }))
+   const events=coverageEvents(periods,from,to)
    if(events.length)changes.push({kind:'elapsed',header:row.attributes.header,events})
   }
   old.delete(row.id)
@@ -150,3 +139,35 @@ function closureChanges(previous,current,from,to){
  return changes
 }
 if(typeof module!=='undefined')module.exports.closureChanges=closureChanges
+
+// A shared boundary between two periods of one notice is not a transition.
+function coverageEvents(periods,from,to){
+ const edges=new Map()
+ for(const {start,end} of periods){
+  edges.set(start,(edges.get(start)||0)+1)
+  if(Number.isFinite(end))edges.set(end,(edges.get(end)||0)-1)
+ }
+ let depth=0
+ const events=[]
+ for(const [at,delta] of [...edges].sort(([a],[b])=>a-b)){
+  if(at>to)break
+  const wasActive=depth>0
+  depth+=delta
+  if(at>from&&wasActive!==(depth>0))events.push({at,active:depth>0})
+ }
+ return events
+}
+
+function nextCoverage(rows,t){
+ const changes=[]
+ let at=Infinity
+ rows.forEach(({periods},index)=>{
+  const event=coverageEvents(periods,t,Infinity)[0]
+  if(!event||event.at>at)return
+  if(event.at<at)changes.length=0
+  at=event.at
+  changes.push({index,active:event.active})
+ })
+ return changes.length?{at,changes}:null
+}
+if(typeof module!=='undefined')module.exports.nextCoverage=nextCoverage

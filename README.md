@@ -38,6 +38,10 @@ MassDOT provides the notice data under its [Developers License Agreement](https:
 
 After **최신 조회**, expand the counts to see new notices, changed titles or active periods, and notices absent from the latest response. The first comparison uses the bundled snapshot. Later comparisons use the last successful response in this tab. Failed requests and switches to saved or synthetic views leave that baseline intact. Reloading resets it. A missing ID does not establish that an elevator is back in service.
 
+**다음 전환으로 이동** previews the next scheduled change after the selected UTC instant. Expand **대상 보기** to inspect simultaneous starts and ends, even when the total stays flat. Jumping selects the first affected notice. Open-ended notices have no assumed end. The preview only covers schedules in the displayed response.
+
+선택 시각 이후의 첫 공지 전환을 미리 보고 해당 시각으로 이동할 수 있습니다. 합성 예시에서 10:30 UTC에는 한 건이 끝나고 다른 한 건이 시작돼 유효 건수는 두 건으로 유지됩니다.
+
 **기간 전환** counts unchanged notices whose scheduled coverage started or ended after the previous successful check and up to the current check. Expand the list for UTC timestamps. A short interval entirely between checks counts once and shows both events. Overlapping or consecutive intervals remain continuous. These are schedule boundaries, not observations of equipment operation.
 
 조회 사이에 제목과 일정이 그대로인 공지만 기간 전환으로 집계합니다. 짧은 적용 구간이 두 조회 사이에 시작되고 끝나도 공지 한 건에 두 시각을 표시합니다.
