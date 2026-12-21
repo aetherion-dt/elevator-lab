@@ -40,3 +40,15 @@ for(const feed of [null,{}, {data:[],links:{next:'more'}},{data:[],errors:[{}]},
 for(const interval of [{start},{start,end:start},{start:'2026-01-01T01:00:00',end:null},null]){
  assert.throws(()=>checkedClosures({data:[other,{...alertRow,attributes:{...alertRow.attributes,active_period:[interval]}}]}))
 }
+
+const {feedReason}=require('./periods')
+for(const [feed,reason] of [
+ [{errors:[{detail:'private'}]},'제공처 오류 응답'],
+ [{data:[],links:{next:'private'}},'다음 페이지가 있어 목록 불완전'],
+ [{data:[other,alertRow,alertRow]},'응답 3번째 · 공지 ID 중복'],
+ [{data:[other,{...alertRow,attributes:{...alertRow.attributes,active_period:[]}}]},'응답 2번째 · 적용 기간 오류'],
+ [{data:[null]},'응답 1번째 · 공지 ID 또는 유형 누락']
+])assert.throws(()=>checkedClosures(feed),error=>feedReason(error)===reason)
+assert.equal(feedReason(new SyntaxError('private')),'JSON 형식 오류')
+assert.equal(feedReason({name:'TimeoutError'}),'응답 시간 10초 초과')
+assert.equal(feedReason(new Error('private')),'연결 또는 응답 처리 실패')

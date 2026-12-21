@@ -59,21 +59,36 @@ function priorityUnit(rows,t){
 }
 if(typeof module!=='undefined')module.exports.priorityUnit=priorityUnit
 
+// Only fixed diagnostics and numeric positions may reach the status display.
+class FeedIssue extends Error {}
+function feedReason(error){
+ if(error instanceof FeedIssue)return error.message
+ if(error?.name==='TimeoutError')return '응답 시간 10초 초과'
+ if(error?.name==='SyntaxError')return 'JSON 형식 오류'
+ return '연결 또는 응답 처리 실패'
+}
+if(typeof module!=='undefined')module.exports.feedReason=feedReason
+
 // Never report an incomplete or malformed feed as zero closures.
 function checkedClosures(feed){
- if(!Array.isArray(feed?.data)||feed.links?.next||feed.errors?.length)throw Error('Incomplete response')
+ if(feed?.errors?.length)throw new FeedIssue('제공처 오류 응답')
+ if(!Array.isArray(feed?.data))throw new FeedIssue('공지 목록 누락')
+ if(feed.links?.next)throw new FeedIssue('다음 페이지가 있어 목록 불완전')
  const seen=new Set()
- return feed.data.filter(row=>{
+ return feed.data.filter((row,index)=>{
+  const fail=reason=>{throw new FeedIssue('응답 '+(index+1)+'번째 · '+reason)}
   const a=row?.attributes
-  if(typeof row?.id!=='string'||!row.id.trim()||seen.has(row.id)||
-     typeof a?.effect!=='string'||!a.effect.trim())throw Error('Invalid alert')
+  if(typeof row?.id!=='string'||!row.id.trim()||
+     typeof a?.effect!=='string'||!a.effect.trim())fail('공지 ID 또는 유형 누락')
+  if(seen.has(row.id))fail('공지 ID 중복')
   seen.add(row.id)
   if(a.effect!=='ELEVATOR_CLOSURE')return false
   const timestamp=v=>typeof v==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(v)&&Number.isFinite(Date.parse(v))
-  if(typeof a.header!=='string'||!a.header.trim()||!timestamp(a.updated_at)||
+  if(typeof a.header!=='string'||!a.header.trim()||!timestamp(a.updated_at))fail('제목 또는 수정 시각 오류')
+  if(
      !Array.isArray(a.active_period)||!a.active_period.length||
      a.active_period.some(p=>!timestamp(p?.start)||(p.end!==null&&
-      (!timestamp(p.end)||Date.parse(p.end)<=Date.parse(p.start)))))throw Error('Invalid closure')
+      (!timestamp(p.end)||Date.parse(p.end)<=Date.parse(p.start)))))fail('적용 기간 오류')
   return true
  })
 }
