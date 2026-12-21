@@ -34,6 +34,12 @@ Choose **합성 경계 예시**, then **유효 설비 중 누적 영향 최장 �
 
 MassDOT provides the notice data under its [Developers License Agreement](https://www.mass.gov/files/documents/2017/10/27/develop_license_agree_0.pdf). The saved fields in `alerts-data.js` and live records remain subject to those terms and are excluded from the MIT software license. Coverage may be incomplete or outdated. This independent demo is not endorsed by the data provider.
 
+### Changes since the last successful refresh
+
+After **최신 조회**, expand the counts to see new notices, changed titles or active periods, and notices absent from the latest response. The first comparison uses the bundled snapshot. Later comparisons use the last successful response in this tab. Failed requests and switches to saved or synthetic views leave that baseline intact. Reloading resets it. A missing ID does not establish that an elevator is back in service.
+
+**최신 조회** 후 신규·변경·목록 이탈 건수를 누르면 해당 공지와 비교 기준 시각을 확인할 수 있습니다. 공지 ID를 기준으로 비교하며 목록 이탈만으로 운행 재개를 판단할 수 없습니다.
+
 ## Quick start
 
 1. Open [index.html](index.html) locally with [model.js](model.js) alongside it and scripting enabled. No installation or build is required for the demo. The default 180-passenger view starts at 08:03.

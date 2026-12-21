@@ -25,6 +25,11 @@ select{display:block;width:100%;min-height:46px;font:inherit;border-radius:8px;b
 <nav><button id="refresh">최신 조회</button><button id="saved">저장본 보기</button><button id="example">합성 경계 예시</button></nav>
 <section>
 <div role="status" id="state"></div><p id="stamp"></p>
+<details hidden id="diff" style="overflow-wrap:anywhere">
+<summary id="changes" style="cursor:pointer;padding:12px 0;font-weight:bold"></summary>
+<p id="comparison"></p><ul id="entries"></ul>
+<p>목록 이탈은 운행 재개를 의미하지 않습니다. 공지 제목과 적용 기간을 비교합니다.</p>
+</details>
 <label for="point">기간 분석 시각 · UTC</label><select id="point"></select>
 <div id="stack" aria-hidden="true"></div><div id="totals" role="status"></div>
 <p>시작 포함 · 종료 제외 · 여러 구간이 겹쳐도 공지당 한 건입니다. 다음 구간이 남으면 예정으로 집계합니다.</p>
@@ -101,7 +106,23 @@ function render(){
  $('next').disabled=i===rows.length-1
  $('play').disabled=rows.length<2
 }
+let baseline=snapshot
+function compare(next){
+ const changes=closureChanges(baseline.data,next.data)
+ const labels={added:'신규',changed:'변경',missing:'목록 이탈'}
+ $('changes').textContent=Object.entries(labels).map(([key,label])=>
+  label+' '+changes.filter(c=>c.kind===key).length+'건').join(' · ')
+ $('comparison').textContent=(baseline===snapshot?'저장본 ':'직전 성공 조회 ')+time(baseline.at)+' 대비'
+ $('entries').replaceChildren(...changes.map(c=>{
+  const li=document.createElement('li')
+  li.textContent=labels[c.kind]+' · '+c.header
+  return li
+ }))
+ $('diff').hidden=false
+ baseline=next
+}
 function load(source,label){
+ $('diff').hidden=true
  stop()
  const now=Date.parse(source.at)
  const notices=source.data.filter(x=>x.attributes.effect==='ELEVATOR_CLOSURE').map(({attributes:a})=>{
@@ -144,7 +165,9 @@ $('refresh').onclick=async()=>{
   const res=await fetch('https://api-v3.mbta.com/alerts?filter%5Bactivity%5D=USING_WHEELCHAIR',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)})
   if(!res.ok)throw new FeedIssue(res.status===429?'HTTP 429 · 조회 한도 초과, 잠시 후 재시도':'HTTP '+Number(res.status)+' · 요청 실패')
   const data=checkedClosures(await res.json())
-  load({data,at:new Date().toISOString()},data.length?'공개 API 응답 · 수동 조회':'조회 성공 · 폐쇄 공지 0건 · 운행 여부 미확인')
+  const next={data,at:new Date().toISOString()}
+  load(next,data.length?'공개 API 응답 · 수동 조회':'조회 성공 · 폐쇄 공지 0건 · 운행 여부 미확인')
+  compare(next)
  }catch(error){
   load(snapshot,'저장본 표시 · '+feedReason(error)+' · 조회 실패 '+time(Date.now()))
  }

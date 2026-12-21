@@ -93,3 +93,21 @@ function checkedClosures(feed){
  })
 }
 if(typeof module!=='undefined')module.exports.checkedClosures=checkedClosures
+
+// Compare the fields shown to operators, independent of feed order and UTC offset.
+function closureChanges(previous,current){
+ const signature=({attributes:a})=>JSON.stringify([a.header,a.active_period.map(p=>
+  [Date.parse(p.start),p.end===null?null:Date.parse(p.end)]).sort()])
+ const old=new Map(previous.map(row=>[row.id,row]))
+ const changes=[]
+ for(const row of current){
+  const prior=old.get(row.id)
+  if(!prior||signature(prior)!==signature(row)){
+   changes.push({kind:prior?'changed':'added',header:row.attributes.header})
+  }
+  old.delete(row.id)
+ }
+ for(const row of old.values())changes.push({kind:'missing',header:row.attributes.header})
+ return changes
+}
+if(typeof module!=='undefined')module.exports.closureChanges=closureChanges

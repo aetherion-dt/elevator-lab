@@ -52,3 +52,16 @@ for(const [feed,reason] of [
 assert.equal(feedReason(new SyntaxError('private')),'JSON 형식 오류')
 assert.equal(feedReason({name:'TimeoutError'}),'응답 시간 10초 초과')
 assert.equal(feedReason(new Error('private')),'연결 또는 응답 처리 실패')
+
+const {closureChanges}=require('./periods')
+const second={...alertRow,id:'2'}
+const revised={...alertRow,attributes:{...alertRow.attributes,header:'Revised'}}
+const equivalent={...alertRow,attributes:{...alertRow.attributes,
+ active_period:[{start:'2026-01-01T02:00:00+01:00',end:null}]}}
+assert.deepEqual(closureChanges([alertRow,second],[second,equivalent]),[])
+assert.deepEqual(closureChanges([alertRow,second],[revised,{...alertRow,id:'3'}]).map(c=>c.kind),
+ ['changed','added','missing'])
+assert.equal(closureChanges([alertRow],[{...alertRow,attributes:{...alertRow.attributes,
+ active_period:[{start,end:'2026-01-01T02:00:00Z'}]}}])[0].kind,'changed')
+assert.equal(closureChanges([alertRow],[])[0].kind,'missing')
+assert.deepEqual(closureChanges([],[]),[])
