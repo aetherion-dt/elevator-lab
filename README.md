@@ -38,6 +38,10 @@ MassDOT provides the notice data under its [Developers License Agreement](https:
 
 After **최신 조회**, expand the counts to see new notices, changed titles or active periods, and notices absent from the latest response. The first comparison uses the bundled snapshot. Later comparisons use the last successful response in this tab. Failed requests and switches to saved or synthetic views leave that baseline intact. Reloading resets it. A missing ID does not establish that an elevator is back in service.
 
+For a changed notice, the list shows the previous and revised end in UTC when a period has the same unique start instant in both responses. It distinguishes later, earlier, newly scheduled and open-ended revisions. A shifted or ambiguous start gets no inferred end comparison.
+
+같은 공지에서 시작 시각이 일대일로 일치하는 구간만 종료 연장·단축·미정 전환·시각 지정을 구분합니다. 공지 종료는 실제 운행 재개를 보장하지 않습니다.
+
 **최신 조회** 후 신규·변경·목록 이탈 건수를 누르면 해당 공지와 비교 기준 시각을 확인할 수 있습니다. 공지 ID를 기준으로 비교하며 목록 이탈만으로 운행 재개를 판단할 수 없습니다.
 
 ## Quick start

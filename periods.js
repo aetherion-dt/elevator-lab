@@ -95,6 +95,26 @@ function checkedClosures(feed){
 if(typeof module!=='undefined')module.exports.checkedClosures=checkedClosures
 
 // Compare the fields shown to operators, independent of feed order and UTC offset.
+// Match only unambiguous periods within one alert. Never infer a reopening.
+function endChanges(prior,row){
+ function byStart(notice){
+  const map=new Map()
+  for(const p of notice.attributes.active_period){
+   const key=Date.parse(p.start)
+   const end=p.end===null?null:Date.parse(p.end)
+   map.set(key,map.has(key)?undefined:end)
+  }
+  return map
+ }
+ const old=byStart(prior),changes=[]
+ for(const [start,to] of byStart(row)){
+  const from=old.get(start)
+  if(from===undefined||to===undefined||from===to)continue
+  const kind=to===null?'open':from===null?'scheduled':to>from?'later':'earlier'
+  changes.push({start,from,to,kind})
+ }
+ return changes.sort((a,b)=>a.start-b.start)
+}
 function closureChanges(previous,current){
  const signature=({attributes:a})=>JSON.stringify([a.header,a.active_period.map(p=>
   [Date.parse(p.start),p.end===null?null:Date.parse(p.end)]).sort()])
@@ -103,7 +123,9 @@ function closureChanges(previous,current){
  for(const row of current){
   const prior=old.get(row.id)
   if(!prior||signature(prior)!==signature(row)){
-   changes.push({kind:prior?'changed':'added',header:row.attributes.header})
+   const change={kind:prior?'changed':'added',header:row.attributes.header}
+   if(prior)change.ends=endChanges(prior,row)
+   changes.push(change)
   }
   old.delete(row.id)
  }

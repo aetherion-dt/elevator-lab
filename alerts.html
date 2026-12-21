@@ -116,6 +116,13 @@ function compare(next){
  $('entries').replaceChildren(...changes.map(c=>{
   const li=document.createElement('li')
   li.textContent=labels[c.kind]+' · '+c.header
+  const endLabel={later:'종료 연장',earlier:'종료 단축',open:'종료 미정 전환',scheduled:'종료 시각 지정'}
+  const showEnd=value=>value===null?'미정':time(value)
+  for(const change of c.ends||[]){
+   const note=document.createElement('p')
+   note.textContent=endLabel[change.kind]+' · 시작 '+time(change.start)+' · '+showEnd(change.from)+' → '+showEnd(change.to)
+   li.append(note)
+  }
   return li
  }))
  $('diff').hidden=false

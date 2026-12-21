@@ -65,3 +65,20 @@ assert.equal(closureChanges([alertRow],[{...alertRow,attributes:{...alertRow.att
  active_period:[{start,end:'2026-01-01T02:00:00Z'}]}}])[0].kind,'changed')
 assert.equal(closureChanges([alertRow],[])[0].kind,'missing')
 assert.deepEqual(closureChanges([],[]),[])
+
+const earlyEnd='2026-01-01T02:00:00Z',lateEnd='2026-01-01T03:00:00Z'
+function revision(left,right){
+ const notice=active_period=>({...alertRow,attributes:{...alertRow.attributes,active_period}})
+ return closureChanges([notice(left)],[notice(right)])[0].ends
+}
+for(const [from,to,kind] of [[earlyEnd,lateEnd,'later'],[lateEnd,earlyEnd,'earlier'],
+ [null,earlyEnd,'scheduled'],[earlyEnd,null,'open']]){
+ assert.deepEqual(revision([{start,end:from}],[{start:equivalent.attributes.active_period[0].start,end:to}]),
+  [{start:Date.parse(start),from:from&&Date.parse(from),to:to&&Date.parse(to),kind}])
+}
+const firstPeriod={start,end:earlyEnd},nextPeriod={start:earlyEnd,end:lateEnd}
+assert.deepEqual(revision([firstPeriod],[nextPeriod]),[])
+assert.deepEqual(revision([firstPeriod,firstPeriod],[{start,end:null}]),[])
+assert.deepEqual(revision([firstPeriod],[{start,end:null},firstPeriod]),[])
+assert.deepEqual(revision([firstPeriod,nextPeriod],[{...nextPeriod,end:null},firstPeriod]).map(x=>x.kind),['open'])
+assert.deepEqual(closureChanges([alertRow],[revised])[0].ends,[])
