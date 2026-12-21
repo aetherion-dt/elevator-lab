@@ -38,6 +38,10 @@ MassDOT provides the notice data under its [Developers License Agreement](https:
 
 After **최신 조회**, expand the counts to see new notices, changed titles or active periods, and notices absent from the latest response. The first comparison uses the bundled snapshot. Later comparisons use the last successful response in this tab. Failed requests and switches to saved or synthetic views leave that baseline intact. Reloading resets it. A missing ID does not establish that an elevator is back in service.
 
+Expand **향후 1시간** to find the earliest interval with the most distinct elevators under closure notices in the hour starting at the selected instant. The interval ends when the set changes or the hour ends. Open-ended notices count through the horizon. Unidentified equipment is excluded. This is schedule coverage, not a forecast of actual outages.
+
+**향후 1시간**에서 설비 목록을 펼치고 최대 구간으로 이동할 수 있습니다. 합성 예시의 10:20 UTC 기준 최대 구간은 10:30부터 10:40까지입니다. 같은 설비의 공지가 여러 건이어도 한 대로 셉니다.
+
 **다음 전환으로 이동** previews the next scheduled change after the selected UTC instant. Expand **대상 보기** to inspect simultaneous starts and ends, even when the total stays flat. Jumping selects the first affected notice. Open-ended notices have no assumed end. The preview only covers schedules in the displayed response.
 
 선택 시각 이후의 첫 공지 전환을 미리 보고 해당 시각으로 이동할 수 있습니다. 합성 예시에서 10:30 UTC에는 한 건이 끝나고 다른 한 건이 시작돼 유효 건수는 두 건으로 유지됩니다.

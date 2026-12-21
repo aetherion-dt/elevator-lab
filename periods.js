@@ -171,3 +171,32 @@ function nextCoverage(rows,t){
  return changes.length?{at,changes}:null
 }
 if(typeof module!=='undefined')module.exports.nextCoverage=nextCoverage
+
+// Earliest maximum with a stable set of identified units in [from, until).
+function peakCoverage(rows,from,until=from+3600000){
+ const groups=new Map(),active=new Set(),edges=new Map()
+ for(const {unit,periods} of rows){
+  if(!unit)continue
+  if(!groups.has(unit))groups.set(unit,[])
+  groups.get(unit).push(...periods)
+ }
+ for(const [unit,periods] of groups){
+  if(periods.some(p=>p.start<=from&&from<p.end))active.add(unit)
+  for(const event of coverageEvents(periods,from,until)){
+   if(!edges.has(event.at))edges.set(event.at,[])
+   edges.get(event.at).push({unit,active:event.active})
+  }
+ }
+ let start=from,best=null
+ edges.set(until,[])
+ for(const [end,changes] of [...edges].sort(([a],[b])=>a-b)){
+  if(end>start&&active.size>(best?.units.length??0))best={start,end,units:[...active]}
+  for(const change of changes){
+   if(change.active)active.add(change.unit)
+   else active.delete(change.unit)
+  }
+  start=end
+ }
+ return best
+}
+if(typeof module!=='undefined')module.exports.peakCoverage=peakCoverage

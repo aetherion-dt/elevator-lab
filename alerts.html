@@ -32,6 +32,12 @@ select{display:block;width:100%;min-height:46px;font:inherit;border-radius:8px;b
 </details>
 <label for="point">기간 분석 시각 · UTC</label><select id="point"></select>
 <div id="stack" aria-hidden="true"></div><div id="totals" role="status"></div>
+<details id="hour" style="overflow-wrap:anywhere">
+<summary style="cursor:pointer;padding:12px 0;font-weight:bold"></summary>
+<p id="windowTime"></p><ul id="affected"></ul>
+<button id="jumpPeak">최대 구간으로 이동</button>
+<p>조회본에서 식별한 설비 기준 · 중복 공지 제외 · 같은 최대치 중 설비 구성이 유지되는 첫 구간입니다. 종료 미정은 분석 범위 끝까지 포함합니다.</p>
+</details>
 <div id="outlook" style="margin:12px 0;overflow-wrap:anywhere">
 <button id="jumpEvent" style="width:100%">다음 전환 보기</button>
 <details id="upcoming"><summary style="padding:12px 0;cursor:pointer"></summary><ul></ul></details>
@@ -80,6 +86,23 @@ $('priority').onclick=()=>{
  if(top){$('unit').value=top.unit;selectUnit()}
 }
 function preview(t){
+ const peak=peakCoverage(rows,t),jump=$('jumpPeak')
+ $('hour').querySelector('summary').textContent=peak?'향후 1시간 · 동시 폐쇄 공지 최대 '+peak.units.length+'대':'향후 1시간 · 해당 식별 설비 없음'
+ $('windowTime').textContent=peak?time(peak.start)+' → '+time(peak.end):'운행 가능 여부는 확인할 수 없습니다.'
+ $('affected').replaceChildren(...(peak?.units??[]).map(unit=>{
+  const li=document.createElement('li')
+  li.textContent=unit
+  return li
+ }))
+ jump.disabled=!peak||peak.start===t
+ jump.textContent=peak?.start===t?'선택 시각부터 최대 구간':'최대 구간으로 이동'
+ jump.onclick=()=>{
+  stop()
+  $('point').value=peak.start
+  seek.value=rows.findIndex(r=>r.unit===peak.units[0]&&periodAt(r.periods,peak.start).status==='유효')
+  analyze()
+  $('point').focus({preventScroll:true})
+ }
  const next=nextCoverage(rows,t),button=$('jumpEvent'),list=$('upcoming')
  button.disabled=list.hidden=!next
  button.onclick=null
