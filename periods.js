@@ -213,3 +213,22 @@ function coverageSensitivity(rows,from,until=from+3600000){
  return {peak,fixed,openOnly,excluded}
 }
 if(typeof module!=='undefined')module.exports.coverageSensitivity=coverageSensitivity
+
+// A failed poll cannot turn a saved fallback into a fresh comparison baseline.
+function pollHistory(initial){
+ let previous=initial,failures=0
+ return {
+  failed(){return ++failures},
+  accept(next){
+   const from=Date.parse(previous.at),to=Date.parse(next.at)
+   if(!Number.isFinite(to))throw Error('Invalid observation time')
+   const comparable=Number.isFinite(from)&&to>from
+   const result={previous,failures,interval:comparable?to-from:null,
+    changes:comparable?closureChanges(previous.data,next.data,from,to):null}
+   previous=next
+   failures=0
+   return result
+  }
+ }
+}
+if(typeof module!=='undefined')module.exports.pollHistory=pollHistory

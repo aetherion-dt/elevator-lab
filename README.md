@@ -38,6 +38,10 @@ MassDOT provides the notice data under its [Developers License Agreement](https:
 
 After **최신 조회**, expand the counts to see new notices, changed titles or active periods, and notices absent from the latest response. The first comparison uses the bundled snapshot. Later comparisons use the last successful response in this tab. Failed requests and switches to saved or synthetic views leave that baseline intact. Reloading resets it. A missing ID does not establish that an elevator is back in service.
 
+The gap indicator shows elapsed time between successful observations and the number of failed requests since the previous success. A notice that appeared and disappeared between checks may be absent from both responses. If the clock repeats or moves backward, the comparison is skipped and the latest response becomes the new baseline.
+
+조회 실패 시 저장본을 표시하고, 복구 후에는 성공 조회 간격과 중간 실패 횟수를 안내합니다. 두 조회 결과가 같아도 그사이에 공지가 없었다고 판단할 수 없습니다.
+
 Expand **향후 1시간** to find the earliest interval with the most distinct elevators under closure notices in the hour starting at the selected instant. The interval ends when the set changes or the hour ends. Open-ended notices count through the horizon. Unidentified equipment is excluded. This is schedule coverage, not a forecast of actual outages.
 
 The one-hour comparison recalculates the peak after excluding only open-ended periods. Check both times because the peak can move. The equipment list flags units supported only by open-ended notices at the original peak start. This count may differ from the change in peak size. Neither scenario establishes service availability.

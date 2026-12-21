@@ -25,6 +25,7 @@ select{display:block;width:100%;min-height:46px;font:inherit;border-radius:8px;b
 <nav><button id="refresh">최신 조회</button><button id="saved">저장본 보기</button><button id="example">합성 경계 예시</button></nav>
 <section>
 <div role="status" id="state"></div><p id="stamp"></p>
+<p id="gap" role="status" hidden style="color:#843900;background:#fff1dd;padding:10px;border-radius:9px"></p>
 <details hidden id="diff" style="overflow-wrap:anywhere">
 <summary id="changes" style="cursor:pointer;padding:12px 0;font-weight:bold"></summary>
 <p id="comparison"></p><ul id="entries"></ul>
@@ -166,9 +167,19 @@ function render(){
  $('next').disabled=i===rows.length-1
  $('play').disabled=rows.length<2
 }
-let baseline=snapshot
+const polls=pollHistory(snapshot)
 function compare(next){
- const changes=closureChanges(baseline.data,next.data,Date.parse(baseline.at),Date.parse(next.at))
+ const {previous:baseline,changes,interval,failures}=polls.accept(next)
+ const gap=$('gap')
+ gap.hidden=false
+ const missed=failures?'중간 조회 실패 '+failures+'회 · ':''
+ if(!changes){
+  gap.textContent=missed+'조회 시각이 이전보다 늦지 않아 비교를 생략했습니다. 이번 응답을 새 기준으로 사용합니다.'
+  return
+ }
+ const seconds=Math.floor(interval/1000)
+ const elapsed=seconds?Math.floor(seconds/60)+'분 '+seconds%60+'초':'1초 미만'
+ gap.textContent=missed+(baseline===snapshot?'저장본과의 간격 ':'성공 조회 간격 ')+elapsed+' · 두 시점 사이에 발생하고 사라진 공지는 확인할 수 없습니다.'
  const labels={added:'신규',changed:'변경',missing:'목록 이탈',elapsed:'기간 전환'}
  $('changes').textContent=Object.entries(labels).map(([key,label])=>
   label+' '+changes.filter(c=>c.kind===key).length+'건').join(' · ')
@@ -191,10 +202,10 @@ function compare(next){
   return li
  }))
  $('diff').hidden=false
- baseline=next
 }
 function load(source,label){
  $('diff').hidden=true
+ $('gap').hidden=true
  stop()
  const now=Date.parse(source.at)
  const notices=source.data.filter(x=>x.attributes.effect==='ELEVATOR_CLOSURE').map(({attributes:a})=>{
@@ -241,7 +252,8 @@ $('refresh').onclick=async()=>{
   load(next,data.length?'공개 API 응답 · 수동 조회':'조회 성공 · 폐쇄 공지 0건 · 운행 여부 미확인')
   compare(next)
  }catch(error){
-  load(snapshot,'저장본 표시 · '+feedReason(error)+' · 조회 실패 '+time(Date.now()))
+  const failed=polls.failed()
+  load(snapshot,'저장본 표시 · 연속 실패 '+failed+'회 · '+feedReason(error)+' · 조회 실패 '+time(Date.now()))
  }
  finally{$('example').disabled=$('saved').disabled=$('refresh').disabled=false}
 }
