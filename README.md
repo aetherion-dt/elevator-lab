@@ -56,6 +56,12 @@ Expand **복구 점검** to review the latest completed closure per identified e
 
 합성 예시에서 10:50 UTC를 선택하면 A호기 40분, B호기 20분 순으로 표시됩니다. 공지를 검토한 뒤 표시하거나 취소할 수 있습니다. 새 조회본을 불러오면 표시가 초기화됩니다. 실제 복구 여부는 별도 확인이 필요합니다.
 
+### Synthetic passenger waits around dispatch restoration
+
+Open [recovery.html](recovery.html) with the root model script. Car A finishes any trip in progress but takes no new departures from second 60 until second 180. Compare passengers arriving in [120, 180) and [180, 240) against the same arrivals without the interruption. Each mean uses the longest ceil(0.05 × cohort size) completed waits. P95 is reported separately. This experiment uses synthetic demand and cannot establish passenger waits at stations in the alert feed.
+
+도착순 180명 실험에서 복구 직전 41명과 직후 42명 중 각 3명의 최장 대기 평균은 205.3초에서 241.7초로 변합니다. 중단 없는 동일 시간대에도 182.7초에서 222.3초로 늘어납니다. 전후 차이 전체를 장애 탓으로 해석할 수 없습니다.
+
 ### Before and after a closure
 
 In **복구 점검**, compare the ten minutes before a continuous closure began with the ten minutes after it ended. The percentage is the share of elevator-time without a closure notice across all identified units in the same response, including other stations. Overlapping notices on one unit count once. The result is a snapshot-based proxy, not measured uptime or confirmation of restoration. Missing historical notices can inflate the percentage. The comparison waits until both the selected time and public response time cover the full second window.

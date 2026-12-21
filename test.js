@@ -105,3 +105,22 @@ for(const zoned of [false,true]){
  assert.throws(()=>run(3601),RangeError)
  console.log(zoned,cut.at(-1).q,cut.at(-1).board-cut.at(-1).done,full.drain)
 }
+
+// Arrivals exactly at restoration belong only to the later cohort.
+const boundaryRiders=[119,120,179,180,239,240].map(t=>({t,boarded:t+20}))
+assert.equal(simulate.tailWindow(boundaryRiders,120).n,2)
+assert.equal(simulate.tailWindow(boundaryRiders,180).n,2)
+assert.equal(simulate.tailWindow([{t:180}],180).mean,null)
+assert.equal(simulate.tailWindow([],180).p95,null)
+for(const z of [false,true]){
+ const normal=simulate.recoveryRun(180,z,false),paused=simulate.recoveryRun(180,z,true)
+ assert.deepEqual(normal.history.map(p=>[p.t,p.f]),paused.history.map(p=>[p.t,p.f]))
+ assert(!paused.slice(60,180).some(s=>s.cabins[0].phase==='탑승'))
+ assert.equal(paused[180].cabins[0].phase,'탑승')
+ for(const r of [normal,paused]){
+  assert.equal(r.at(-1).done,180)
+  const tail=[120,180].map(t=>simulate.tailWindow(r.history,t))
+  assert.deepEqual(tail.map(s=>[s.n,s.k]),[[41,3],[42,3]])
+  assert.deepEqual(tail.map(s=>Math.round(s.mean*3)),r===normal?(z?[421,624]:[548,667]):(z?[566,696]:[616,725]))
+ }
+}

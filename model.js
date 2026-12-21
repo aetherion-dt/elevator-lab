@@ -1,4 +1,4 @@
-function simulate(n,seed,zoned,service=true,skew=false,limit=600){
+function simulate(n,seed,zoned,service=true,skew=false,limit=600,pauseA=false){
  if(!Number.isInteger(limit)||limit<600||limit>3600)throw new RangeError('Expected 600–3600 seconds')
  let random=()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
  let people=Array.from({length:n},(_,id)=>({id,t:Math.floor(random()*300),f:2+Math.floor(random()*(skew?7:15))})).sort((a,b)=>a.t-b.t)
@@ -27,6 +27,8 @@ function simulate(n,seed,zoned,service=true,skew=false,limit=600){
     }
     c.job=''
    }
+   // Finish existing trips, then withhold new A-car dispatches until 08:03.
+   if(pauseA&&k===0&&t>=60&&t<180)return
    if(service&&((k===1&&t>=60&&!c.robot)||(k===2&&t>=150&&!c.freight))){
     c.robot=c.freight=true
     c.job=k===1?'로봇':'화물'
@@ -77,3 +79,17 @@ function simulate(n,seed,zoned,service=true,skew=false,limit=600){
  return frames
 }
 if(typeof module!=='undefined')module.exports=simulate
+
+simulate.recoveryRun=function(n,zoned,paused){
+ return simulate(n,42,zoned,true,false,3600,paused)
+}
+
+// Follow arrivals through boarding even when the wait crosses restoration.
+simulate.tailWindow=function(history,start){
+ const arrivals=history.filter(p=>p.t>=start&&p.t<start+60)
+ const waits=arrivals.filter(p=>p.boarded!=null).map(p=>p.boarded-p.t).sort((a,b)=>a-b)
+ const n=arrivals.length,k=Math.ceil(n/20)
+ const complete=n>0&&waits.length===n
+ return {n,k,pending:n-waits.length,p95:complete?waits[Math.ceil(.95*n)-1]:null,
+  mean:complete?waits.slice(-k).reduce((a,b)=>a+b,0)/k:null}
+}
