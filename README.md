@@ -50,6 +50,12 @@ In the two-time comparison, **동시 적용 시작 최다 시점 보기** jumps 
 
 두 시각 사이에서 공지가 동시에 적용되기 시작한 설비가 가장 많은 시각을 선택합니다. 같은 시각에 종료된 설비도 따로 표시합니다. 합성 예시의 10:20~10:50 UTC 구간에서는 10:30에 B호기 적용이 시작됩니다. A호기는 다른 공지가 남아 있어 종료 대수는 0대입니다.
 
+### Recovery review after a notice ends
+
+Expand **복구 점검** to review the latest completed closure per identified elevator at the selected time. Longer continuous intervals appear first, with earlier endings breaking ties. Overlapping and adjacent notices count as one interval. A later active closure keeps the unit off this list. Review marks are reversible, local to the loaded response and specific to each end time. They do not certify service restoration.
+
+합성 예시에서 10:50 UTC를 선택하면 A호기 40분, B호기 20분 순으로 표시됩니다. 공지를 검토한 뒤 표시하거나 취소할 수 있습니다. 새 조회본을 불러오면 표시가 초기화됩니다. 실제 복구 여부는 별도 확인이 필요합니다.
+
 ### Multiple elevator closures at one station
 
 At the selected instant, stations with at least two distinct elevators under active notices appear in a review queue. More affected units come first. Ties favor stations with more units carrying an open-ended notice. Duplicate notices for one unit count once. Select a unit to inspect its notice. Unmatched active notices are counted separately. Station names inferred from titles cannot establish accessibility or repair urgency.

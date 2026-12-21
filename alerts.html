@@ -38,6 +38,12 @@ select{display:block;width:100%;min-height:46px;font:inherit;border-radius:8px;b
 <p>같은 역의 적용 설비가 많은 순으로 표시하며 동률이면 종료 미정 설비가 많은 역을 먼저 확인합니다. 역명은 공지 제목에서 추정합니다. 실제 복구 순서나 이동 가능 여부를 판단할 수 없습니다.</p>
 <div id="stations"></div><p id="unassigned"></p>
 </details>
+<details id="recovery" style="overflow-wrap:anywhere">
+<summary style="cursor:pointer;padding:12px 0;font-weight:bold"></summary>
+<p>선택 시각까지 마지막으로 종료된 연속 공지 시간이 긴 순서입니다. 유효 공지가 남은 설비와 식별 불가 공지는 제외합니다.</p>
+<p>공지 종료는 복구 증명이 아닙니다. 실제 운행은 별도 확인하세요. 검토 표시는 이 조회본에서만 유지되며 새로 조회하면 초기화됩니다.</p>
+<div id="checklist"></div>
+</details>
 <details id="travel" style="overflow-wrap:anywhere">
 <summary style="cursor:pointer;padding:12px 0;font-weight:bold">이동 시간대 비교 · 향후 1시간</summary>
 <p>선택 시각부터 1시간 안에 이동을 마칠 수 있도록 폐쇄 공지와 겹치지 않는 출발 시각을 계산합니다. 실제 운행 여부와 설비 간 대체 가능성은 확인되지 않습니다.</p>
@@ -244,7 +250,41 @@ function showStations(t){
   return box
  }))
 }
+const reviewed=new Set()
+function showRecovery(t){
+ const queue=recoveryQueue(rows,t)
+ const heading=$('recovery').querySelector('summary')
+ const keys=queue.map(r=>JSON.stringify([r.unit,r.end]))
+ const count=()=>{heading.textContent=queue.length?
+  '복구 점검 · 공지 검토 대기 '+keys.filter(k=>!reviewed.has(k)).length+' / '+queue.length+'대':
+  '복구 점검 · 종료된 식별 설비 없음'}
+ count()
+ $('checklist').replaceChildren(...queue.map((r,i)=>{
+  const item=document.createElement('div')
+  const title=document.createElement('b')
+  title.textContent=(i+1)+'. '+r.unit+' · '+(r.duration/60000).toLocaleString('ko-KR',{maximumFractionDigits:2})+'분'
+  const period=document.createElement('p')
+  period.textContent=time(r.start)+' → '+time(r.end)
+  const button=document.createElement('button')
+  button.style.marginBottom='12px'
+  const sync=()=>{
+   const done=reviewed.has(keys[i])
+   button.setAttribute('aria-pressed',String(done))
+   button.textContent=done?'공지 검토 표시 취소':'공지 검토 표시'
+   button.setAttribute('aria-label',r.unit+' '+button.textContent)
+  }
+  sync()
+  button.onclick=()=>{
+   if(reviewed.has(keys[i]))reviewed.delete(keys[i])
+   else reviewed.add(keys[i])
+   sync();count()
+  }
+  item.append(title,period,button)
+  return item
+ }))
+}
 function analyze(){
+ showRecovery(Number($('point').value))
  showStations(Number($('point').value))
  renderTravel()
  compareSpan()
@@ -328,6 +368,7 @@ function load(source,label){
   if(!a.header||!periods.length||!Number.isFinite(updated)||periods.some(p=>!(p.start<p.end)))throw Error()
   return {start:periods[0].start,periods,unit:a.demoUnit||equipment(a.header),header:a.header,updated}
  }).sort((a,b)=>a.start-b.start)
+ reviewed.clear()
  rows=notices
  const units=impact(rows,now)
  $('unit').replaceChildren(...units.map(x=>new Option(x.unit+' · '+x.count+'건',x.unit)))

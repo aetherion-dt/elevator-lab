@@ -341,3 +341,23 @@ function stationQueue(rows,t,synthetic=false){
  return {ranked,unknown}
 }
 if(typeof module!=='undefined')module.exports.stationQueue=stationQueue
+
+// Last continuous closure per identified unit. An end is a prompt to check, not proof.
+function recoveryQueue(rows,t){
+ const groups=new Map(),queue=[]
+ for(const {unit,periods} of rows){
+  if(!unit)continue
+  const key=unit.toLowerCase()
+  if(!groups.has(key))groups.set(key,{unit,periods:[]})
+  groups.get(key).periods.push(...periods)
+ }
+ for(const {unit,periods} of groups.values()){
+  const events=coverageEvents(periods,-Infinity,t)
+  const last=events.at(-1)
+  if(!last||last.active)continue
+  const start=events.at(-2).at
+  queue.push({unit,start,end:last.at,duration:last.at-start})
+ }
+ return queue.sort((a,b)=>b.duration-a.duration||a.end-b.end||a.unit.localeCompare(b.unit))
+}
+if(typeof module!=='undefined')module.exports.recoveryQueue=recoveryQueue

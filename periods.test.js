@@ -209,3 +209,14 @@ assert.equal(stationQueue(multi,5).unknown,1)
 assert.equal(stationQueue(multi,10).unknown,0)
 assert.equal(stationQueue(sample,30,true).ranked[0].items.length,2)
 assert.equal(stationQueue(sample,40,true).ranked.length,0)
+
+const {recoveryQueue}=require('./periods')
+assert.deepEqual(recoveryQueue(sample,30),[])
+assert.deepEqual(recoveryQueue(sample,40),[{unit:'A',start:0,end:40,duration:40}])
+assert.deepEqual(recoveryQueue(sample,50).map(r=>r.duration),[40,20])
+const episodes=[interval('A',0,10),interval('a',10,20),interval('A',30,35),
+ interval('B',0,5),interval(null,0,50),interval('C',0,Infinity)]
+assert.deepEqual(recoveryQueue(episodes,10).map(r=>r.unit),['B'])
+assert.equal(recoveryQueue(episodes,20)[0].duration,20)
+assert.deepEqual(recoveryQueue(episodes,30).map(r=>r.unit),['B'])
+assert.deepEqual(recoveryQueue(episodes,35).map(r=>[r.unit,r.duration]),[['B',5],['A',5]])
