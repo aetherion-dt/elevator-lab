@@ -291,3 +291,27 @@ function travelWindows(rows,from,duration,until=from+3600000){
  })
 }
 if(typeof module!=='undefined')module.exports.travelWindows=travelWindows
+
+// Inclusive departure windows on a whole-second grid. Only use a known route pair.
+function detourWindows(results,primary,alternate){
+ const windowsFor=unit=>results.find(r=>r.unit===unit)?.windows
+ const base=windowsFor(primary),backup=windowsFor(alternate)
+ if(!base||!backup||primary===alternate)return null
+ const ceil=t=>Math.ceil(t/1000)*1000
+ const floor=t=>Math.floor(t/1000)*1000
+ const gaps=[]
+ for(const window of backup){
+  let cursor=ceil(window.first)
+  const last=floor(window.last)
+  for(const direct of base){
+   const left=ceil(direct.first),right=floor(direct.last)
+   if(left>right||right<cursor)continue
+   if(left>last)break
+   if(cursor<left)gaps.push({first:cursor,last:left-1000})
+   cursor=right+1000
+  }
+  if(cursor<=last)gaps.push({first:cursor,last})
+ }
+ return gaps
+}
+if(typeof module!=='undefined')module.exports.detourWindows=detourWindows

@@ -39,6 +39,10 @@ select{display:block;width:100%;min-height:46px;font:inherit;border-radius:8px;b
 <label for="minutes">이동에 필요한 시간</label>
 <select id="minutes"><option value="5">5분</option><option value="10" selected>10분</option><option value="15">15분</option><option value="30">30분</option></select>
 <p id="travelStatus" role="status"></p>
+<div id="detour" style="padding:12px;background:#eff6f6;border-radius:12px">
+<b>우회 경로만 가능한 출발 시각</b>
+<p id="detourResult" role="status"></p>
+</div>
 <div id="departures"></div>
 </details>
 <details id="spanBox" style="overflow-wrap:anywhere">
@@ -189,6 +193,12 @@ function renderTravel(){
  const valid=results.filter(r=>r.windows.length)
  $('travelStatus').textContent='출발 후보가 있는 설비 '+valid.length+' / '+results.length+'대 · 식별 불가 공지 '+unknown+'건 제외'
  const stamp=t=>new Date(t).toISOString().replace('T',' ').replace('.000Z',' UTC').replace('Z',' UTC')
+ const gaps=hasDemoRoutes?detourWindows(results,'합성 A호기','합성 B호기'):null
+ $('detourResult').textContent=gaps===null?
+  '공개 공지에서 경로 연결을 확인할 수 없습니다. 합성 예시에서 비교하세요.':
+  '합성 A호기 대신 B호기 · 동일한 이동 시간 · 1초 단위 · '+
+  (gaps.length?gaps.map(w=>w.first===w.last?stamp(w.first)+' 한 시점':stamp(w.first)+' ~ '+stamp(w.last)).join(' / '):
+   'B호기만 가능한 출발 시각 없음')
  $('departures').replaceChildren(...results.map(({unit,windows})=>{
   const box=document.createElement('div'),title=document.createElement('b')
   title.textContent=unit
@@ -273,7 +283,9 @@ function compare(next){
  }))
  $('diff').hidden=false
 }
+let hasDemoRoutes=false
 function load(source,label){
+ hasDemoRoutes=source.synthetic===true
  $('diff').hidden=true
  $('gap').hidden=true
  stop()
@@ -310,7 +322,7 @@ $('example').onclick=()=>{
  const data=[[[0,20],[10,30]],[[15,40]],[[30,50]]].map((list,i)=>({attributes:{
   effect:'ELEVATOR_CLOSURE',demoUnit:i<2?'합성 A호기':'합성 B호기',header:'합성 예시 '+(i+1),updated_at:at,
   active_period:list.map(([a,b])=>({start:iso(a),end:iso(b)}))}}))
- load({at:iso(20),data},'합성 예시 · 실제 공지 아님')
+ load({at:iso(20),data,synthetic:true},'합성 예시 · 실제 공지 아님')
 }
 function saved(){load(snapshot,'저장본 · 공개 공지 기록')}
 $('saved').onclick=saved

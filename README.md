@@ -56,6 +56,12 @@ Open **이동 시간대 비교** and choose a trip duration. Each range lists th
 
 합성 예시에서 10:20 UTC 기준으로 10분 이동을 선택하면 B호기는 10:20에 출발해 폐쇄 시작 시각에 도착할 수 있습니다. 15분으로 바꾸면 B호기의 첫 출발 후보는 10:50입니다. 표시된 범위는 도착 시각이 아닌 출발 시각이며 실제 운행을 보장하지 않습니다.
 
+### Detour-only departures · 우회 시간대
+
+In the synthetic example, A and B connect the same endpoints. The comparison subtracts departures that fit on A from those that fit on B, using whole UTC seconds and equal travel durations. The entire trip must fit on one route. No detour is inferred from public notices because they do not establish equivalent routes.
+
+합성 예시에서 **이동 시간대 비교**를 펼치면 기본 A호기로 이동을 마칠 수 없지만 B호기로 가능한 출발 시각을 확인할 수 있습니다. 10:20 UTC 기준 5분 이동은 10:20~10:25, 10분 이동은 10:20 한 시점만 해당합니다. 15분 이동은 B호기만 가능한 출발 시각이 없습니다.
+
 ### Hourly peak
 
 Expand **향후 1시간** to find the earliest interval with the most distinct elevators under closure notices in the hour starting at the selected instant. The interval ends when the set changes or the hour ends. Open-ended notices count through the horizon. Unidentified equipment is excluded. This is schedule coverage, not a forecast of actual outages.

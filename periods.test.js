@@ -182,3 +182,15 @@ assert.deepEqual(travelWindows([interval('A',0,Infinity)],10,1)[0].windows,[])
 assert.deepEqual(travelWindows([interval('A',60,70)],0,60,60)[0].windows,[{first:0,last:0}])
 assert.deepEqual(travelWindows([],0,10),[])
 assert.throws(()=>travelWindows([],0,0),RangeError)
+
+const {detourWindows}=require('./periods')
+const paired=sample.map(r=>({...r,periods:r.periods.map(p=>({start:p.start*60000,end:p.end*60000}))}))
+const detour=m=>detourWindows(travelWindows(paired,1200000,m*60000),'A','B')
+assert.deepEqual(detour(5),[{first:1200000,last:1500000}])
+assert.deepEqual(detour(10),[{first:1200000,last:1200000}])
+assert.deepEqual(detour(15),[])
+assert.equal(detourWindows([], 'A','B'),null)
+const split=[{unit:'A',windows:[{first:1000,last:2000},{first:4000,last:4000}]},
+ {unit:'B',windows:[{first:0,last:5999}]}]
+assert.deepEqual(detourWindows(split,'A','B'),[{first:0,last:0},{first:3000,last:3000},{first:5000,last:5000}])
+assert.equal(detourWindows(split,'A','A'),null)
