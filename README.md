@@ -50,6 +50,12 @@ In the two-time comparison, **동시 적용 시작 최다 시점 보기** jumps 
 
 두 시각 사이에서 공지가 동시에 적용되기 시작한 설비가 가장 많은 시각을 선택합니다. 같은 시각에 종료된 설비도 따로 표시합니다. 합성 예시의 10:20~10:50 UTC 구간에서는 10:30에 B호기 적용이 시작됩니다. A호기는 다른 공지가 남아 있어 종료 대수는 0대입니다.
 
+### Multiple elevator closures at one station
+
+At the selected instant, stations with at least two distinct elevators under active notices appear in a review queue. More affected units come first. Ties favor stations with more units carrying an open-ended notice. Duplicate notices for one unit count once. Select a unit to inspect its notice. Unmatched active notices are counted separately. Station names inferred from titles cannot establish accessibility or repair urgency.
+
+합성 예시에서 10:30 UTC를 선택하면 합성역의 A·B호기 공지를 바로 확인할 수 있습니다. 10:40에는 A호기 적용이 끝나 복수 적용 목록에서 빠집니다. 목록이 비어 있어도 정상 운행을 뜻하지 않습니다.
+
 ### Departure windows · 이동 시간대 비교
 
 Open **이동 시간대 비교** and choose a trip duration. Each range lists the earliest and latest departure that fits entirely inside a gap in one elevator’s closure notices within the next hour. Arriving exactly at a closure start is allowed. Open-ended closures block the rest of the hour. Equipment at different stations is not interchangeable. Check actual service and route accessibility separately.

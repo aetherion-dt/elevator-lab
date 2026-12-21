@@ -33,6 +33,11 @@ select{display:block;width:100%;min-height:46px;font:inherit;border-radius:8px;b
 </details>
 <label for="point">기간 분석 시각 · UTC</label><select id="point"></select>
 <div id="stack" aria-hidden="true"></div><div id="totals" role="status"></div>
+<details id="review" style="overflow-wrap:anywhere">
+<summary style="cursor:pointer;padding:12px 0;font-weight:bold"></summary>
+<p>같은 역의 적용 설비가 많은 순으로 표시하며 동률이면 종료 미정 설비가 많은 역을 먼저 확인합니다. 역명은 공지 제목에서 추정합니다. 실제 복구 순서나 이동 가능 여부를 판단할 수 없습니다.</p>
+<div id="stations"></div><p id="unassigned"></p>
+</details>
 <details id="travel" style="overflow-wrap:anywhere">
 <summary style="cursor:pointer;padding:12px 0;font-weight:bold">이동 시간대 비교 · 향후 1시간</summary>
 <p>선택 시각부터 1시간 안에 이동을 마칠 수 있도록 폐쇄 공지와 겹치지 않는 출발 시각을 계산합니다. 실제 운행 여부와 설비 간 대체 가능성은 확인되지 않습니다.</p>
@@ -213,7 +218,34 @@ function renderTravel(){
  }))
 }
 $('minutes').onchange=renderTravel
+function showStations(t){
+ const {ranked,unknown}=stationQueue(rows,t,hasDemoRoutes)
+ $('review').querySelector('summary').textContent=ranked.length?
+  '우선 확인 · '+ranked[0].station+' '+ranked[0].items.length+'대 · 복수 적용 '+ranked.length+'곳':
+  '동시 적용 설비 2대 이상인 역이 식별되지 않음'
+ $('unassigned').textContent='역 또는 설비 식별 불가 · 유효 공지 '+unknown+'건 별도 확인'
+ $('stations').replaceChildren(...ranked.map(({station,items,open})=>{
+  const box=document.createElement('div'),title=document.createElement('b')
+  title.textContent=station+' · '+items.length+'대 · 종료 미정 '+open+'대'
+  box.append(title)
+  for(const {unit,open} of items){
+   const b=document.createElement('button')
+   b.style.cssText='display:block;margin:6px 0;width:100%;overflow-wrap:anywhere'
+   b.textContent=unit+(open?' · 종료 미정':'')+' 공지 보기'
+   b.onclick=()=>{
+    stop()
+    seek.value=rows.findIndex(r=>r.unit===unit&&r.periods.some(p=>p.start<=t&&t<p.end&&(!open||p.end===Infinity)))
+    render()
+    $('count').tabIndex=-1
+    $('count').focus()
+   }
+   box.append(b)
+  }
+  return box
+ }))
+}
 function analyze(){
+ showStations(Number($('point').value))
  renderTravel()
  compareSpan()
  const top=priorityUnit(rows,Number($('point').value))

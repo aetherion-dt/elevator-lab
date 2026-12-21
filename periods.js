@@ -315,3 +315,29 @@ function detourWindows(results,primary,alternate){
  return gaps
 }
 if(typeof module!=='undefined')module.exports.detourWindows=detourWindows
+
+// Review queue only. Station labels cannot establish route accessibility.
+function stationQueue(rows,t,synthetic=false){
+ const groups=new Map()
+ let unknown=0
+ for(const {unit,periods} of rows){
+  const active=periods.filter(p=>p.start<=t&&t<p.end)
+  if(!active.length)continue
+  const match=unit?.match(/^(.+) Elevator (\d+)$/i)
+  const station=synthetic?'합성역':match?.[1]
+  if(!unit||!station){unknown++;continue}
+  const key=station.toLowerCase()
+  if(!groups.has(key))groups.set(key,{station,units:new Map()})
+  const units=groups.get(key).units
+  const id=synthetic?unit:match[2]
+  if(!units.has(id))units.set(id,{unit,open:false})
+  if(active.some(p=>p.end===Infinity))units.set(id,{unit,open:true})
+ }
+ const ranked=Array.from(groups.values(),({station,units})=>{
+  const items=[...units.values()].sort((a,b)=>Number(b.open)-Number(a.open)||a.unit.localeCompare(b.unit))
+  return {station,items,open:items.filter(x=>x.open).length}
+ }).filter(g=>g.items.length>=2).sort((a,b)=>
+  b.items.length-a.items.length||b.open-a.open||a.station.localeCompare(b.station))
+ return {ranked,unknown}
+}
+if(typeof module!=='undefined')module.exports.stationQueue=stationQueue

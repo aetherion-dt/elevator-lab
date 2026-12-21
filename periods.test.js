@@ -194,3 +194,18 @@ const split=[{unit:'A',windows:[{first:1000,last:2000},{first:4000,last:4000}]},
  {unit:'B',windows:[{first:0,last:5999}]}]
 assert.deepEqual(detourWindows(split,'A','B'),[{first:0,last:0},{first:3000,last:3000},{first:5000,last:5000}])
 assert.equal(detourWindows(split,'A','A'),null)
+
+const {stationQueue}=require('./periods')
+const multi=[interval('West Elevator 1',0,10),interval('WEST Elevator 1',1,Infinity),
+ interval('West Elevator 2',0,10),interval('East Elevator 1',0,20),
+ interval('East Elevator 2',0,20),interval('East Elevator 3',5,10),
+ interval(null,0,10),interval('South Elevator 1',0,Infinity)]
+const reviewAt=t=>stationQueue(multi,t).ranked.map(g=>[g.station,g.items.length,g.open])
+assert.deepEqual(reviewAt(1),[['West',2,1],['East',2,0]])
+assert.deepEqual(reviewAt(5),[['East',3,0],['West',2,1]])
+assert.deepEqual(reviewAt(10),[['East',2,0]])
+assert.deepEqual(reviewAt(20),[])
+assert.equal(stationQueue(multi,5).unknown,1)
+assert.equal(stationQueue(multi,10).unknown,0)
+assert.equal(stationQueue(sample,30,true).ranked[0].items.length,2)
+assert.equal(stationQueue(sample,40,true).ranked.length,0)
