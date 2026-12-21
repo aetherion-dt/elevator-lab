@@ -33,6 +33,14 @@ select{display:block;width:100%;min-height:46px;font:inherit;border-radius:8px;b
 </details>
 <label for="point">기간 분석 시각 · UTC</label><select id="point"></select>
 <div id="stack" aria-hidden="true"></div><div id="totals" role="status"></div>
+<details id="travel" style="overflow-wrap:anywhere">
+<summary style="cursor:pointer;padding:12px 0;font-weight:bold">이동 시간대 비교 · 향후 1시간</summary>
+<p>선택 시각부터 1시간 안에 이동을 마칠 수 있도록 폐쇄 공지와 겹치지 않는 출발 시각을 계산합니다. 실제 운행 여부와 설비 간 대체 가능성은 확인되지 않습니다.</p>
+<label for="minutes">이동에 필요한 시간</label>
+<select id="minutes"><option value="5">5분</option><option value="10" selected>10분</option><option value="15">15분</option><option value="30">30분</option></select>
+<p id="travelStatus" role="status"></p>
+<div id="departures"></div>
+</details>
 <details id="spanBox" style="overflow-wrap:anywhere">
 <summary style="cursor:pointer;padding:12px 0;font-weight:bold">두 시각의 설비 변화 비교</summary>
 <label for="anchor">비교 시각 · UTC</label><select id="anchor"></select>
@@ -174,7 +182,29 @@ function compareSpan(){
  }))
 }
 $('anchor').onchange=compareSpan
+function renderTravel(){
+ const from=Number($('point').value),minutes=Number($('minutes').value)
+ const results=travelWindows(rows,from,minutes*60000)
+ const unknown=rows.filter(row=>!row.unit).length
+ const valid=results.filter(r=>r.windows.length)
+ $('travelStatus').textContent='출발 후보가 있는 설비 '+valid.length+' / '+results.length+'대 · 식별 불가 공지 '+unknown+'건 제외'
+ const stamp=t=>new Date(t).toISOString().replace('T',' ').replace('.000Z',' UTC').replace('Z',' UTC')
+ $('departures').replaceChildren(...results.map(({unit,windows})=>{
+  const box=document.createElement('div'),title=document.createElement('b')
+  title.textContent=unit
+  box.append(title)
+  const text=document.createElement('p')
+  text.textContent=windows.length?windows.map(({first,last})=>{
+   const range=first===last?stamp(first)+' 출발만 해당':stamp(first)+' ~ '+stamp(last)+' 출발'
+   return (first===from?'선택 시각부터 · ':'')+range
+  }).join(' / '):'조건에 맞는 출발 시간 없음'
+  box.append(text)
+  return box
+ }))
+}
+$('minutes').onchange=renderTravel
 function analyze(){
+ renderTravel()
  compareSpan()
  const top=priorityUnit(rows,Number($('point').value))
  $('priority').disabled=!top

@@ -168,3 +168,17 @@ assert.equal(busiestStart(unitSpan(focusRows,0,10)).at,10)
 assert.deepEqual(busiestStart(unitSpan(swap,0,10)),{at:2,starts:['C'],ends:[]})
 assert.equal(busiestStart(unitSpan([],0,1)),null)
 assert.deepEqual(busiestStart(unitSpan(sample,20,50)),{at:30,starts:['B'],ends:[]})
+
+const {travelWindows}=require('./periods')
+assert.deepEqual(travelWindows(sample,20,10,80),[
+ {unit:'A',windows:[{first:40,last:70}]},
+ {unit:'B',windows:[{first:20,last:20},{first:50,last:70}]}
+])
+assert.deepEqual(travelWindows(sample,20,15,80)[1].windows,[{first:50,last:65}])
+assert.deepEqual(travelWindows([interval('A',0,10),interval('A',10,20),
+ interval('A',30,Infinity),interval(null,0,30)],5,10,60),
+ [{unit:'A',windows:[{first:20,last:20}]}])
+assert.deepEqual(travelWindows([interval('A',0,Infinity)],10,1)[0].windows,[])
+assert.deepEqual(travelWindows([interval('A',60,70)],0,60,60)[0].windows,[{first:0,last:0}])
+assert.deepEqual(travelWindows([],0,10),[])
+assert.throws(()=>travelWindows([],0,0),RangeError)

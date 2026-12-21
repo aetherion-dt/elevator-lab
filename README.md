@@ -50,6 +50,14 @@ In the two-time comparison, **동시 적용 시작 최다 시점 보기** jumps 
 
 두 시각 사이에서 공지가 동시에 적용되기 시작한 설비가 가장 많은 시각을 선택합니다. 같은 시각에 종료된 설비도 따로 표시합니다. 합성 예시의 10:20~10:50 UTC 구간에서는 10:30에 B호기 적용이 시작됩니다. A호기는 다른 공지가 남아 있어 종료 대수는 0대입니다.
 
+### Departure windows · 이동 시간대 비교
+
+Open **이동 시간대 비교** and choose a trip duration. Each range lists the earliest and latest departure that fits entirely inside a gap in one elevator’s closure notices within the next hour. Arriving exactly at a closure start is allowed. Open-ended closures block the rest of the hour. Equipment at different stations is not interchangeable. Check actual service and route accessibility separately.
+
+합성 예시에서 10:20 UTC 기준으로 10분 이동을 선택하면 B호기는 10:20에 출발해 폐쇄 시작 시각에 도착할 수 있습니다. 15분으로 바꾸면 B호기의 첫 출발 후보는 10:50입니다. 표시된 범위는 도착 시각이 아닌 출발 시각이며 실제 운행을 보장하지 않습니다.
+
+### Hourly peak
+
 Expand **향후 1시간** to find the earliest interval with the most distinct elevators under closure notices in the hour starting at the selected instant. The interval ends when the set changes or the hour ends. Open-ended notices count through the horizon. Unidentified equipment is excluded. This is schedule coverage, not a forecast of actual outages.
 
 The one-hour comparison recalculates the peak after excluding only open-ended periods. Check both times because the peak can move. The equipment list flags units supported only by open-ended notices at the original peak start. This count may differ from the change in peak size. Neither scenario establishes service availability.

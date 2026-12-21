@@ -268,3 +268,26 @@ function busiestStart(span){
   .sort((a,b)=>b.starts.length-a.starts.length||a.at-b.at)[0]??null
 }
 if(typeof module!=='undefined')module.exports.busiestStart=busiestStart
+
+// The trip must fit entirely inside a single gap on the same unit.
+function travelWindows(rows,from,duration,until=from+3600000){
+ if(!Number.isFinite(duration)||duration<=0)throw RangeError('Invalid trip duration')
+ const grouped=new Map()
+ for(const {unit,periods} of rows){
+  if(!unit)continue
+  if(!grouped.has(unit))grouped.set(unit,[])
+  grouped.get(unit).push(...periods)
+ }
+ return Array.from(grouped,([unit,periods])=>{
+  const windows=[]
+  let cursor=from
+  for(const {start,end} of periods.sort((a,b)=>a.start-b.start)){
+   if(start>=until)break
+   if(start-cursor>=duration)windows.push({first:cursor,last:start-duration})
+   cursor=Math.max(cursor,end)
+  }
+  if(until-cursor>=duration)windows.push({first:cursor,last:until-duration})
+  return {unit,windows}
+ })
+}
+if(typeof module!=='undefined')module.exports.travelWindows=travelWindows
