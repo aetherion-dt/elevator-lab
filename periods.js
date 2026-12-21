@@ -200,3 +200,16 @@ function peakCoverage(rows,from,until=from+3600000){
  return best
 }
 if(typeof module!=='undefined')module.exports.peakCoverage=peakCoverage
+
+// Each scenario has its own peak. A unit can have both finite and open periods.
+function coverageSensitivity(rows,from,until=from+3600000){
+ const peak=peakCoverage(rows,from,until)
+ const finite=rows.map(({unit,periods})=>({unit,periods:periods.filter(p=>Number.isFinite(p.end))}))
+ const fixed=peakCoverage(finite,from,until)
+ const supported=new Set(finite.filter(r=>peak&&r.periods.some(p=>
+  p.start<=peak.start&&peak.start<p.end)).map(r=>r.unit))
+ const openOnly=(peak?.units??[]).filter(unit=>!supported.has(unit))
+ const excluded=rows.filter(r=>!r.unit&&r.periods.some(p=>p.start<until&&from<p.end)).length
+ return {peak,fixed,openOnly,excluded}
+}
+if(typeof module!=='undefined')module.exports.coverageSensitivity=coverageSensitivity

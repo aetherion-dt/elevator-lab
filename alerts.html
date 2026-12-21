@@ -34,7 +34,12 @@ select{display:block;width:100%;min-height:46px;font:inherit;border-radius:8px;b
 <div id="stack" aria-hidden="true"></div><div id="totals" role="status"></div>
 <details id="hour" style="overflow-wrap:anywhere">
 <summary style="cursor:pointer;padding:12px 0;font-weight:bold"></summary>
-<p id="windowTime"></p><ul id="affected"></ul>
+<p id="windowTime"></p>
+<div style="background:#eff6f6;border-radius:10px;padding:12px">
+<b id="sensitivity" role="status"></b>
+<p id="finiteTime"></p><p id="uncertain"></p>
+<small>종료 미정 구간을 제외하고 다시 계산한 비교값입니다. 0대여도 정상 운행을 뜻하지 않습니다.</small>
+</div><ul id="affected"></ul>
 <button id="jumpPeak">최대 구간으로 이동</button>
 <p>조회본에서 식별한 설비 기준 · 중복 공지 제외 · 같은 최대치 중 설비 구성이 유지되는 첫 구간입니다. 종료 미정은 분석 범위 끝까지 포함합니다.</p>
 </details>
@@ -86,12 +91,17 @@ $('priority').onclick=()=>{
  if(top){$('unit').value=top.unit;selectUnit()}
 }
 function preview(t){
- const peak=peakCoverage(rows,t),jump=$('jumpPeak')
- $('hour').querySelector('summary').textContent=peak?'향후 1시간 · 동시 폐쇄 공지 최대 '+peak.units.length+'대':'향후 1시간 · 해당 식별 설비 없음'
+ const {peak,fixed,openOnly,excluded}=coverageSensitivity(rows,t)
+ const jump=$('jumpPeak')
+ const all=peak?.units.length??0,known=fixed?.units.length??0
+ $('sensitivity').textContent='최대 대수 · 미정 포함 '+all+'대 / 제외 '+known+'대'
+ $('finiteTime').textContent=fixed?'종료 명시 구간만 집계한 최대 시간대 · '+time(fixed.start)+' → '+time(fixed.end):'종료가 명시된 식별 설비 구간 없음'
+ $('uncertain').textContent='포함 기준 최대 구간 시작 시 미정 공지만 있는 설비 '+openOnly.length+'대 · 기간 내 설비 식별 불가 공지 '+excluded+'건 제외'
+ $('hour').querySelector('summary').textContent=peak?'향후 1시간 · 동시 폐쇄 공지 최대 '+peak.units.length+'대 · 미정 제외 '+known+'대':'향후 1시간 · 해당 식별 설비 없음'
  $('windowTime').textContent=peak?time(peak.start)+' → '+time(peak.end):'운행 가능 여부는 확인할 수 없습니다.'
  $('affected').replaceChildren(...(peak?.units??[]).map(unit=>{
   const li=document.createElement('li')
-  li.textContent=unit
+  li.textContent=unit+(openOnly.includes(unit)?' · 종료 미정만 해당':'')
   return li
  }))
  jump.disabled=!peak||peak.start===t

@@ -40,6 +40,10 @@ After **최신 조회**, expand the counts to see new notices, changed titles or
 
 Expand **향후 1시간** to find the earliest interval with the most distinct elevators under closure notices in the hour starting at the selected instant. The interval ends when the set changes or the hour ends. Open-ended notices count through the horizon. Unidentified equipment is excluded. This is schedule coverage, not a forecast of actual outages.
 
+The one-hour comparison recalculates the peak after excluding only open-ended periods. Check both times because the peak can move. The equipment list flags units supported only by open-ended notices at the original peak start. This count may differ from the change in peak size. Neither scenario establishes service availability.
+
+종료 미정 구간을 포함하거나 제외했을 때의 최대 대수와 시간대를 각각 계산합니다. 설비 목록에서 미정 공지만 있는 항목을 먼저 확인하세요. 설비를 식별하지 못한 공지는 별도로 집계합니다.
+
 **향후 1시간**에서 설비 목록을 펼치고 최대 구간으로 이동할 수 있습니다. 합성 예시의 10:20 UTC 기준 최대 구간은 10:30부터 10:40까지입니다. 같은 설비의 공지가 여러 건이어도 한 대로 셉니다.
 
 **다음 전환으로 이동** previews the next scheduled change after the selected UTC instant. Expand **대상 보기** to inspect simultaneous starts and ends, even when the total stays flat. Jumping selects the first affected notice. Open-ended notices have no assumed end. The preview only covers schedules in the displayed response.

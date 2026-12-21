@@ -113,3 +113,20 @@ assert.equal(peakCoverage(sample,50),null)
 assert.deepEqual(peakCoverage([{unit:"A",periods:[{start:0,end:10}]},{unit:"B",periods:[{start:10,end:20}]}],0,20),{start:0,end:10,units:['A']})
 assert.deepEqual(peakCoverage([...triple,...rows],22),{start:22,end:3600022,units:['A']})
 assert.equal(peakCoverage([{unit:'B',periods:[{start:3600000,end:Infinity}]}],0),null)
+
+const {coverageSensitivity}=require('./periods')
+const interval=(unit,start,end)=>({unit,periods:[{start,end}]})
+const scenarios=[interval('A',0,Infinity),interval('A',10,20),interval('B',0,Infinity),
+ interval('C',10,20),interval(null,0,Infinity),interval(null,20,Infinity)]
+const comparison=coverageSensitivity(scenarios,0,20)
+assert.deepEqual(comparison.peak,{start:10,end:20,units:['A','B','C']})
+assert.deepEqual(comparison.fixed,{start:10,end:20,units:['A','C']})
+assert.deepEqual(comparison.openOnly,['B'])
+assert.equal(comparison.excluded,1)
+const shifted=coverageSensitivity([interval('A',0,Infinity),interval('B',0,10),
+ interval('C',10,20),interval('A',10,20)],0,20)
+assert.equal(shifted.peak.start,0)
+assert.equal(shifted.fixed.start,10)
+assert.deepEqual(shifted.openOnly,['A'])
+assert.equal(coverageSensitivity([interval('A',0,Infinity)],0).fixed,null)
+assert.deepEqual(coverageSensitivity([],0),{peak:null,fixed:null,openOnly:[],excluded:0})
