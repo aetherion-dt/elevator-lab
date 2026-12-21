@@ -254,3 +254,17 @@ function unitSpan(rows,a,b){
  return {from,to,before,after,excluded,changes}
 }
 if(typeof module!=='undefined')module.exports.unitSpan=unitSpan
+
+// Count distinct starts independently of simultaneous endings.
+function busiestStart(span){
+ const moments=new Map()
+ for(const {unit,events} of span.changes){
+  for(const {at,active} of events){
+   if(!moments.has(at))moments.set(at,{at,starts:[],ends:[]})
+   moments.get(at)[active?'starts':'ends'].push(unit)
+  }
+ }
+ return [...moments.values()].filter(m=>m.starts.length)
+  .sort((a,b)=>b.starts.length-a.starts.length||a.at-b.at)[0]??null
+}
+if(typeof module!=='undefined')module.exports.busiestStart=busiestStart

@@ -158,3 +158,13 @@ assert.deepEqual(unitSpan(swap,10,10).changes,[])
 assert.deepEqual(unitSpan([interval('A',0,10),interval('A',10,Infinity)],0,20).changes,[])
 assert.deepEqual(unitSpan([interval('A',0,2),interval('A',3,Infinity)],0,4).changes[0].events,
  [{at:2,active:false},{at:3,active:true}])
+
+const {busiestStart}=require('./periods')
+const focusRows=[interval('A',0,10),interval('B',10,20),interval('C',10,15),
+ interval('B',10,18),interval('D',5,15),interval(null,5,20)]
+assert.deepEqual(busiestStart(unitSpan(focusRows,20,0)),{at:10,starts:['B','C'],ends:['A']})
+assert.equal(busiestStart(unitSpan(focusRows,10,20)),null)
+assert.equal(busiestStart(unitSpan(focusRows,0,10)).at,10)
+assert.deepEqual(busiestStart(unitSpan(swap,0,10)),{at:2,starts:['C'],ends:[]})
+assert.equal(busiestStart(unitSpan([],0,1)),null)
+assert.deepEqual(busiestStart(unitSpan(sample,20,50)),{at:30,starts:['B'],ends:[]})
