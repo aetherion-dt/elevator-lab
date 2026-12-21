@@ -361,3 +361,18 @@ function recoveryQueue(rows,t){
  return queue.sort((a,b)=>b.duration-a.duration||a.end-b.end||a.unit.localeCompare(b.unit))
 }
 if(typeof module!=='undefined')module.exports.recoveryQueue=recoveryQueue
+
+// Fixed cohort of identified units in this response, not the network inventory.
+function noticeAvailability(rows,episode,cutoff,width=600000){
+ if(!Number.isFinite(width)||width<=0)throw RangeError('Invalid window')
+ const normalized=rows.filter(r=>r.unit).map(r=>({...r,unit:r.unit.toLowerCase()}))
+ const count=new Set(normalized.map(r=>r.unit)).size
+ const covered=t=>impact(normalized,t).reduce((sum,r)=>sum+r.net,0)
+ function share(start){
+  if(!count||!Number.isFinite(start)||start+width>cutoff)return null
+  return 100*(1-(covered(start+width)-covered(start))/(width*count))
+ }
+ const before=share(episode.start-width),after=share(episode.end)
+ return {count,before,after,delta:before===null||after===null?null:after-before}
+}
+if(typeof module!=='undefined')module.exports.noticeAvailability=noticeAvailability

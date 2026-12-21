@@ -42,6 +42,8 @@ select{display:block;width:100%;min-height:46px;font:inherit;border-radius:8px;b
 <summary style="cursor:pointer;padding:12px 0;font-weight:bold"></summary>
 <p>선택 시각까지 마지막으로 종료된 연속 공지 시간이 긴 순서입니다. 유효 공지가 남은 설비와 식별 불가 공지는 제외합니다.</p>
 <p>공지 종료는 복구 증명이 아닙니다. 실제 운행은 별도 확인하세요. 검토 표시는 이 조회본에서만 유지되며 새로 조회하면 초기화됩니다.</p>
+<p>장애 전후 비교 · 공지 시작 직전과 종료 직후 각 10분 동안 조회본의 식별 설비 전체에서 폐쇄 공지가 없던 설비·시간의 비율입니다. 실제 가동률이나 해당 역의 복구율이 아닙니다.</p>
+<p id="availabilityNote"></p>
 <div id="checklist"></div>
 </details>
 <details id="travel" style="overflow-wrap:anywhere">
@@ -251,8 +253,10 @@ function showStations(t){
  }))
 }
 const reviewed=new Set()
+let responseTime
 function showRecovery(t){
  const queue=recoveryQueue(rows,t)
+ $('availabilityNote').textContent=queue.length?'중복 적용 시간은 한 번만 계산합니다.':'종료된 식별 설비가 없어 전후 비교를 할 수 없습니다.'
  const heading=$('recovery').querySelector('summary')
  const keys=queue.map(r=>JSON.stringify([r.unit,r.end]))
  const count=()=>{heading.textContent=queue.length?
@@ -279,7 +283,24 @@ function showRecovery(t){
    else reviewed.add(keys[i])
    sync();count()
   }
-  item.append(title,period,button)
+  const stats=noticeAvailability(rows,r,hasDemoRoutes?t:Math.min(t,responseTime))
+  const comparison=document.createElement('p')
+  comparison.style.cssText='background:#eff6f6;padding:10px;border-radius:8px'
+  const percent=v=>v===null?'집계 보류':v.toFixed(1)+'%'
+  comparison.textContent='조회본 '+stats.count+'대 · 공지 없는 비율 · 전 '+percent(stats.before)+' → 후 '+percent(stats.after)+
+   (stats.delta===null?' · 종료 후 10분까지의 분석·조회 시각 필요':' · '+(stats.delta>0?'+':'')+stats.delta.toFixed(1)+'%p')
+  if(stats.after===null&&hasDemoRoutes){
+   const advance=document.createElement('button')
+   advance.textContent='합성 시각을 종료 10분 후로 이동'
+   advance.onclick=()=>{
+    stop()
+    $('point').value=r.end+600000
+    analyze()
+    $('recovery').querySelector('summary').focus()
+   }
+   comparison.append(document.createElement('br'),advance)
+  }
+  item.append(title,period,comparison,button)
   return item
  }))
 }
@@ -369,13 +390,16 @@ function load(source,label){
   return {start:periods[0].start,periods,unit:a.demoUnit||equipment(a.header),header:a.header,updated}
  }).sort((a,b)=>a.start-b.start)
  reviewed.clear()
+ responseTime=now
  rows=notices
  const units=impact(rows,now)
  $('unit').replaceChildren(...units.map(x=>new Option(x.unit+' · '+x.count+'건',x.unit)))
  $('unit').disabled=!units.length
  $('state').textContent=label
  $('stamp').textContent='기준 '+time(now)+' · 기준 시각 유효 '+totalsAt(rows,now).유효+'건'
- $('point').replaceChildren(...boundaries(rows,now).map(t=>{
+ const points=new Set(boundaries(rows,now))
+ if(hasDemoRoutes)for(const row of rows)for(const p of row.periods)if(Number.isFinite(p.end))points.add(p.end+600000)
+ $('point').replaceChildren(...[...points].sort((a,b)=>a-b).map(t=>{
   const tags=[]
   if(t===now)tags.push('기준')
   if(rows.some(r=>r.periods.some(p=>p.start===t)))tags.push('시작')

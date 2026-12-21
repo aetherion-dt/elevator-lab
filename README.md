@@ -56,6 +56,12 @@ Expand **복구 점검** to review the latest completed closure per identified e
 
 합성 예시에서 10:50 UTC를 선택하면 A호기 40분, B호기 20분 순으로 표시됩니다. 공지를 검토한 뒤 표시하거나 취소할 수 있습니다. 새 조회본을 불러오면 표시가 초기화됩니다. 실제 복구 여부는 별도 확인이 필요합니다.
 
+### Before and after a closure
+
+In **복구 점검**, compare the ten minutes before a continuous closure began with the ten minutes after it ended. The percentage is the share of elevator-time without a closure notice across all identified units in the same response, including other stations. Overlapping notices on one unit count once. The result is a snapshot-based proxy, not measured uptime or confirmation of restoration. Missing historical notices can inflate the percentage. The comparison waits until both the selected time and public response time cover the full second window.
+
+합성 예시에서 10:50 UTC를 선택하면 A호기 공지 전후 조회본 두 대의 공지 없는 시간 비율이 100%에서 50%로 바뀝니다. B호기 공지가 겹치기 때문입니다. 11:00 UTC에는 B호기 전후도 비교할 수 있습니다. 실제 운행 기록이나 역 전체 가용성을 나타내지 않습니다.
+
 ### Multiple elevator closures at one station
 
 At the selected instant, stations with at least two distinct elevators under active notices appear in a review queue. More affected units come first. Ties favor stations with more units carrying an open-ended notice. Duplicate notices for one unit count once. Select a unit to inspect its notice. Unmatched active notices are counted separately. Station names inferred from titles cannot establish accessibility or repair urgency.

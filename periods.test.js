@@ -220,3 +220,15 @@ assert.deepEqual(recoveryQueue(episodes,10).map(r=>r.unit),['B'])
 assert.equal(recoveryQueue(episodes,20)[0].duration,20)
 assert.deepEqual(recoveryQueue(episodes,30).map(r=>r.unit),['B'])
 assert.deepEqual(recoveryQueue(episodes,35).map(r=>[r.unit,r.duration]),[['B',5],['A',5]])
+
+const {noticeAvailability}=require('./periods')
+const episode={start:10,end:30}
+const cohort=[interval('A',10,30),interval('B',0,5),interval('b',1,4),
+ interval('B',30,40),interval(null,0,Infinity)]
+assert.deepEqual(noticeAvailability(cohort,episode,40,10),{count:2,before:75,after:50,delta:-25})
+assert.deepEqual(noticeAvailability(cohort,episode,39,10),{count:2,before:75,after:null,delta:null})
+assert.equal(noticeAvailability([],episode,40,10).delta,null)
+assert.equal(noticeAvailability(cohort,{start:10,end:Infinity},40,10).after,null)
+assert.equal(noticeAvailability(sample,{start:0,end:40},50,10).delta,-50)
+assert.equal(noticeAvailability(sample,{start:30,end:50},60,10).delta,50)
+assert.throws(()=>noticeAvailability(sample,episode,50,0),RangeError)
