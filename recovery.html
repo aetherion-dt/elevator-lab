@@ -1,6 +1,32 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>복구 전후 장기 대기 · Aetherion</title>
+<link rel="stylesheet" href="common/spatial.css">
 <style>
+#core{--edge:#c9dce3;--tone:#eef6f7;--hi:#00675d;padding:12px;font-size:14px;font-variant-numeric:tabular-nums}
+html[data-theme=dark] #core{--edge:#415a73;--tone:#102031;--hi:#76dfc5}
+#core .transport,#core .jump,#core .fleet,#core .heading{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#core .heading{justify-content:space-between;margin-bottom:8px}
+#core h2{margin:0}
+#core :is(.transport,.jump,.heading) :is(button,select){font:inherit;font-weight:600;cursor:pointer;min-height:44px;padding:5px 9px;color:inherit;background:var(--tone);border:1px solid var(--edge);border-radius:9px}
+#core .transport{margin:8px 0}
+#core .transport button{background:#086b61;color:white;min-width:82px}
+#core time{font-size:20px;font-weight:700}
+#core input{flex:1;min-width:106px;height:32px;accent-color:var(--hi)}
+#core .jump button{flex:auto}
+#core .fleet{margin:8px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+#core .fleet span{border-radius:8px;padding:6px;background:var(--tone);font-size:13px;overflow-wrap:anywhere}
+#core .fleet b{display:block;font-size:15px;color:var(--hi)}
+#core summary{cursor:pointer;min-height:40px;padding:9px 0;color:var(--hi)}
+#core .feedback{font-weight:650;color:var(--hi);margin-top:6px}
+#core p{margin:5px 0;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:540px){
+#core{padding:8px;font-size:13px}
+#core input{order:5;flex-basis:100%}
+#core time{margin-right:auto}
+#core .jump button{padding:3px;font-size:12px}
+#core .fleet span{font-size:12px}
+}
+
 *{box-sizing:border-box}body{margin:auto;max-width:820px;background:#eff5f8;color:#12364a;font:16px/1.55 system-ui;padding:clamp(12px,4vw,32px);word-break:keep-all}
 a{color:#00675d}h1{font-size:clamp(23px,4vw,32px)}p{color:#40576b;font-size:14px}
 select{font:inherit;min-height:48px;border-radius:9px;padding:8px;color:inherit;background:white}
@@ -38,6 +64,7 @@ html[data-theme=dark] #profile{--a:#68daca;--b:#99baff;--rule:#43566b;--wash:#10
 <h1>복구 전후 · 가장 오래 기다린 5%</h1>
 <p>합성 실험 · 180명 · 시드 42 · 16층 3대<br>A호기는 기존 운행을 마치고 08:01부터 신규 배차를 중단하며 08:03에 재개합니다. 공개 공지나 실제 승객 기록은 사용하지 않습니다.</p>
 <label>배차 방식 <select id="policy"><option value="0">도착순</option><option value="1">구역 우선</option></select></label>
+<section id="core" translate="no" hidden></section>
 <p>각 1분간 로비에 도착한 승객 중 가장 오래 기다린 5%의 평균입니다. 막대는 두 실험에 같은 척도를 적용합니다.</p>
 <section id="profile" translate="no" aria-labelledby="profileTitle">
 <h2 id="profileTitle"></h2><p id="explain"></p>
@@ -48,14 +75,14 @@ html[data-theme=dark] #profile{--a:#68daca;--b:#99baff;--rule:#43566b;--wash:#10
 <p>복구 시각에 도착한 승객은 복구 후로 분류합니다. 각 집단 인원의 5%를 올림해 탑승까지의 대기시간을 평균합니다. P95는 전체 집단의 95백분위입니다. 미탑승자가 남으면 확정값을 표시하지 않습니다. 로봇과 화물 운행은 두 조건에서 유지합니다.</p>
 <script src="model.js"></script><script>
 const policy=document.getElementById('policy')
-const language=[new URLSearchParams(location.search).get('lang'),document.documentElement.lang].map(v=>v?.toLowerCase().split('-')[0]).find(v=>['ko','en','ja'].includes(v))||'ko'
+const language=[new URLSearchParams(location.search).get('lang'),...navigator.languages,document.documentElement.lang].map(v=>v?.toLowerCase().split('-')[0]).find(v=>['ko','en','ja'].includes(v))||'ko'
 const tr=(ko,en,ja)=>({ko,en,ja})[language]
 const plot=document.getElementById('plot')
 const labels=[tr('A호기 중단 후 복구','A paused, then restored','A号機の停止・復旧'),tr('중단 없음','No pause','停止なし')]
 const unit=tr('초',' s','秒')
 const format=x=>x==null?tr('미확정','Pending','未確定'):x.toFixed(1)+unit
 const clock=i=>'08:0'+i
-let selected=3,series
+let selected=3,series,recoveryRuns
 document.getElementById('profileTitle').textContent=tr('도착 시각별 장기 대기 · 합성 실험','Longest waits by arrival time · Simulation','到着時刻別の長時間待ち・シミュレーション')
 document.getElementById('explain').textContent=tr('각 1분간 도착한 승객 중 대기시간 상위 5%의 평균입니다. 막대를 선택해 같은 승객의 두 조건을 비교하세요.','Select a minute to compare the mean wait of the slowest 5% of arrivals in each scenario. Both use the same passengers.','各1分間に到着した人のうち、待ち時間が長い上位5%の平均です。棒を選ぶと同じ乗客で2条件を比較できます。')
 const columns=Array.from({length:5},(_,i)=>{
@@ -90,8 +117,8 @@ function chart(){
  inspectMinute()
 }
 function draw(){
- series=[true,false].map(paused=>{
-  const run=simulate.recoveryRun(180,policy.value==='1',paused)
+ recoveryRuns=[true,false].map(paused=>simulate.recoveryRun(180,policy.value==='1',paused))
+ series=recoveryRuns.map(run=>{
   return [0,60,120,180,240].map(t=>simulate.tailWindow(run.history,t))
  })
  chart()
@@ -106,4 +133,7 @@ function draw(){
 }
 policy.onchange=draw
 draw()
-</script></html>
+</script>
+<script src="common/orbit.js"></script>
+<script src="common/spatial.js"></script>
+<script src="recovery-view.js"></script></html>
