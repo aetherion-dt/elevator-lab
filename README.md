@@ -4,6 +4,8 @@
 
 **Morning up-peak elevator dispatch simulation · Synthetic data**
 
+Start playback and drag the clock to compare queues at the same second. The solid blue trace shows arrival order. The dashed green trace shows zone priority. Jump to boarding, exit or a service trip, then extend the run to include the final rider. A smaller queue at the current time can still coincide with a longer wait among people already boarded.
+
 For building operations teams and simulation engineers, the question is simple. **Does floor zoning shorten long waits when robot and freight trips compete with commuters for three elevators?**
 
 Replay first-in, first-out (FIFO) boarding and floor zoning side by side with identical arrivals. The simulator tracks each passenger through boarding and delivery, so you can compare the 95th percentile (P95) for passengers already aboard or delivered with the final P95 for everyone.

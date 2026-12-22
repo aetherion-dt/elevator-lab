@@ -1,148 +1,17 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aetherion · Elevator Lab</title>
-<style>
-*{box-sizing:border-box}body{background:#0b131d;color:#eff6ff;font:15px system-ui;margin: auto;max-width:1060px;padding:3vw;font-variant-numeric:tabular-nums}
-header,section,nav,article,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header{letter-spacing:3px;color:#73ecd4;font-weight:800;font-size:13px}
-small,p,label,footer{color:#afbed0;line-height:1.7}header small{margin-left:auto;letter-spacing:1px}
-h1{font-size:clamp(24px,4vw,42px);letter-spacing:-.05em;margin:25px 0 12px}
-select,button{background:#203248;color:inherit;border:1px solid #395069;border-radius:9px;padding:10px;font:inherit}
-button{cursor:pointer;background:#72ead0;color:#08201f;font-weight:bold;min-width:80px}
-input{accent-color:#72ead0}nav{margin:18px 0}#timeline{flex:1;min-width:80px}time{font: bold 20px monospace}
-main{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-aside{background:linear-gradient(145deg,#192738,#101d2b);border:1px solid #2c4055;border-radius:18px;padding:20px;--c:#ffb574}
-aside+aside{--c:#70edd1}h2{font-size:19px;color:var(--c);margin:0 0 14px}
-article{justify-content:space-between}strong{display:block;font-size:27px}article div:last-child strong{color:var(--c)}
-.row{display:grid;grid-template-columns:74px 1fr 42px;align-items:center;font-size:13px;line-height:25px;text-align:right;gap:10px}
-i{background:#304154;border-radius:4px}em{background:var(--c);display:block;height:8px;border-radius:4px}
-footer{margin-top:16px;font-size:13px}
-@media(max-width:650px){main{gap:6px}aside{padding:9px}article{gap:4px}strong{font-size:18px}small{font-size:11px}.row{grid-template-columns:51px 1fr 24px;font-size:11px;gap:4px}h2{font-size:15px}nav{gap:6px}time{font-size:15px}button{min-width:58px;padding:8px}body{padding:12px}}
-.grid{display:grid;grid-template-columns:9% repeat(3,23%) 22%;text-align:center;font-size:12px;color:#9eb2c9}
-.roof{margin-top:10px;line-height:24px}
-.tower{height:352px;background:repeating-linear-gradient(to top,#324052 0 1px,transparent 1px 22px),#0a1420;line-height:22px}
-.track{position:relative;border-inline:1px solid #304257;background:#779aca0d}
-b{position:absolute;left:0;right:0;background:var(--c);color:#102031;border-radius:4px;line-height:21px;box-shadow:0 0 10px #ffffff24}
-b.service{background:#c6aaff}
-svg{width:10px;height:14px;vertical-align:middle;fill:currentColor}
-.exit{height:22px;background:linear-gradient(90deg,#34475b var(--fill),transparent 0)}
-.active{background:var(--c);color:#102031;font-weight:bold}
-.status{line-height:24px;color:#eef5ff}
-.lobby{display:flex;align-items:center;justify-content:space-between;color:var(--c);background:#09131e;padding:6px;font-size:13px;border-radius:5px}
-.totals{margin:8px 0;font-size:13px}
-#jump{gap:6px;margin-bottom:12px}
-#jump button{color:#cad8eb;background:transparent;font-size:13px;padding:6px 10px}
-#jump button:disabled{opacity:.4}
-@media(max-width:650px){.grid{font-size:10px}.grid svg{width:8px}.lobby,.totals{font-size:11px}.lobby svg{width:7px}aside{min-width:0;padding:6px}.tower{line-height:22px}.roof{font-size:10px}.status{letter-spacing:-.5px}#jump button{padding:5px}}
-.bound{display:flex;justify-content:space-between;align-items:center;background:#0a1624;padding:7px;border-radius:6px;margin-top:8px;font-size:13px;color:#c4d5ea}
-.bound output{color:var(--c);font-weight:700;font-size:18px}
-@media(max-width:650px){.bound{font-size:11px;flex-wrap:wrap;padding:4px}.bound output{font-size:15px}}
-#study{margin-bottom:12px}#study button{font-size:13px;padding:7px}
-.summary{padding:8px;background:#10202e;font-size:13px;line-height:1.7;border-left:2px solid var(--c);margin:8px 0}
-.summary div{color:var(--c);font-weight:bold}
-@media(max-width:650px){.summary{padding:4px;font-size:11px}}
-</style>
+<link rel="stylesheet" href="lift.css"><body><div id="console" translate="no">
 <svg style="position:absolute;width:0;height:0" aria-hidden="true">
 <symbol id="person" viewBox="0 0 10 16"><circle cx="5" cy="2.5" r="2.3"/><path d="M1 10V7Q1 5 5 5T9 7V10H8V8H7V16H5.5V11H4.5V16H3V8H2V10Z"/></symbol>
 </svg>
-<a data-campus-entry href="campus/peak.html" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;box-sizing:border-box;background:#064f50;color:#fff;font:600 15px/1.4 system-ui;text-decoration:none;border-radius:10px;margin:8px 0"><span>고층 출근 피크 · Morning elevator demand</span><span aria-hidden="true">→</span></a><header>AETHERION / LIFT LAB <small>합성 입력 · SEED 42</small></header>
-<h1>출근 피크 배차 비교</h1>
-<section><select id="demand" aria-label="5분 유입 인원"><option value="180">출근 180명</option><option value="450">혼잡 450명</option><option value="900">과부하 900명</option></select>
-<label><input id="jobs" type="checkbox" checked>로봇 08:01 · 화물 08:02:30</label>
-<label><input id="low" type="checkbox">저층 집중</label>
-<label><input id="extend" type="checkbox">잔여 승객 처리</label>
-<select id="limit" aria-label="시작부터 계산 상한" disabled><option value="3600">상한 60분</option><option value="1200">상한 20분</option></select></section>
-<nav><button id="play">재생</button><time></time><input aria-label="경과 초" id="timeline" type="range" min="0" max="600" value="180"><select id="speed" aria-label="재생 속도"><option>10</option><option>1</option><option>30</option></select>배</nav>
-<div id="study" hidden>
-<button id="baseline">10분 시점</button> <button id="end">계산 끝</button>
-<small>08:05부터 신규 도착 없음 · 먼저 끝난 쪽은 마지막 하차 화면 유지</small>
-</div>
-<section id="jump"><button>탑승</button><button>하차</button><button>로봇 하역</button><button>화물 하역</button></section>
-<main><aside></aside><aside></aside></main>
-<footer>층별 도착은 누계이며 하차 중에는 해당 인원을 +로 표시합니다. 로비 아이콘은 최대 10명까지 표시합니다. 보라색은 전용 운행입니다.<br>08:00부터 5분간 1층 유입 · 08:10 기본 종료 · 각 10인승 3대 · 왼쪽부터 A/B/C<br>
-전체 P95 하한은 현재까지 도착한 사람 전원을 대상으로 미탑승자의 경과 대기를 포함합니다. 탑승 P95와 분포는 현재까지 탑승한 사람의 대기시간 기준입니다. 미탑승은 도착 후 아직 대기 중인 인원입니다. 막대를 전체 설정 인원에 대한 비율로 표시합니다.<br>
-대안은 A 저층, B 고층, C 최장 대기자 구역을 우선합니다. 75초 이상 대기자는 구역보다 먼저 탑니다. 로봇과 화물은 예약 시각 이후 해당 차량이 로비에서 비는 즉시 전용 운행합니다.</footer>
-<script src="model.js"></script><script>
-const get=id=>document.getElementById(id),slider=get('timeline'),play=get('play'),panels=[...document.querySelectorAll('aside')]
-let runs,timer
-const person='<svg aria-hidden="true"><use href="#person"/></svg>'
-const floors=Array.from({length:16},(_,i)=>16-i)
-const tower=`
-<div class="grid roof"><div>층</div><div>A</div><div>B</div><div>C</div><div>도착</div></div>
-<div class="grid tower">
- <div>${floors.map(f=>'<div>'+f+'</div>').join('')}</div>
- ${'<div class="track"><b></b></div>'.repeat(3)}
- <div>${floors.map(()=>'<div class="exit"></div>').join('')}</div>
-</div>
-<div class="grid status"><div></div><div></div><div></div><div></div></div>
-<div class="lobby"></div><div class="totals"></div>`
-panels.forEach((panel,k)=>{
- panel.innerHTML='<h2>'+['01　도착순','02　구역 우선'][k]+'</h2><div class="summary" hidden></div><article>'+['탑승 P95','탑승 누계','미탑승'].map(x=>'<div><small>'+x+'</small><strong></strong></div>').join('')+'</article><div class="bound"><span>전체 P95 하한</span><output></output></div>'+tower+'<small>탑승 대기시간 분포 · 명</small>'+['0–29초','30–59초','60–89초','90초 이상'].map(x=>'<div class="row">'+x+'<i><em></em></i><span></span></div>').join('')
-})
-function draw(){
- let t=+slider.value
- document.querySelector('time').textContent=[8+Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')
- panels.forEach((p,k)=>{
-  let s=runs[k][t]||runs[k].at(-1)
-  p.querySelector('output').textContent=s.arr?s.lower95+'초':'–'
-  p.querySelectorAll('strong').forEach((el,i)=>el.textContent=[s.board?s.p95+'초':'–',s.board,s.q][i])
-  p.querySelectorAll('b').forEach((el,i)=>{
-   const c=s.cabins[i]
-   el.style.bottom=(c.position-1)*22+'px'
-   el.className=c.job?'service':''
-   el.innerHTML=c.job||person+c.count
-   p.querySelector('.status').children[i+1].textContent=c.phase
-  })
-  p.querySelectorAll('.exit').forEach((el,i)=>{
-   const floor=16-i
-   const leaving=s.cabins.reduce((n,c)=>n+(c.position===floor?c.off:0),0)
-   el.classList.toggle('active',leaving>0)
-   el.style.setProperty('--fill',100*s.exits[floor]/Math.max(1,...s.exits)+'%')
-   el.textContent=leaving?'+'+leaving:s.exits[floor]||'·'
-  })
-  p.querySelector('.lobby').innerHTML='<span>'+person.repeat(Math.min(10,s.q))+'</span>대기 '+s.q
-  p.querySelector('.totals').textContent='차내 '+(s.board-s.done)+'명 · 하차 '+s.done+'명'
-  p.querySelectorAll('.row').forEach((el,i)=>{
-   el.querySelector('em').style.width=s.bins[i]*100/get('demand').value+'%'
-   el.querySelector('span').textContent=s.bins[i]
-  })
- })
-}
-function stop(){clearInterval(timer);timer=null;play.textContent='재생'}
-function reset(){
- stop()
- const extended=get('extend').checked
- get('limit').disabled=!extended
- get('study').hidden=!extended
- const limit=extended?+get('limit').value:600
- runs=[false,true].map(z=>simulate(+get('demand').value,42,z,get('jobs').checked,get('low').checked,limit))
- slider.max=Math.max(...runs.map(r=>r.length-1))
- panels.forEach((p,k)=>{
-  const box=p.querySelector('.summary'),run=runs[k],end=run.at(-1)
-  box.hidden=!extended
-  if(!extended)return
-  const {complete,lastDelivery,final95}=run.drain
-  const outcome=complete?'하차 완료 · '+lastDelivery+'초 경과':
-   '상한 도달 · 미완료<br>대기 '+end.q+'명 · 차내 '+(end.board-end.done)+'명'
-  box.innerHTML='10분 하한 '+run[600].lower95+'초<div>최종 P95 '+(final95==null?'미확정':final95+'초')+'</div>'+outcome
- })
- draw()
- document.querySelectorAll('#jump button').forEach((button,i)=>{
-  const t=runs[0].slice(0,601).findIndex((s,t)=>runs.some(run=>run[t].cabins.some(c=>
-   i<2?c.phase===button.textContent:c.job+' '+c.phase===button.textContent)))
-  button.disabled=t<0
-  button.onclick=()=>{stop();slider.value=t;draw()}
- })
-}
-document.querySelector('section').onchange=reset
-get('baseline').onclick=()=>{stop();slider.value=600;draw()}
-get('end').onclick=()=>{stop();slider.value=slider.max;draw()}
-slider.oninput=()=>{stop();draw()}
-play.onclick=()=>{
- if(timer)return stop()
- if(slider.value===slider.max){slider.value=0;draw()}
- play.textContent='정지'
- timer=setInterval(()=>{slider.value=+slider.value+1;draw();if(slider.value===slider.max)stop()},1000/get('speed').value)
-}
-get('speed').onchange=stop
-reset()
-</script></html>
+<header><div><small>AETHERION　/　LIFT LAB</small><h1></h1></div><a data-campus-entry href="campus/peak.html"></a><button id="theme"></button></header>
+<section><select id="demand"><option value="180"></option><option value="450"></option><option value="900"></option></select><span id="seed"></span><details><summary></summary><div>
+<label><input id="jobs" type="checkbox" checked></label>
+<label><input id="low" type="checkbox"></label>
+<label><input id="extend" type="checkbox"></label>
+<select id="limit" disabled><option value="3600"></option><option value="1200"></option></select></div></details></section>
+<nav><div class="clock"><small></small><time></time></div><button id="play"></button><div class="scrub"><svg viewBox="0 0 600 50" preserveAspectRatio="none" aria-hidden="true"><polyline/><polyline/><line y1="0" y2="50"/></svg><input id="timeline" type="range" min="0" max="600" value="180"></div><select id="speed"><option value="10">10×</option><option value="1">1×</option><option value="30">30×</option></select></nav>
+<div id="study" hidden><button id="baseline"></button> <button id="end"></button><small></small></div>
+<div id="jump"><span id="jumpTitle"></span><button></button><button></button><button></button><button></button><span id="delta"></span></div>
+<main><aside></aside><aside></aside></main><footer></footer></div>
+<script src="model.js"></script><script src="lift.js"></script></body></html>
