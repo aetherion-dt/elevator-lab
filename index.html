@@ -4,14 +4,15 @@
 <svg style="position:absolute;width:0;height:0" aria-hidden="true">
 <symbol id="person" viewBox="0 0 10 16"><circle cx="5" cy="2.5" r="2.3"/><path d="M1 10V7Q1 5 5 5T9 7V10H8V8H7V16H5.5V11H4.5V16H3V8H2V10Z"/></symbol>
 </svg>
-<header><div><small>AETHERION　/　LIFT LAB</small><h1></h1></div><a data-campus-entry href="campus/peak.html"></a><button id="theme"></button></header>
-<section><select id="demand"><option value="180"></option><option value="450"></option><option value="900"></option></select><span id="seed"></span><details><summary></summary><div>
+<div class="mast"><header><div><small>AETHERION　/　LIFT LAB</small><h1></h1></div><a data-campus-entry href="campus/peak.html"></a><button id="theme"></button></header>
+<section><select id="demand"><option value="180"></option><option value="450"></option><option value="900"></option></select><span id="seed"></span><button id="config" aria-expanded="false" aria-controls="options"></button></section></div>
+<div id="options" hidden>
 <label><input id="jobs" type="checkbox" checked></label>
 <label><input id="low" type="checkbox"></label>
 <label><input id="extend" type="checkbox"></label>
-<select id="limit" disabled><option value="3600"></option><option value="1200"></option></select></div></details></section>
+<select id="limit" disabled><option value="3600"></option><option value="1200"></option></select></div>
 <nav><div class="clock"><small></small><time></time></div><button id="play"></button><div class="scrub"><svg viewBox="0 0 600 50" preserveAspectRatio="none" aria-hidden="true"><polyline/><polyline/><line y1="0" y2="50"/></svg><input id="timeline" type="range" min="0" max="600" value="180"></div><select id="speed"><option value="10">10×</option><option value="1">1×</option><option value="30">30×</option></select></nav>
 <div id="study" hidden><button id="baseline"></button> <button id="end"></button><small></small></div>
 <div id="jump"><span id="jumpTitle"></span><button></button><button></button><button></button><button></button><span id="delta"></span></div>
-<main><aside></aside><aside></aside></main><footer></footer></div>
+<main><aside></aside><aside></aside></main><details class="notes"><summary></summary><footer></footer></details></div>
 <script src="model.js"></script><script src="lift.js"></script></body></html>

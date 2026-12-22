@@ -114,9 +114,9 @@ For a changed notice, the list shows the previous and revised end in UTC when a 
 
 ## Quick start
 
-1. Open [index.html](index.html) locally with [model.js](model.js) alongside it and scripting enabled. No installation or build is required for the demo. The default 180-passenger view starts at 08:03.
-2. To reproduce the screenshot, select **과부하 900명**. Keep robot and freight trips enabled and **저층 집중** off. Enable **잔여 승객 처리**, leave the cap at **60분** and select **10분 시점**.
-3. Select **계산 끝** to inspect the last delivery. Drag the slider to pause and seek. Select **재생** at the end to replay.
+1. Open [index.html](index.html) with [model.js](model.js), [lift.js](lift.js) and [lift.css](lift.css) alongside it. The simulation runs offline and opens at 08:03 with 180 arrivals. Controls follow your browser language in English, Korean and Japanese.
+2. To reproduce the screenshot, choose **Overload · 900**. Open **Settings**. Keep the robot and freight trips enabled and **Low-floor demand** off. Enable **Clear remaining riders**, keep the 60-minute limit and select **10 min**.
+3. Select **End** to see the last delivery. Drag the timeline to pause and seek. Press **Play** at the end to replay. Expand **Dispatch rules and metric definitions** below the charts for the simulation assumptions.
 
 ### Reproduce the overload comparison from the command line
 
