@@ -60,6 +60,8 @@ Expand **복구 점검** to review the latest completed closure per identified e
 
 ### Synthetic passenger waits around dispatch restoration
 
+[Compare waiting times before and after service resumes](https://labs.atrn.ai/demo/elevator-lab/recovery.html). Select a time window in the chart to inspect the same arrivals with and without the interruption.
+
 Open [recovery.html](recovery.html) with the root model script. Car A finishes any trip in progress but takes no new departures from second 60 until second 180. Compare passengers arriving in [120, 180) and [180, 240) against the same arrivals without the interruption. Each mean uses the longest ceil(0.05 × cohort size) completed waits. P95 is reported separately. This experiment uses synthetic demand and cannot establish passenger waits at stations in the alert feed.
 
 도착순 180명 실험에서 복구 직전 41명과 직후 42명 중 각 3명의 최장 대기 평균은 205.3초에서 241.7초로 변합니다. 중단 없는 동일 시간대에도 182.7초에서 222.3초로 늘어납니다. 전후 차이 전체를 장애 탓으로 해석할 수 없습니다.

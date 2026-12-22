@@ -8,21 +8,94 @@ section{background:white;padding:16px;border-radius:16px;margin:12px 0}
 article{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 strong{display:block;color:#00655d;font-size:24px}
 h2{font-size:18px;margin:0 0 8px}meter{width:100%;height:20px}
+#profile{--a:#086b61;--b:#405fbc;--rule:#d3e1e8;--wash:#eef6f7;font-variant-numeric:tabular-nums}
+#profile h2{font-size:clamp(16px,3vw,20px)}
+#profile p{margin:6px 0;overflow-wrap:anywhere}
+#plot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
+#plot button{position:relative;display:grid;grid-template-rows:130px 32px;align-items:center;border:1px solid transparent;background:transparent;color:inherit;border-radius:9px;padding:6px 0 0;font:600 13px/1 system-ui;cursor:pointer}
+#plot button[aria-pressed=true],#plot button:hover{background:var(--wash);border-color:var(--a)}
+#plot button:focus-visible{outline:3px solid var(--b);outline-offset:1px}
+#plot button:nth-child(4):before{content:"";position:absolute;left:-4px;top:4px;bottom:32px;border-left:2px dashed var(--a)}
+.bars{height:100%;display:flex;align-items:end;justify-content:center;gap:6%;border-bottom:1px solid var(--rule);background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),var(--rule) calc(25% - 1px) 25%)}
+#profile i{display:inline-block;background:var(--a);width:12px;height:12px;border-radius:3px}
+#profile i+ i,#profile .control{background:repeating-linear-gradient(135deg,var(--b) 0 4px,transparent 4px 6px);border:1px solid var(--b)}
+#profile .bars i{width:28%;max-width:32px;height:0;border-radius:4px 4px 0 0;transition:height .36s ease-out}
+#readout{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:var(--wash);border-radius:10px;font-size:14px}
+#readout strong{color:var(--a)}
+#readout div+div strong{color:var(--b)}
+#readout p{grid-column:1/-1;margin:0}
+#profile small{font-size:13px;display:block;margin-top:10px}
+html[data-theme=dark]{color-scheme:dark}
+html[data-theme=dark] body{background:#0d1925;color:#ecf4ff}
+html[data-theme=dark] :is(section,select){background:#182b3d}
+html[data-theme=dark] :is(strong,a){color:#68daca}
+html[data-theme=dark] p{color:#c5d5e6}
+html[data-theme=dark] #profile{--a:#68daca;--b:#99baff;--rule:#43566b;--wash:#102031}
+@media(prefers-reduced-motion:reduce){#profile .bars i{transition:none}}
+@media(max-width:400px){#profile{padding:10px}#plot button{font-size:11px}#readout strong{font-size:20px}}
 </style>
 <a href="alerts.html">← 폐쇄 공지</a>
 <h1>복구 전후 · 가장 오래 기다린 5%</h1>
 <p>합성 실험 · 180명 · 시드 42 · 16층 3대<br>A호기는 기존 운행을 마치고 08:01부터 신규 배차를 중단하며 08:03에 재개합니다. 공개 공지나 실제 승객 기록은 사용하지 않습니다.</p>
 <label>배차 방식 <select id="policy"><option value="0">도착순</option><option value="1">구역 우선</option></select></label>
 <p>각 1분간 로비에 도착한 승객 중 가장 오래 기다린 5%의 평균입니다. 막대는 두 실험에 같은 척도를 적용합니다.</p>
+<section id="profile" translate="no" aria-labelledby="profileTitle">
+<h2 id="profileTitle"></h2><p id="explain"></p>
+<small id="axis"></small><div id="plot" role="group" aria-labelledby="profileTitle"></div>
+<div id="readout" role="status" aria-atomic="true"></div>
+</section>
 <div id="results" aria-live="polite"></div>
 <p>복구 시각에 도착한 승객은 복구 후로 분류합니다. 각 집단 인원의 5%를 올림해 탑승까지의 대기시간을 평균합니다. P95는 전체 집단의 95백분위입니다. 미탑승자가 남으면 확정값을 표시하지 않습니다. 로봇과 화물 운행은 두 조건에서 유지합니다.</p>
 <script src="model.js"></script><script>
 const policy=document.getElementById('policy')
-function draw(){
- const sets=[true,false].map(paused=>{
-  const run=simulate.recoveryRun(180,policy.value==='1',paused)
-  return [120,180].map(t=>simulate.tailWindow(run.history,t))
+const language=[new URLSearchParams(location.search).get('lang'),document.documentElement.lang].map(v=>v?.toLowerCase().split('-')[0]).find(v=>['ko','en','ja'].includes(v))||'ko'
+const tr=(ko,en,ja)=>({ko,en,ja})[language]
+const plot=document.getElementById('plot')
+const labels=[tr('A호기 중단 후 복구','A paused, then restored','A号機の停止・復旧'),tr('중단 없음','No pause','停止なし')]
+const unit=tr('초',' s','秒')
+const format=x=>x==null?tr('미확정','Pending','未確定'):x.toFixed(1)+unit
+const clock=i=>'08:0'+i
+let selected=3,series
+document.getElementById('profileTitle').textContent=tr('도착 시각별 장기 대기 · 합성 실험','Longest waits by arrival time · Simulation','到着時刻別の長時間待ち・シミュレーション')
+document.getElementById('explain').textContent=tr('각 1분간 도착한 승객 중 대기시간 상위 5%의 평균입니다. 막대를 선택해 같은 승객의 두 조건을 비교하세요.','Select a minute to compare the mean wait of the slowest 5% of arrivals in each scenario. Both use the same passengers.','各1分間に到着した人のうち、待ち時間が長い上位5%の平均です。棒を選ぶと同じ乗客で2条件を比較できます。')
+const columns=Array.from({length:5},(_,i)=>{
+ const button=document.createElement('button')
+ button.type='button'
+ button.innerHTML='<span class="bars" aria-hidden="true"><i></i><i></i></span>'+clock(i)
+ button.onclick=()=>{selected=i;inspectMinute()}
+ plot.append(button)
+ return button
+})
+function inspectMinute(){
+ columns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)))
+ const [a,b]=series.map(row=>row[selected])
+ const gap=a.mean==null||b.mean==null?format(null):(a.mean>b.mean?'+':'')+format(a.mean-b.mean)
+ const note=tr('중단 후 복구 − 중단 없음','Pause scenario − no pause','停止・復旧 − 停止なし')
+ document.getElementById('readout').innerHTML='<p>'+clock(selected)+' – '+clock(selected+1)+' · '+tr(a.n+'명 중 '+a.k+'명',a.k+' of '+a.n+' arrivals',a.n+'人中'+a.k+'人')+'</p>'+
+ [a,b].map((s,i)=>'<div><i aria-hidden="true" class="'+(i?'control':'')+'"></i> '+labels[i]+'<strong>'+format(s.mean)+'</strong></div>').join('')+
+ '<p>'+note+'　'+gap+'</p>'
+}
+function chart(){
+ const ceiling=Math.max(60,Math.ceil(Math.max(...series.flat().map(s=>s.mean??0))/60)*60)
+ document.getElementById('axis').textContent=tr('08:01 배차 중단 · 08:03 복구 ┊','08:01 pause · 08:03 restore ┊','08:01 配車停止 · 08:03 復旧 ┊')+' 0–'+ceiling+unit
+ columns.forEach((button,i)=>{
+  button.setAttribute('aria-label',clock(i)+' – '+clock(i+1)+', '+series.map((row,j)=>labels[j]+' '+format(row[i].mean)).join(', '))
+  button.querySelectorAll('i').forEach((bar,j)=>{
+   const value=series[j][i].mean
+   bar.hidden=value==null
+   bar.style.height=100*(value??0)/ceiling+'%'
+   bar.style.borderWidth=value?'':'0'
+  })
  })
+ inspectMinute()
+}
+function draw(){
+ series=[true,false].map(paused=>{
+  const run=simulate.recoveryRun(180,policy.value==='1',paused)
+  return [0,60,120,180,240].map(t=>simulate.tailWindow(run.history,t))
+ })
+ chart()
+ const sets=series.map(row=>row.slice(2,4))
  const max=Math.max(1,...sets.flat().map(s=>s.mean||0))
  document.getElementById('results').innerHTML=sets.map((pair,i)=>{
   const cards=pair.map((s,j)=>'<div>'+['직전 · 08:02','직후 · 08:03'][j]+(s.mean==null?'<p>집계 보류 · 미탑승 '+s.pending+'명</p>':
