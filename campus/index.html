@@ -117,6 +117,19 @@ body:has(.journey) h1{font-size:clamp(21px,4vw,28px);margin:12px 0}
 .legs strong{font-size:20px;color:inherit}
 .journey p{font-size:15px;color:#415974}
 .journey summary{padding:12px 0;border-top:1px solid #dae4e8;cursor:pointer;color:#355471}
+#queueSeek{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+#queueSeek button{padding:4px 6px;min-height:46px;border-radius:9px;font-size:13px;line-height:1.35;background:transparent;color:inherit;border:1px solid #7894a8}
+#queueSeek button:first-child{border-bottom:3px solid #b64c16}
+#queueSeek button+button{border-bottom:3px dashed #00746c}
+#queueSeek span{grid-column:1/-1;text-align:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#queueSeek button[aria-pressed=true]{background:#075e59;color:white}
+#trend[data-seek]{cursor:crosshair}
+@media(max-width:650px){
+#settings,#ops .actions,#trip .actions{scroll-margin-bottom:88px}
+#queueSeek span{font-size:12px}
+body:not(.compact) h1{margin:8px 0}
+body:not(.compact) #peakLink{padding:5px 0!important}
+}
 </style>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true">
 <symbol id="person" viewBox="0 0 10 16"><circle cx="5" cy="2.5" r="2.3"/><path d="M1 10V7Q1 5 5 5T9 7V10H8V8H7V16H5.5V11H4.5V16H3V8H2V10Z"/></symbol>
@@ -175,11 +188,32 @@ function destination(){
  rows.some(r=>r.waiting)?'대기 중인 승객이 있어 최종 평균 순위는 미정입니다.':
  Math.abs(diff)<0.05?'두 방식의 평균 대기가 같습니다.':(diff>0?'구역 우선':'도착순')+'에서 평균 '+Math.abs(diff).toFixed(1)+'초 덜 기다렸습니다.'
 }
+function updateQueue(t){
+ const controls=get('queueSeek')
+ if(!controls)return
+ const marker=get('queueMark')
+ marker.setAttribute('visibility',t>600?'hidden':'visible')
+ marker.setAttribute('x1',t)
+ marker.setAttribute('x2',t)
+ const q=runs.map(r=>(r[t]||r.at(-1)).q)
+ controls.querySelector('span').textContent=stamp(t)+' · '+queueText('도착순 ','Arrival ','到着順 ')+q[0]+queueText('명',' waiting','人')+' / '+queueText('구역 우선 ','Zones ','ゾーン優先 ')+q[1]+queueText('명',' waiting','人')
+ controls.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===t)))
+}
+function queueText(ko,en,ja){
+ const lang=new URLSearchParams(location.search).get('lang')||document.documentElement.lang
+ return lang.startsWith('ja')?ja:lang.startsWith('en')?en:ko
+}
 function dashboard(){
  const queues=runs.map(r=>r.slice(0,601).map(s=>s.q))
  const peaks=queues.map(q=>Math.max(...q))
  get('peaks').textContent='최대 대기 · 도착순 실선 '+peaks[0]+'명 / 구역 우선 점선 '+peaks[1]+'명'
  get('trend').querySelectorAll('polyline').forEach((line,i)=>line.setAttribute('points',queues[i].map((v,t)=>t+','+(106-102*v/Math.max(1,...peaks))).join(' ')))
+ if(get('queueSeek'))get('queueSeek').querySelectorAll('button').forEach((b,i)=>{
+  const t=queues[i].indexOf(peaks[i])
+  b.dataset.t=t
+  b.textContent=queueText(['도착순 최대','구역 우선 최대'],['Arrival peak','Zone peak'],['到着順ピーク','ゾーン優先ピーク'])[i]+' · '+stamp(t)
+  b.onclick=()=>{stop();slider.value=t;draw()}
+ })
  const off=!get('jobs').checked
  get('due').value=robotDue
  get('due').disabled=get('apply').disabled=off
@@ -221,6 +255,7 @@ panels.forEach((panel,k)=>{
 })
 function draw(){
  let t=+slider.value
+ updateQueue(t)
  document.querySelector('time').textContent=[8+Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')
  panels.forEach((p,k)=>{
   let s=runs[k][t]||runs[k].at(-1)
@@ -281,12 +316,12 @@ function reset(){
  draw()
  document.querySelectorAll('#jump button').forEach((button,i)=>{
   const t=runs[0].slice(0,601).findIndex((s,t)=>runs.some(run=>run[t].cabins.some(c=>
-   i<2?c.phase===button.textContent:c.job+' '+c.phase===button.textContent)))
+   i<2?c.phase===['탑승','하차'][i]:c.job===['로봇','화물'][i-2]&&c.phase==='하역')))
   button.disabled=t<0
   button.onclick=()=>{stop();slider.value=t;draw()}
  })
 }
-get('settings').onchange=reset
+get('settings').onchange=()=>{get('notice').textContent='';reset()}
 get('baseline').onclick=()=>{stop();slider.value=600;draw()}
 get('end').onclick=()=>{stop();slider.value=slider.max;draw()}
 slider.oninput=()=>{stop();draw()}
@@ -448,6 +483,20 @@ function rolePage(){
  }
 }
 rolePage()
+if(!role||role==='desk'){
+ const trend=get('trend')
+ trend.dataset.seek=''
+ trend.insertAdjacentHTML('beforeend','<line id="queueMark" y1="0" y2="110" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>')
+ trend.nextElementSibling.insertAdjacentHTML('afterend','<div id="queueSeek" translate="no"><button></button><button></button><span></span></div>')
+ trend.addEventListener('click',e=>{
+  const bounds=trend.getBoundingClientRect()
+  stop()
+  slider.value=Math.round(600*(e.clientX-bounds.left)/bounds.width)
+  draw()
+ })
+ dashboard()
+ draw()
+}
 if(!role||['desk','owner','staff'].includes(role)){
  const link=document.createElement('a')
  link.id='peakLink'

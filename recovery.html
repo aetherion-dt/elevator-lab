@@ -59,12 +59,47 @@ html[data-theme=dark] p{color:#c5d5e6}
 html[data-theme=dark] #profile{--a:#68daca;--b:#99baff;--rule:#43566b;--wash:#102031}
 @media(prefers-reduced-motion:reduce){#profile .bars i{transition:none}}
 @media(max-width:400px){#profile{padding:10px}#plot button{font-size:11px}#readout strong{font-size:20px}}
+
+body{padding-block:12px}
+body>h1{margin:4px 0 8px;font-size:clamp(20px,3vw,27px)}
+#core{margin-top:6px}
+#core .heading{margin-bottom:5px}
+#core .heading h2{font-size:15px}
+#core .transport{margin:3px 0}
+#core .heading select,#policy{min-height:44px;padding:5px;font-size:14px}
+#compare{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px}
+#compare button{display:flex;align-items:center;justify-content:space-between;gap:4px;color:inherit;background:var(--tone);border:1px solid var(--edge);border-radius:10px;min-height:48px;cursor:pointer;padding:5px 10px;font:600 14px/1.35 system-ui}
+#compare button[aria-pressed=true]{border-color:var(--hi);box-shadow:inset 0 -3px var(--hi)}
+#compare b{color:var(--hi);font-size:21px}
+#compare p{grid-column:1/-1;margin:0;text-align:center}
+#core .jump button[aria-pressed=true]{color:white;background:#086b61}
+@media(max-width:540px){
+#compare button{display:grid;justify-content:center;font-size:12px;padding:3px}
+#compare b{font-size:18px}
+#core .heading{gap:2px}
+#core .heading h2{font-size:13px}
+#core .heading select{font-size:12px}
+#core .transport{gap:2px}
+#core .transport input{height:26px;margin:0}
+}
+@media(min-width:760px){
+body{max-width:1100px}
+#core{display:grid;grid-template-columns:1.45fr 1fr;gap:6px 16px;align-content:start;align-items:center}
+#core[hidden]{display:none}
+#core>*{grid-column:2}
+#core #cutaway{grid-column:1;grid-row:1/10;align-self:start;min-width:0}
+#core .heading{flex-wrap:wrap}
+#core .jump button{padding-inline:5px}
+#compare button{display:grid;justify-content:center}
+#core>p{grid-column:1/-1}
+}
 </style>
 <a href="alerts.html">← 폐쇄 공지</a>
 <h1>복구 전후 · 가장 오래 기다린 5%</h1>
-<p>합성 실험 · 180명 · 시드 42 · 16층 3대<br>A호기는 기존 운행을 마치고 08:01부터 신규 배차를 중단하며 08:03에 재개합니다. 공개 공지나 실제 승객 기록은 사용하지 않습니다.</p>
+
 <label>배차 방식 <select id="policy"><option value="0">도착순</option><option value="1">구역 우선</option></select></label>
 <section id="core" translate="no" hidden></section>
+<p>합성 실험 · 180명 · 시드 42 · 16층 3대<br>A호기는 기존 운행을 마치고 08:01부터 신규 배차를 중단하며 08:03에 재개합니다. 공개 공지나 실제 승객 기록은 사용하지 않습니다.</p>
 <p>각 1분간 로비에 도착한 승객 중 가장 오래 기다린 5%의 평균입니다. 막대는 두 실험에 같은 척도를 적용합니다.</p>
 <section id="profile" translate="no" aria-labelledby="profileTitle">
 <h2 id="profileTitle"></h2><p id="explain"></p>

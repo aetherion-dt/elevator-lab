@@ -16,6 +16,10 @@
  }
  core.innerHTML=`<div class="heading"><h2>${title}</h2>
  <select aria-label="${tr('운행 조건','Service scenario','運行条件')}">${choices.map(x=>'<option>'+x+'</option>').join('')}</select></div>
+ <div id="compare">
+ <button type="button"><span>08:02 · ${tr('직전','Before','直前')}</span><b></b></button>
+ <button type="button"><span>08:03 · ${tr('복구 시각','Restore time','復旧時刻')}</span><b></b></button>
+ <p></p></div>
  <div id="cutaway" translate="no"></div>
  <div class="transport"><time></time><button type="button">${play}</button>
  <input type="range" min="0" step="1" value="180" aria-label="${tr('경과 초','Elapsed seconds','経過秒数')}">
@@ -28,10 +32,12 @@
  <p>${tr('로비 모형은 최대 24명 · 양옆 막대는 층별 누적 하차 · 보라색은 전용 운행','Up to 24 lobby figures · Side bars show cumulative exits per floor · Purple marks reserved trips','ロビー表示は最大24人・両側の棒は階別降車累計・紫は専用運転')}</p>`
  const $=s=>core.querySelector(s)
  core.hidden=false
- const view=window.createSpatial($('#cutaway'),{lang:language,title,target:[0,0,7.8],yaw:-13,pitch:14,span:[24,20],distance:48,panLimit:10,aspect:1.68,mobileAspect:1.08})
+ const view=window.createSpatial($('#cutaway'),{lang:language,title,target:[0,0,7.8],yaw:-13,pitch:14,span:[24,20],distance:48,panLimit:10,aspect:1.12,mobileAspect:1.08})
  if(!view){core.hidden=true;return}
  const mode=$('.heading select'),line=$('input'),toggle=$('.transport button'),speed=$('.transport select')
  const fleet=core.querySelectorAll('.fleet span')
+ const comparisons=core.querySelectorAll('#compare button')
+ comparisons.forEach((b,i)=>b.onclick=()=>seek(120+i*60))
  const jumps=core.querySelectorAll('.jump button')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let time=180,raf=0,last=0,peak=0,end=0
@@ -95,6 +101,8 @@
    line.setAttribute('aria-valuetext',stamp(t))
    const minute=Math.min(4,Math.floor(t/60))
    if(selected!==minute){selected=minute;inspectMinute()}
+   comparisons.forEach((b,i)=>b.setAttribute('aria-pressed',String(t>=120+i*60&&t<180+i*60)))
+   jumps.forEach((b,i)=>b.setAttribute('aria-pressed',String(t===[60,180,peak,end][i])))
    const status=mode.selectedIndex?choices[1]:paused(t)?tr('신규 배차 중단','New trips paused','新規配車停止'):t>=180?tr('배차 재개','Dispatch resumed','配車再開'):tr('정상 운행','In service','通常運転')
    $('.feedback').textContent='A · '+status+'　'+wait+' '+count(s.q)+' · '+rider+' '+count(s.board-s.done)+' · '+off+' '+count(s.done)
    s.cabins.forEach((c,i)=>{
@@ -114,6 +122,11 @@
  }
  function reset(){
   const r=run()
+  const pair=series[mode.selectedIndex].slice(2,4)
+  comparisons.forEach((b,i)=>b.querySelector('b').textContent=format(pair[i].mean))
+  const diff=pair.some(v=>v.mean==null)?null:pair[1].mean-pair[0].mean
+  $('#compare p').textContent=tr('각 1분 도착자 중 최장 대기 5% 평균','Mean wait · longest 5% per arrival minute','各分の到着者の待ち時間上位5%平均')+' · Δ '+(diff>0?'+':'')+format(diff)
+  comparisons[1].querySelector('span').textContent='08:03 · '+(mode.selectedIndex?tr('비교 시각','Reference','比較時刻'):tr('복구 시각','Restore time','復旧時刻'))
   end=r.drain.lastDelivery??r.at(-1).t
   line.max=end
   peak=r.reduce((a,b)=>a.q>=b.q?a:b).t
