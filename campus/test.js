@@ -196,6 +196,36 @@ for(const [key,first,last] of [['A',-180,-10],['B',-417,0],['C',-879,-61]]){
  assert.equal(Math.max(...change),change.at(-1))
 }
 
+// The high-rise page pools 21 mornings. Waits come from every passenger, counts are averages per morning.
+assert.deepEqual(peak.staff.map(peak.arrivals),[5,24])
+assert.equal(peak.seeds.length,21)
+for(const key of ['A','C'])for(const staff of peak.staff)for(const zoned of [false,true]){
+ const runs=peak.seeds.map(seed=>peak(key,zoned,seed,peak.arrivals(staff))),pool=peak.pooled(key,zoned,staff),everyone=runs.flatMap(r=>r.people)
+ const measure=list=>{const w=list.map(p=>p.wait).sort((a,b)=>a-b);return [w.reduce((a,b)=>a+b,0)/w.length,w[Math.ceil(.95*w.length)-1],w.at(-1)]}
+ assert.equal(pool.count,(pool.top-1)*peak.arrivals(staff))
+ assert.equal(everyone.length,21*pool.count)
+ assert.deepEqual([pool.mean,pool.p95,pool.max],measure(everyone))
+ for(const f of [2,pool.top]){const {mean,p95,max}=pool.floors[f-2];assert.deepEqual([mean,p95,max],measure(everyone.filter(p=>p.floor===f)))}
+ for(const z of pool.zones)assert.deepEqual([z.mean,z.p95,z.max],measure(everyone.filter(p=>p.floor>=z.from&&p.floor<=z.to)))
+ assert(Math.abs(pool.waiting*21-everyone.filter(p=>p.board>600).length)<1e-6)
+}
+// With 40 people per floor the lifts can carry the arrivals, everyone boards by 08:10 and sharing all lifts is quicker. With 200 per floor zoning is.
+for(const key of ['A','B','C']){
+ const [quiet,busy]=peak.staff.map(staff=>[false,true].map(zoned=>peak.pooled(key,zoned,staff)))
+ const lifts=require('../model').roundTrip({top:quiet[0].top,lifts:quiet[0].banks*3,capacity:16,travel:2,stop:4,lobby:5,transfer:0}).five
+ assert(quiet[0].count<=lifts&&busy[0].count>1.5*lifts,key+' '+lifts)
+ assert.deepEqual(quiet.map(r=>r.waiting),[0,0])
+ assert(quiet[0].mean<quiet[1].mean&&quiet[0].p95<quiet[1].p95)
+ assert(quiet[1].zones[0].p95<quiet[0].zones[0].p95)
+ assert(busy[1].mean<busy[0].mean&&busy[1].p95<busy[0].p95)
+}
+assert.deepEqual(peak.staff.map(staff=>[false,true].map(zoned=>{const r=peak.pooled('C',zoned,staff);return [Math.round(r.mean),r.p95,Math.round(r.waiting)]})),[[[28,74,0],[50,152,0]],[[564,1082,688],[346,855,405]]])
+// Arrivals per floor from which zoning gives the shorter average.
+assert.deepEqual(['A','B','C'].map(key=>Array.from({length:24},(_,i)=>i+1).find(each=>{
+ const [a,b]=[false,true].map(zoned=>{const w=peak.seeds.flatMap(seed=>peak(key,zoned,seed,each).people.map(p=>p.wait));return w.reduce((x,y)=>x+y,0)/w.length})
+ return b<a
+})),[13,10,7])
+
 // Averages over 21 mornings start with the replayed one and count every passenger once.
 for(const zoned of [false,true]){
  const mornings=simulate.mornings({n:180,zoned}),run=simulate(180,42,zoned,true,false,3600)

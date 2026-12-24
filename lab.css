@@ -69,8 +69,8 @@ html[data-labs-skin] #lift #lab .lb-btn.lb-theme{display:none}
 #lift #lab .lb-name{display:inline-flex;align-items:center;gap:7px;font-weight:660}
 
 /* Floors of a building as horizontal bars, top floor first */
-#lift #lab .lb-floors{--gutter:34px;--edge:0px;position:relative;padding:24px var(--edge) 0 var(--gutter);cursor:pointer;background:none;touch-action:manipulation}
-#lift #lab .lb-floors.grouped{--edge:66px}
+#lift #lab .lb-floors{--gutter:34px;--edge:0px;position:relative;padding:24px var(--edge) 0 var(--gutter);color:var(--ink);cursor:pointer;background:none;touch-action:manipulation}
+#lift #lab .lb-floors.grouped{--edge:76px}
 #lift #lab .lb-grid{position:absolute;inset:0 var(--edge) 0 var(--gutter);pointer-events:none}
 #lift #lab .lb-grid>span{position:absolute;top:20px;bottom:0;border-left:1px solid var(--line)}
 #lift #lab .lb-grid>span:first-child{border-color:var(--sub)}
@@ -80,7 +80,7 @@ html[data-labs-skin] #lift #lab .lb-btn.lb-theme{display:none}
 #lift #lab .lb-rows{position:relative;display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr));height:var(--tall,432px)}
 #lift #lab .lb-floor{position:relative;min-height:0;display:grid;align-items:center;background:none}
 #lift #lab .lb-floor>span{position:absolute;right:100%;margin-right:9px;font-size:13px;line-height:1;color:var(--sub);white-space:nowrap}
-#lift #lab .lb-floor>span.quiet{visibility:hidden}
+#lift #lab .lb-floor>span.quiet,#lift #lab .lb-floor.near>span{visibility:hidden}
 #lift #lab .lb-floor>div{position:relative;display:grid;gap:1px;height:100%;padding:1px 0;background:none}
 #lift #lab .lb-floor i{display:block;min-height:0;width:var(--w);border-radius:0 3px 3px 0;background:var(--c)}
 #lift #lab .lb-floor>div.stack{display:flex;gap:2px;padding:2px 0}

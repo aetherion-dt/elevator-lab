@@ -9,12 +9,12 @@ const lab=(()=>{
  root.lang=lang
  const T=(ko,en,ja)=>({ko,en,ja})[lang]
 
- // Seconds after 08:00 as a wall clock, and durations as minutes and seconds.
+ // Seconds after 08:00 as a wall clock, and durations as minutes and seconds. A number stays on the line of its unit.
  const clock=t=>[8+Math.floor(t/3600),Math.floor(t/60)%60,Math.round(t)%60].map(x=>String(x).padStart(2,'0')).join(':')
  function span(seconds){
   const s=Math.round(Math.abs(seconds)),m=Math.floor(s/60),r=s%60
-  if(!m)return r+T('초',' s','秒')
-  return m+T('분',' min','分')+(r?T(' ',' ','')+r+T('초',' s','秒'):'')
+  if(!m)return r+T('초','\u00a0s','秒')
+  return m+T('분','\u00a0min','分')+(r?T(' ',' ','')+r+T('초','\u00a0s','秒'):'')
  }
  const signed=seconds=>(Math.round(seconds)>0?'+':Math.round(seconds)<0?'−':'±')+span(seconds)
  const people=n=>n.toLocaleString('en-US')+T('명',n===1?' person':' people','人')
@@ -162,6 +162,9 @@ const lab=(()=>{
    at(chosen)?.classList.remove('now')
    chosen=f
    at(f)?.classList.add('now')
+   // The larger label of the chosen floor needs the room of its neighbours on tall buildings.
+   const room=rows.clientHeight/(top-low+1)
+   ;[...rows.querySelectorAll('.lb-floor')].forEach((row,i)=>row.classList.toggle('near',top-i!==f&&Math.abs(top-i-f)*room<17))
    node.setAttribute('aria-valuenow',f)
    node.setAttribute('aria-valuetext',read(f).join(' · '))
   }

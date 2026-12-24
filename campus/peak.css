@@ -1,11 +1,13 @@
 /* Waits by destination floor, one floor in detail and the whole building. */
-#lift #lab .setup{display:flex;align-items:center;gap:8px 24px;margin:0 0 12px;background:none}
-#lift #lab .setup .lb-lead{flex:1;margin:0;max-width:none}
+#lift #lab .setup{display:flex;align-items:center;gap:8px 12px;margin:0 0 12px;background:none}
+#lift #lab .setup .lb-lead{flex:1;margin:0 12px 0 0;max-width:none}
 #lift #lab #building>.lb-tab{flex:1 0 auto;min-width:78px;white-space:nowrap}
-#lift #lab #building{background:color-mix(in srgb,var(--line) 62%,var(--bg))}
+#lift #lab #staff>.lb-tab{flex:1 0 auto;white-space:nowrap}
+#lift #lab :is(#building,#staff){background:color-mix(in srgb,var(--line) 62%,var(--bg))}
 #lift #lab .pair{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;align-items:start}
 #lift #lab .side{display:grid;gap:16px;min-width:0}
-#lift #lab #headline{font-size:20px;line-height:1.4;font-weight:680;letter-spacing:-.025em;min-height:2.8em}
+#lift #lab #headline{font-size:20px;line-height:1.4;font-weight:680;letter-spacing:-.025em}
+#lift #lab #zones{margin-top:2px}
 #lift #lab .head{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin:10px 0 12px}
 #lift #lab .keys{display:flex;gap:18px;margin:0;color:var(--ink)}
 #lift #lab .keys>span{display:grid;line-height:1.4;font-size:14px;color:var(--sub)}
@@ -29,34 +31,47 @@
 #lift #lab .side .lb-table td{white-space:nowrap}
 #lift #lab #rules .lb-list{padding-bottom:8px}
 
+@media(min-width:901px) and (max-width:1279px){
+ #lift #lab .head{display:grid;justify-items:start}
+ #lift #lab .side .lb-table :is(th,td):first-child{width:27%}
+ #lift #lab .side .lb-table :is(th,td):last-child{width:25%}
+ #lift #lab #lookup{flex-wrap:wrap}
+ #lift #lab #lookup .lb-btn:not(.nudge){padding:0 10px;white-space:nowrap}
+}
 @media(max-width:1080px){
+ #lift #lab .setup{flex-wrap:wrap}
+ #lift #lab .setup .lb-lead{flex:1 1 100%;margin:0}
+ #lift #lab .setup>.lb-seg{flex:1 1 0}
  #lift #lab #worst{margin-left:0}
 }
 @media(max-width:900px){
  #lift #lab .pair{grid-template-columns:minmax(0,1fr)}
- #lift #lab #headline{min-height:0}
  #lift #lab #worst{margin-left:auto}
 }
 @media(max-width:620px){
  #lift #lab .setup{display:grid;gap:8px}
  #lift #lab #headline{font-size:18px;min-height:2.8em}
+ #lift #lab #zones{min-height:3.1em}
+ #lift #lab .setup .lb-lead{margin:0}
+ #lift #lab #staff>.lb-tab{padding:0 8px}
  #lift #lab .head{display:grid;gap:10px}
  #lift #lab .keys{display:grid;grid-template-columns:1fr 1fr}
  #lift #lab #profile{--tall:440px}
- #lift #lab .lb-floors.grouped{--edge:52px}
+ #lift #lab .lb-floors.grouped{--edge:62px}
  #lift #lab .lb-group i{display:none}
  #lift #lab #lookup{flex-wrap:wrap}
  #lift #lab #floor{flex:1 1 44px;min-width:44px;width:44px}
  #lift #lab #worst{width:100%;margin:0}
  #lift #lab .side .lb-table :is(th,td){padding:8px 4px;font-size:14px}
- #lift #lab .side .lb-table :is(th,td):first-child{width:25%;padding-left:0}
- #lift #lab .side .lb-table :is(th,td):last-child{width:27%;padding-right:0}
+ #lift #lab .side .lb-table td{white-space:normal}
+ #lift #lab .side .lb-table :is(th,td):first-child{width:23%;padding-left:0}
+ #lift #lab .side .lb-table :is(th,td):last-child{width:24%;padding-right:0}
  #lift #lab .side .lb-table thead :is(th,td){font-size:13px}
  #lift #lab .side .lb-name{gap:4px}
 }
 @media(max-width:350px){
- #lift #lab .side .lb-table td{white-space:normal}
  #lift #lab .side .lb-table thead :is(th,td){font-size:12px}
+ #lift #lab #measure>.lb-tab{padding:0 7px}
  #lift #lab #lookup{gap:6px}
  #lift #lab #find{padding:0 10px}
 }

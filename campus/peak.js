@@ -1,10 +1,10 @@
-// Discrete lobby dispatch events. Each car returns empty after its last stop.
-function peak(key,zoned,seed=42){
+// Discrete lobby dispatch events. Each car returns empty after its last stop. `each` people go to every floor.
+function peak(key,zoned,seed=42,each=24){
  const [top,banks]=({A:[20,2],B:[32,3],C:[48,4]})[key]||[]
  if(!top)throw RangeError('Unknown building')
  const random=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
  const people=[]
- for(let floor=2;floor<=top;floor++)for(let i=0;i<24;i++)
+ for(let floor=2;floor<=top;floor++)for(let i=0;i<each;i++)
   people.push({id:people.length,floor,arrival:Math.floor(random()*300),bank:Math.floor((floor-2)*banks/(top-1))})
  people.sort((a,b)=>a.arrival-b.arrival||a.id-b.id)
  const cars=Array.from({length:banks*3},(_,id)=>({id,bank:Math.floor(id/3),ready:0}))
@@ -50,5 +50,24 @@ function peak(key,zoned,seed=42){
   return {from:Math.min(...served),to:Math.max(...served),...stats(list)}
  })
  return {top,banks,people,trips,robot,floors,zones,...stats(people),full:trips.filter(t=>t.ids.length===16).length}
+}
+// 12% of the people who work on a floor arrive in the busiest five minutes: 5 of 40, or 24 of 200 as an overload.
+// With 40 per floor the arrivals stay within what the standard round trip formula lets the shared lifts carry.
+peak.staff=[40,200]
+peak.arrivals=staff=>Math.round(staff*.12)
+peak.seeds=Array.from({length:21},(_,i)=>42+i)
+// The same measures over several mornings. Waits are pooled, counts are averages per morning.
+peak.pooled=function(key,zoned,staff,seeds=peak.seeds){
+ const runs=seeds.map(seed=>peak(key,zoned,seed,peak.arrivals(staff))),first=runs[0],mornings=seeds.length
+ const everyone=runs.flatMap(r=>r.people),average=pick=>runs.reduce((a,r)=>a+pick(r),0)/mornings
+ function stats(list){
+  const waits=list.map(p=>p.wait).sort((a,b)=>a-b)
+  return {mean:waits.reduce((a,b)=>a+b,0)/list.length,p95:waits[Math.ceil(.95*list.length)-1],max:waits.at(-1),waiting:list.filter(p=>p.board>600).length/mornings}
+ }
+ const byFloor=first.floors.map(()=>[]),byZone=first.zones.map(()=>[])
+ for(const p of everyone){byFloor[p.floor-2].push(p);byZone[p.bank].push(p)}
+ return {top:first.top,banks:first.banks,count:first.people.length,mornings,robot:{delay:average(r=>r.robot.delay)},
+  floors:byFloor.map((list,i)=>({floor:i+2,...stats(list)})),zones:byZone.map((list,i)=>({from:first.zones[i].from,to:first.zones[i].to,...stats(list)})),
+  ...stats(everyone),full:average(r=>r.full),trips:average(r=>r.trips.length)}
 }
 if(typeof module!=='undefined')module.exports=peak
