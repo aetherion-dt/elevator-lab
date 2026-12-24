@@ -14,7 +14,7 @@ const memo={}
 let runs
 
 /* Fixed labels */
-root.querySelector('h1').textContent=role==='owner'?T('고층 건물 출근 대기 요약','High-rise morning waits, summary','高層ビルの朝の待ち時間・概要'):T('고층 건물 출근 대기','Morning waits in tall buildings','高層ビルの朝の待ち時間')
+lab.title(role==='owner'?T('고층 건물 출근 대기 요약','High-rise morning waits, summary','高層ビルの朝の待ち時間・概要'):T('고층 건물 출근 대기','Morning waits in tall buildings','高層ビルの朝の待ち時間'))
 get('building').setAttribute('aria-label',T('건물 높이','Building height','建物の高さ'))
 get('building').append(...Object.entries(buildings).map(([key,top])=>el('button',{class:'lb-tab',type:'button','data-key':key},T(top+'층',top+' floors',top+'階'))))
 get('measure').setAttribute('aria-label',T('비교 기준','Measure','比較の基準'))

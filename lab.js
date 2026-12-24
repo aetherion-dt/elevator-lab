@@ -45,6 +45,11 @@ const lab=(()=>{
   for(const [k,v] of Object.entries(query))if(v!==null&&v!==undefined)url.searchParams.set(k,v)
   return url.href
  }
+ // The heading also names the browser tab.
+ function title(text){
+  document.querySelector('#lab h1').textContent=text
+  document.title=text+' · Aetherion'
+ }
  function menu(current,extra={}){
   const nav=document.getElementById('pages')
   nav.setAttribute('aria-label',T('승강기 데모','Elevator demos','エレベーターのデモ'))
@@ -192,5 +197,5 @@ const lab=(()=>{
   })
   return {draw,select}
  }
- return {T,lang,params,reduced,clock,span,signed,people,floor,el,link,menu,themeButton,remember,player,table,named,floorChart}
+ return {T,lang,params,reduced,clock,span,signed,people,floor,el,link,title,menu,themeButton,remember,player,table,named,floorChart}
 })()

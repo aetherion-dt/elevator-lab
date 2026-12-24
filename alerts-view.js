@@ -131,9 +131,9 @@ function build(){
   track.style.setProperty('--lanes',Math.max(1,bars.length))
   const button=el('button',{class:'line',type:'button','data-key':line.key},
    el('span',{class:'where'},el('b',{},station(line)??full(line)),line.station===null?null:el('span',{},number(line)),el('em',{hidden:true})),
-   el('span',{class:'route'},line.station===null?own[0].header:route(own[0])),track,
+   el('span',{class:'way'},line.station===null?own[0].header:route(own[0])),track,
    el('span',{class:'held'},el('b'),el('span')))
-  if(line.station===null)button.querySelector('.route').lang='en'
+  if(line.station===null)button.querySelector('.way').lang='en'
   button.onclick=()=>pick(line.key)
   lines.set(line.key,button)
   return el('div',{class:'item',role:'listitem'},button)
@@ -471,7 +471,7 @@ get('refresh').onclick=refresh
 get('example').onclick=example
 
 /* Fixed labels */
-root.querySelector('h1').textContent=T('역 승강기 폐쇄 공지','Station elevator closure notices','駅エレベーターの停止のお知らせ')
+lab.title(T('역 승강기 폐쇄 공지','Station elevator closure notices','駅エレベーターの停止のお知らせ'))
 get('origins').setAttribute('aria-label',T('공지 선택','Notices to show','表示するお知らせ'))
 get('saved').textContent=T('저장본','Saved copy','保存版')
 get('refresh').textContent=T('최신 조회','Check now','最新を取得')

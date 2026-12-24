@@ -15,7 +15,7 @@ const memo={}
 let runs,series
 
 /* Fixed labels */
-root.querySelector('h1').textContent=T('승강기 고장 후 복구','After an elevator outage','エレベーターの停止と復旧')
+lab.title(T('승강기 고장 후 복구','After an elevator outage','エレベーターの停止と復旧'))
 set('setting',T('모의 계산입니다. 출근 승객 180명이 오는 동안 A호기가 08:01부터 08:03까지 새 승객을 태우지 않습니다. 같은 승객으로 멈추지 않은 경우와 비교합니다.',
  'Simulated. While 180 commuters arrive, lift A takes no new passengers from 08:01 to 08:03. The same passengers are run again without the stop.',
  '模擬計算です。通勤客180人が来る間、A号機が08:01から08:03まで新しい乗客を乗せません。同じ乗客で停止しない場合と比べます。'))

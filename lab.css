@@ -15,15 +15,15 @@ body#lift{margin:0;padding:0;max-width:none;background:var(--bg);color:var(--ink
 #lift #lab [hidden]{display:none!important}
 
 /* Title, page menu, theme */
-#lift #lab .lb-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 16px;margin:0 0 6px;padding:0;background:none;border:0}
+#lift #lab .lb-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 0;margin:0 0 6px;padding:0;background:none;border:0}
 #lift #lab .lb-title{font-size:24px;line-height:1.25;font-weight:720;letter-spacing:-.03em;margin:0;color:var(--ink)}
-#lift #lab .lb-pages{display:flex;gap:2px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--line) 62%,var(--bg));border:0;margin:0}
+#lift #lab .lb-pages{display:flex;gap:2px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--line) 62%,var(--bg));border:0;margin:0 0 0 16px}
 #lift #lab .lb-page{display:grid;place-items:center;min-height:40px;padding:0 12px;border-radius:9px;color:var(--sub);background:none;font-size:14px;font-weight:620;line-height:1.2;text-align:center;text-decoration:none;white-space:nowrap}
 #lift #lab .lb-page:hover{color:var(--ink)}
 #lift #lab .lb-page[aria-current]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #10264426}
 #lift #lab .lb-short{display:none}
-#lift #lab .lb-theme{width:46px;height:46px;padding:0;font-size:18px}
-html[data-labs-skin] #lift #lab .lb-theme{display:none}
+#lift #lab .lb-btn.lb-theme{width:46px;height:46px;margin-left:16px;padding:0;font-size:18px}
+html[data-labs-skin] #lift #lab .lb-btn.lb-theme{display:none}
 #lift #lab .lb-lead{margin:0 0 14px;color:var(--sub);font-size:15px;max-width:78ch}
 
 /* Controls */
@@ -52,7 +52,7 @@ html[data-labs-skin] #lift #lab .lb-theme{display:none}
 #lift #lab .is-service{--c:var(--service)}
 #lift #lab .lb-more{color:var(--ink)}
 #lift #lab .lb-more:not(.lb-card){border:0;margin:0;padding:0;background:none}
-#lift #lab .lb-more>summary{display:flex;align-items:center;gap:8px;min-height:44px;list-style:none;cursor:pointer;color:var(--ink)!important;background:none!important;font-size:15px;font-weight:620}
+#lift #lab .lb-more.lb-more.lb-more>summary{display:flex;align-items:center;gap:8px;min-height:44px;list-style:none;cursor:pointer;color:var(--ink)!important;background:none!important;font-size:15px;font-weight:620}
 #lift #lab .lb-more>summary::-webkit-details-marker{display:none}
 #lift #lab .lb-more>summary:before{content:"";width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px;transition:transform .15s}
 #lift #lab .lb-more[open]>summary:before{transform:rotate(45deg)}
@@ -60,6 +60,7 @@ html[data-labs-skin] #lift #lab .lb-theme{display:none}
 #lift #lab .lb-list li+li{margin-top:6px}
 #lift #lab .lb-table{width:100%;border-collapse:collapse;font-size:15px;background:none;color:var(--ink)}
 #lift #lab .lb-table :is(th,td){padding:9px 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:15px;line-height:1.35;text-align:left;font-weight:500;vertical-align:baseline}
+#lift #lab .lb-table :is(thead,tbody,tr){background:none}
 #lift #lab .lb-table thead :is(th,td){border-top:0;padding-top:0}
 #lift #lab .lb-table :is(th,td):first-child{padding-left:0}
 #lift #lab .lb-table :is(th,td):last-child{padding-right:0}
@@ -122,7 +123,7 @@ html:lang(ja) #lift #lab :is(h1,h2,h3,p,span,b,th,td,li,summary,button,label,a,d
 
 @media(max-width:1080px){
  #lift #lab .lb-top{grid-template-columns:minmax(0,1fr) auto}
- #lift #lab .lb-pages{grid-row:2;grid-column:1/-1}
+ #lift #lab .lb-pages{grid-row:2;grid-column:1/-1;margin:0}
  #lift #lab .lb-page{flex:1 1 auto}
 }
 @media(max-width:620px){
@@ -136,7 +137,7 @@ html:lang(ja) #lift #lab :is(h1,h2,h3,p,span,b,th,td,li,summary,button,label,a,d
  #lift #lab .lb-page{padding:0 2px;letter-spacing:-.03em}
  #lift #lab .lb-short{display:inline}
  #lift #lab .lb-full{display:none}
- #lift #lab .lb-theme{width:42px;height:42px}
+ #lift #lab .lb-btn.lb-theme{width:42px;height:42px}
  #lift #lab .lb-card{padding:14px 12px;border-radius:14px}
  #lift #lab .lb-lead{margin-bottom:12px}
 }

@@ -129,6 +129,7 @@
  #lift #lab #answer{font-size:18px}
  #lift #lab[data-role=owner] #answer{min-height:2.8em}
  #lift #lab #others{min-height:3.1em}
+ #lift #lab .figures small{display:block}
  #lift #lab .setup{gap:8px}
  #lift #lab .setup .lb-select{padding:0 22px 0 9px;background-position:right 7px center;font-size:14px}
  #lift #lab .transport{grid-template-columns:96px minmax(0,1fr) 74px}
@@ -151,6 +152,5 @@
  #lift #lab[data-role=owner] #answer{min-height:4.2em}
  #lift #lab #others{min-height:4.65em}
  #lift #lab .figures b{font-size:24px}
- #lift #lab .figures small{display:block}
  #lift #lab .two .live tr:nth-child(5) i:not(.lb-dot){min-height:2.7em}
 }

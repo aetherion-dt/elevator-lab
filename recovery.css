@@ -86,7 +86,7 @@
  #lift #lab #mode{grid-column:1/3}
  #lift #lab .route{grid-template-columns:repeat(2,minmax(0,1fr))}
  #lift #lab .fleet{gap:6px}
- #lift #lab .fleet p{padding:6px 9px;align-content:start;min-height:72px}
+ #lift #lab .fleet p{padding:6px 9px;align-content:start;height:74px;box-sizing:border-box}
  #lift #lab .fleet span{flex:1 0 100%}
  #lift #lab .fleet span+span:not(:empty):before{content:none}
  #lift #lab .orbitBar .orbitKeys{flex-wrap:nowrap;gap:4px}
@@ -103,4 +103,7 @@
  #lift #lab .minutes :is(th,td){padding:7px 2px}
  #lift #lab .minutes :is(th,td):first-child{padding-left:4px}
  #lift #lab .orbitBar .orbitKeys select{max-width:none}
+}
+@media(max-width:350px){
+ #lift #lab .counts{grid-template-columns:minmax(0,1fr)}
 }

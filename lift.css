@@ -96,7 +96,7 @@
 /* Waits up to the replay clock */
 #lift #lab .waits{grid-area:waits}
 #lift #lab .waits:not([open]){align-self:start}
-#lift #lab .waits>summary{min-height:40px;margin:-7px 0}
+#lift #lab .waits.waits.waits.waits>summary{min-height:40px;margin:-7px 0}
 #lift #lab .waits>div{display:grid;gap:16px;margin-top:14px}
 #lift #lab .bins{display:grid;gap:7px;align-content:start}
 #lift #lab .bin{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;font-size:15px}
@@ -153,4 +153,6 @@
  #lift #lab #effect{flex:1 1 100%;display:flex;justify-content:flex-start;gap:0 14px;text-align:left}
  #lift #lab .hints{grid-template-columns:minmax(0,1fr);gap:6px}
  #lift #lab .hints .lb-btn{margin-bottom:4px}
+ #lift #lab .waits thead td{width:36%}
+ #lift #lab .waits :is(th,td){padding-inline:3px}
 }

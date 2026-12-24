@@ -1,6 +1,6 @@
 ;(()=>{
 const {T,params,clock,span,signed,people,floor,el,link,table,named}=lab
-const get=id=>document.getElementById(id),root=get('lab'),view=get('view'),set=(id,text)=>{get(id).textContent=text}
+const get=id=>document.getElementById(id),root=get('lab'),view=get('pane'),set=(id,text)=>{get(id).textContent=text}
 const tone=['is-fifo','is-zone'],names=[T('도착순','Arrival order','到着順'),T('구역 우선','Zone priority','ゾーン優先')]
 const phases={대기:T('대기','Idle','待機'),탑승:T('탑승','Boarding','乗車'),하차:T('하차','Exiting','降車'),복귀:T('복귀','Down','復帰'),상승:T('상승','Up','上昇'),상차:T('싣는 중','Loading','積込中'),하역:T('내리는 중','Unloading','荷降ろし')}
 const roles={
@@ -25,7 +25,7 @@ const address=role=>({role:role==='desk'?null:role,passengers:state.n===180?null
 const slotName=t=>t===null?T('보내지 않음','Not sent','出さない'):clock(t)
 
 /* Fixed labels */
-root.querySelector('h1').textContent=T('역할별 승강기 화면','Elevator views by role','役割別のエレベーター画面')
+lab.title(T('역할별 승강기 화면','Elevator views by role','役割別のエレベーター画面'))
 lab.menu('campus/index.html')
 lab.themeButton()
 ;[T('승객 수','Passengers','乗客数'),T('목적층','Destinations','行き先'),T('배차 방식','Dispatch','配車方式')].forEach((x,i)=>document.querySelectorAll('.setup label>span')[i].textContent=x)
@@ -252,7 +252,7 @@ function owner(){
  const title=heading('answer'),note=text('share'),pair=el('div',{class:'figures'}),holder=el('div'),others=text('others'),pending=el('details',{class:'lb-more'},el('summary',{}),el('div'))
  const player=replay({tall:true,tones:tone,draw(t){
   const runs=both(),mornings=[0,1].map(p=>morningsOf(p)),total=runs.map(r=>campus.lobbyTime(r.history,t)),change=total[0]?100*(total[1]/total[0]-1):0
-  const percent=x=>Math.abs(x).toFixed(1)+'%',when=clock(t),minutes=x=>(x/60).toFixed(1)
+  const percent=x=>Math.abs(x).toFixed(1)+'%',when=clock(t),minutes=x=>(x/60).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})
   title.textContent=Math.abs(change)<.05?T(when+'까지는 두 방식의 대기가 같습니다.','Until '+when+' both rules wait the same.',when+'まではどちらも同じ待ち時間です。'):
    T('구역 우선 배차는 '+when+'까지의 1층 대기를 '+percent(change)+(change<0?' 줄입니다.':' 늘립니다.'),'Zone priority '+(change<0?'cuts':'adds')+' '+percent(change)+(change<0?' of':' to')+' the lobby wait until '+when+'.','ゾーン優先の配車は'+when+'までの1階の待ちを'+percent(change)+(change<0?'減らします。':'増やします。'))
   pair.replaceChildren(...total.map((x,i)=>el('div',{},named(tone[i],names[i]),el('b',{},minutes(x),el('small',{},T('인·분',' person-min','人分'))),el('span',{},T('1인당 '+span(x/state.n),span(x/state.n)+' each','1人あたり'+span(x/state.n))))))

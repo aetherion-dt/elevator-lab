@@ -39,7 +39,7 @@ function remember(){
 }
 
 /* Fixed labels */
-lift.querySelector('h1').textContent=T('로봇·화물 출발 시각 비교','Robot and freight departure times','ロボット・貨物の出発時刻を比較')
+lab.title(T('로봇·화물 출발 시각 비교','Robot and freight departure times','ロボット・貨物の出発時刻を比較'))
 ;[T('승객 수','Passengers','乗客数'),T('목적층','Destinations','行き先')].forEach((x,i)=>get('setup').querySelectorAll('label>span')[i].textContent=x)
 ;[...get('demand').options].forEach((o,i)=>o.text=T(['출근 180명','혼잡 450명','과부하 900명'],['Peak · 180','Busy · 450','Overload · 900'],['通勤 180人','混雑 450人','過負荷 900人'])[i])
 ;[...get('floors').options].forEach((o,i)=>o.text=T(['2–16층','2–8층만'],['Floors 2–16','Floors 2–8 only'],['2〜16階','2〜8階のみ'])[i])
@@ -364,7 +364,7 @@ function draw(){
   const time=x=>typeof x==='number'?span(x):'–'
   ;[s.done,s.board-s.done,s.q].forEach((x,i)=>cells[i].textContent=people(x))
   cells[3].textContent=time(s.p95)
-  cells[4].textContent=s.arr?T(time(s.lower95)+(s.q?' 이상':''),(s.q?'at least ':'')+time(s.lower95),time(s.lower95)+(s.q?'以上':'')):'–'
+  cells[4].textContent=s.arr?T(time(s.lower95)+(s.q?' 이상':''),time(s.lower95)+(s.q?'+':''),time(s.lower95)+(s.q?'以上':'')):'–'
  })
  get('waits').querySelector('h2').textContent=T(clock(t)+'까지 승객이 기다린 시간','Passenger waits up to '+clock(t),clock(t)+'までの乗客の待ち時間')
 }

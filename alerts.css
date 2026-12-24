@@ -37,14 +37,14 @@
 #lift #lab .when:after{content:"";position:absolute;left:var(--x);top:30px;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
 #lift #lab .lines{display:grid;margin:0;padding:0;background:none}
 #lift #lab .item{display:block;margin:0;padding:0;background:none;border-bottom:1px solid var(--line)}
-#lift #lab .line{display:grid;grid-template-columns:var(--where) minmax(0,1fr) var(--held);grid-template-areas:"where track held" "route track held";align-content:center;width:100%;min-height:50px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font:520 15px/1.35 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer;box-shadow:none}
+#lift #lab .line{display:grid;grid-template-columns:var(--where) minmax(0,1fr) var(--held);grid-template-areas:"where track held" "way track held";align-content:center;width:100%;min-height:50px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font:520 15px/1.35 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer;box-shadow:none}
 #lift #lab .line:hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}
 #lift #lab .line[aria-pressed=true]{background:var(--soft)}
 #lift #lab .where{grid-area:where;align-self:end;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding:4px 10px 0 10px}
 #lift #lab .where b{position:static;font-size:15px;font-weight:700}
 #lift #lab .where em{padding:0 7px;border-radius:6px;background:var(--warn);color:var(--card);font-size:13px;font-style:normal;font-weight:680;line-height:20px;white-space:nowrap}
 #lift #lab .where em i{font-style:normal}
-#lift #lab .route{grid-area:route;align-self:start;padding:0 10px 5px 10px;color:var(--sub);font-size:14px;line-height:1.35}
+#lift #lab .way{grid-area:way;align-self:start;padding:0 10px 5px 10px;color:var(--sub);font-size:14px;line-height:1.35}
 #lift #lab .track{grid-area:track;position:relative;min-height:50px;--h:min(12px,calc(34px/var(--lanes)))}
 #lift #lab .track:after{content:"";position:absolute;left:var(--x);top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
 #lift #lab :is(.later,.past){position:absolute;inset:0;background:none}
@@ -54,7 +54,7 @@
 #lift #lab .track i.open{border-radius:4px 0 0 4px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
 #lift #lab .held{grid-area:held;align-self:center;display:grid;padding:6px 10px 6px 12px;text-align:right;font-size:14px;line-height:1.35;color:var(--sub)}
 #lift #lab .held b{position:static;font-size:15px;font-weight:700;color:var(--ink)}
-#lift #lab .line:not([data-status=active]) :is(.where,.route,.held){opacity:.72}
+#lift #lab .line:not([data-status=active]) :is(.where,.way,.held){opacity:.72}
 #lift #lab #legend{margin-top:12px}
 
 /* Details */
@@ -108,11 +108,11 @@
  #lift #lab #latest{margin:0}
  #lift #lab .board{--where:0px;--held:0px}
  #lift #lab .when{margin-inline:0}
- #lift #lab .line{grid-template-columns:minmax(0,1fr) 84px;grid-template-areas:"where held" "route held" "track track";padding:9px 0 10px;gap:1px 10px}
+ #lift #lab .line{grid-template-columns:minmax(0,1fr) 84px;grid-template-areas:"where held" "way held" "track track";padding:9px 0 10px;gap:1px 10px}
  #lift #lab .line[aria-pressed=true]{box-shadow:0 0 0 6px var(--soft);border-radius:2px}
  #lift #lab .where{align-self:center;padding:0}
  #lift #lab .where em i{display:none}
- #lift #lab .route{padding:0 0 6px}
+ #lift #lab .way{padding:0 0 6px}
  #lift #lab .held{align-self:start;padding:0;white-space:nowrap}
  #lift #lab .track{min-height:18px;--h:min(10px,calc(18px/var(--lanes)))}
  #lift #lab .track:has(i:nth-child(3)){min-height:30px;--h:8px}
