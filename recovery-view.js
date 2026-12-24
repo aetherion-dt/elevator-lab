@@ -147,19 +147,6 @@ function move(t){
 }
 
 /* Building section. The page keeps working without WebGL. */
-// A finger that moves up or down scrolls the page (touch-action: pan-y). Hold such moves back until the finger goes
-// sideways, so that scrolling past the drawing does not tilt it.
-function letPageScroll(surface){
- let first=null
- surface.addEventListener('pointerdown',e=>{first=e.pointerType==='touch'&&!first?e:null},true)
- surface.addEventListener('pointermove',e=>{
-  if(e.pointerId!==first?.pointerId)return
-  if(Math.abs(e.clientX-first.clientX)>Math.abs(e.clientY-first.clientY))first=null
-  else e.stopImmediatePropagation()
- },true)
- for(const end of ['pointerup','pointercancel'])surface.addEventListener(end,()=>{first=null},true)
-}
-letPageScroll(get('cutaway'))
 const view=window.createSpatial?.(get('cutaway'),{lang,title:T('A·B·C 승강기 단면, 모의 계산','Section with lifts A, B and C, simulated','A・B・C号機の断面、模擬計算'),target:[0,0,7.8],yaw:-13,pitch:14,span:[24,20],distance:48,panLimit:10,aspect:1.28,mobileAspect:1.08})
 get('cutaway').hidden=!view
 function scene(s,next,fraction){

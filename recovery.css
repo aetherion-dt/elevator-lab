@@ -9,8 +9,6 @@
 #lift #lab .waits{grid-area:waits}
 #lift #lab .replay{grid-area:replay}
 #lift #lab #rules{grid-area:rules}
-/* A swipe up or down on the section scrolls the page. Sideways it turns the view. */
-#lift #lab .spatialStage{touch-action:pan-y}
 #lift #lab .fine{font-size:14px;min-height:3em}
 
 /* Waits */
