@@ -97,6 +97,7 @@ function drawFloors(){
 }
 
 /* One floor */
+const bounds=f=>{get('down').disabled=f===2;get('up').disabled=f===runs[0].top}
 function show(f,typed=false){
  const {top}=runs[0]
  if(!Number.isInteger(f)||f<2||f>top){
@@ -109,8 +110,7 @@ function show(f,typed=false){
  set('error','')
  get('floor').removeAttribute('aria-invalid')
  get('floor').value=f
- get('down').disabled=f===2
- get('up').disabled=f===top
+ bounds(f)
  chart.select(f)
  const [a,b]=runs.map(r=>r.floors[f-2]),each=peak.arrivals(state.staff)
  const cells=(name,key)=>[name,span(a[key]),span(b[key]),signed(Math.round(b[key])-Math.round(a[key]))]
@@ -142,11 +142,14 @@ function refresh(f){
 for(const b of get('building').children)b.onclick=()=>{state.building=b.dataset.key;refresh(state.floor)}
 for(const b of get('staff').children)b.onclick=()=>{state.staff=+b.dataset.staff;refresh(state.floor)}
 for(const b of get('measure').children)b.onclick=()=>{state.measure=b.dataset.measure;refresh(state.floor)}
+const typed=()=>{const text=get('floor').value.trim();return text===''?NaN:Number(text)}
 get('lookup').onsubmit=e=>{
  e.preventDefault()
- const typed=get('floor').value.trim()
- if(show(typed===''?NaN:Number(typed),true)&&document.activeElement===get('floor'))get('answer').focus({preventScroll:true})
+ if(show(typed(),true)&&document.activeElement===get('floor'))get('answer').focus({preventScroll:true})
 }
+// Leaving the box looks the floor up, so the buttons beside it always step from the number on screen.
+get('floor').oninput=()=>bounds(typed())
+get('floor').onchange=()=>show(typed())
 get('down').onclick=()=>show(state.floor-1)
 get('up').onclick=()=>show(state.floor+1)
 get('worst').onclick=()=>show(longest())
