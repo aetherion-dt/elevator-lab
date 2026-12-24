@@ -1,5 +1,5 @@
 ;(()=>{
-const {T,lang,params,clock,span,signed,people,floor,el}=lab
+const {T,params,reduced,clock,span,signed,people,floor,el}=lab
 const get=id=>document.getElementById(id),lift=document.getElementById('lab')
 const names=[T('도착순','Arrival order','到着順'),T('구역 우선','Zone priority','ゾーン優先')]
 const tone=['is-fifo','is-zone']
@@ -292,15 +292,14 @@ function drawSheet(){
 }
 
 /* Replay */
-const slider=get('timeline'),play=get('play')
-let timer,position
+const slider=get('timeline')
 function drawReplay(){
  const {trip,policy}=state
  slider.max=Math.max(...runs.map(r=>r.length-1))
  const x=t=>600*t/slider.max,y=q=>47-43*q/peak
  document.querySelectorAll('.scrub polyline').forEach((line,k)=>line.setAttribute('points',runs[k].map(s=>x(s.t).toFixed(1)+','+y(s.q).toFixed(1)).join(' ')+' 600,'+y(runs[k].at(-1).q).toFixed(1)))
- get('axis').children[1].textContent=T('1층 대기 인원 · 최대 '+peak+'명','People in the lobby · max '+peak,'1階の待ち人数・最大'+peak+'人')
- get('axis').children[2].textContent=clock(+slider.max)
+ get('ends').children[1].textContent=T('1층 대기 인원 · 최대 '+peak+'명','People in the lobby · max '+peak,'1階の待ち人数・最大'+peak+'人')
+ get('ends').children[2].textContent=clock(+slider.max)
  const own=runs[policy].trips[trip],job=jobs[trip]
  const mark=(cls,a,b)=>a===null||b===null?'':`<rect class="${cls}" x="${x(a)}" width="${Math.max(2,x(b)-x(a))}" y="46" height="5"/>`
  document.querySelector('.scrub .marks').innerHTML=own?mark('due',own.due,own.start??+slider.max)+mark('go',own.start,own.arrive??+slider.max):''
@@ -380,27 +379,8 @@ function move(t){
   })
  })
 }
-function label(on){play.innerHTML=on?'Ⅱ <span>'+T('정지','Pause','停止')+'</span>':'▶ <span>'+T('재생','Play','再生')+'</span>';play.setAttribute('aria-label',on?T('정지','Pause','停止'):T('재생','Play','再生'))}
-function stop(){cancelAnimationFrame(timer);timer=null;label(false)}
-function seek(t){stop();slider.value=Math.min(t,+slider.max);draw()}
-function start(){
- if(+slider.value>=+slider.max)seek(0)
- label(true)
- position=+slider.value
- let prev=performance.now()
- function tick(now){
-  position=Math.min(+slider.max,position+Math.max(0,Math.min(100,now-prev))*get('speed').value/1000)
-  prev=now
-  if(Math.floor(position)!==+slider.value){slider.value=Math.floor(position);draw()}
-  if(!reduced.matches)move(position)
-  if(position>=+slider.max)return stop()
-  timer=requestAnimationFrame(tick)
- }
- timer=requestAnimationFrame(tick)
-}
-const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-
 /* Wiring */
+const {start,stop,seek}=lab.player({slider,button:get('play'),speed:get('speed'),draw,move})
 function refresh(at){
  stop()
  compute()
@@ -476,12 +456,9 @@ get('watch').onclick=()=>{
  seek(state.due[state.trip]??0)
  start()
 }
-slider.oninput=()=>seek(+slider.value)
-play.onclick=()=>timer?stop():start()
 get('scene').onchange=e=>{const t=scenes.at[e.target.value];e.target.value='';if(t!=null)seek(t)}
 let width=0
 new ResizeObserver(()=>{if(plot.clientWidth!==width){width=plot.clientWidth;drawPlot()}}).observe(plot)
-label(false)
 const opened=seconds(params.get('t'),null)
 refresh(opened??state.due[state.trip]??60)
 })()

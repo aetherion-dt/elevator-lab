@@ -62,29 +62,7 @@
 #lift #lab .sheet tr.now :is(th,td){background:var(--good)}
 #lift #lab .sheet .lb-btn{min-height:32px;padding:0 8px;font-size:14px}
 
-/* Replay */
-#lift #lab .transport{display:grid;grid-template-columns:96px minmax(0,1fr) 96px 104px 74px;gap:8px;align-items:center;background:none}
-#lift #lab #play{padding:0 8px;white-space:nowrap}
-#lift #lab #clock{font-size:25px;font-weight:720;letter-spacing:.01em;line-height:1;color:var(--ink);white-space:nowrap;padding-left:6px}
-#lift #lab .transport .lb-select{width:100%;padding:0 24px 0 10px;background-position:right 9px center;font-size:14px}
-#lift #lab .scrub{position:relative;height:58px;margin-top:10px}
-#lift #lab .axis span:not(:nth-child(2)){white-space:nowrap}
-#lift #lab .axis span:nth-child(2){text-align:center}
-#lift #lab .axis{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:14px;line-height:1.35;color:var(--sub);background:none}
-#lift #lab .scrub svg{position:absolute;left:8px;top:0;width:calc(100% - 16px);height:42px;pointer-events:none;overflow:visible}
-#lift #lab .scrub polyline{fill:none;stroke:var(--c);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-#lift #lab .scrub polyline.is-zone{stroke-dasharray:5 3}
-#lift #lab .scrub line{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
-#lift #lab .scrub .marks rect{fill:var(--service)}
-#lift #lab .scrub .marks .due{opacity:.3}
-#lift #lab .scrub .lb-range{position:absolute;left:0;bottom:-10px;height:40px}
-#lift #lab .route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-#lift #lab .step{display:grid;gap:1px;align-content:center;min-height:48px;padding:4px 12px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:520 14px/1.35 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}
-#lift #lab .step:hover:enabled{border-color:var(--sub);filter:none}
-#lift #lab .step:disabled{color:var(--sub);cursor:default}
-#lift #lab .step span{color:var(--sub)}
-#lift #lab .step b{position:static;font-size:15px;font-weight:680;color:inherit}
-#lift #lab .step.now{border-color:var(--service);box-shadow:inset 0 0 0 1px var(--service)}
+/* Replay towers */
 #lift #lab .towers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin-top:10px;--floor:clamp(17px,1.95vh,21px)}
 #lift #lab .choose{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0;background:none}
 #lift #lab .choose>.lb-tab{display:flex;gap:7px;justify-content:flex-start;min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink)}
@@ -156,11 +134,6 @@
  #lift #lab :is(.result,.waits) :is(th,td){padding:8px 6px;font-size:14px}
  #lift #lab .result td b{display:block;margin:0;font-size:15px}
  #lift #lab .result td i{display:block;white-space:normal}
- #lift #lab .transport{grid-template-columns:repeat(3,minmax(0,1fr))}
- #lift #lab .transport .lb-select{padding:0 20px 0 9px;background-position:right 7px center}
- #lift #lab #clock{font-size:25px;grid-column:2/-1;padding-left:4px}
- #lift #lab .route{gap:6px}
- #lift #lab .step{padding:5px 9px}
  #lift #lab .choose{gap:6px}
  #lift #lab .towers[data-policy="0"] .tower:last-child,#lift #lab .towers[data-policy="1"] .tower:nth-last-child(2){display:none}
  #lift #lab .tower{grid-column:1/-1;font-size:14px}
@@ -174,8 +147,6 @@
  #lift #lab .trip b,#lift #lab .trip span{grid-column:1!important}
  #lift #lab .choose .lb-dot{display:none}
  #lift #lab .choose>.lb-tab{font-size:14px;padding:0 7px}
- #lift #lab .step{padding:5px 7px}
- #lift #lab .step b{font-size:14px}
  #lift #lab .plotHead span{display:none}
  #lift #lab .pick{flex-wrap:wrap}
  #lift #lab .pick .lb-btn{flex:1}

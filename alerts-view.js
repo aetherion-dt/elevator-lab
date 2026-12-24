@@ -217,9 +217,12 @@ function drawDetail(){
    fact(T('겹친 공지','Overlap','重複'),repeat?T(length(repeat)+' 겹침 · 한 번만 셈',length(repeat)+' counted once',length(repeat)+'は1回だけ集計'):''),
    fact(T('사유','Reason','理由'),why)),
   ...own.map((row,i)=>{
-   const at=periodAt(row.periods,t),status={유효:'active',예정:'planned',만료:'ended'}[at.status]
+   const status={유효:'active',예정:'planned',만료:'ended'}[periodAt(row.periods,t).status]
+   // Touching or overlapping periods of one notice read as one stretch.
+   const edges=coverageEvents(row.periods,-Infinity,Infinity),spells=[]
+   for(let i=0;i<edges.length;i+=2)spells.push(stamp(edges[i].at)+' – '+(edges[i+1]?stamp(edges[i+1].at):T('종료 미정','no end date','終了未定')))
    return el('div',{class:'notice'},el('p',{lang:'en'},state.example?T('합성 공지 ','Synthetic notice ','模擬のお知らせ ')+(state.rows.indexOf(row)+1):row.header),
-    el('p',{},(own.length>1?labels[status]+' · ':'')+stamp(at.period.start)+' – '+(at.period.end===Infinity?T('종료 미정','no end date','終了未定'):stamp(at.period.end))+
+    el('p',{},(own.length>1?labels[status]+' · ':'')+spells.join(', ')+
      (state.example?'':' · '+T('수정 ','updated ','更新 ')+stamp(row.updated))))
   }))
 }
@@ -336,7 +339,7 @@ function drawTrip(){
   note(T('앞으로 1시간 안에 폐쇄 공지와 겹치지 않고 이동을 마칠 수 있는 출발 시각입니다.','Departures within the next hour that finish without meeting a closure notice.','今後1時間以内に停止のお知らせと重ならず移動を終えられる出発時刻です。')),
   free.length?el('div',{class:'departs'},rowsOf(results),el('div',{class:'hours'},el('span',{},clock(t)),el('span',{},clock(t+hour)))):
    el('p',{class:'lb-p'},el('b',{},T('승강기 '+results.length+'대 모두 출발할 수 있는 시각이 없습니다.','None of the '+lifts(results.length)+' has a free departure.',results.length+'台とも出発できる時刻はありません。'))),
-  el('p',{class:'lb-p',id:'detourResult'},gaps===null?T('공지에는 대신 갈 수 있는 길이 적혀 있지 않아 우회 여부는 계산하지 않습니다.','Notices do not list alternative routes, so detours are not calculated.','お知らせには代わりの経路が書かれていないため、迂回は計算しません。'):
+  el('p',{class:'lb-p',id:'pairResult'},gaps===null?T('공지에는 대신 갈 수 있는 길이 적혀 있지 않아 우회 여부는 계산하지 않습니다.','Notices do not list alternative routes, so detours are not calculated.','お知らせには代わりの経路が書かれていないため、迂回は計算しません。'):
    [el('b',{},T('A 대신 B로만 갈 수 있는 출발 ','Only B works instead of A ','Aの代わりにBだけ使える出発 ')),gaps.length?gaps.map(w=>text(w.first,w.last)).join(', '):T('없음','none','なし')]),
   outside(rows.filter(r=>!r.unit).length)]
 }

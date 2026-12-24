@@ -45,11 +45,11 @@ const lab=(()=>{
   for(const [k,v] of Object.entries(query))if(v!==null&&v!==undefined)url.searchParams.set(k,v)
   return url.href
  }
- function menu(current){
+ function menu(current,extra={}){
   const nav=document.getElementById('pages')
   nav.setAttribute('aria-label',T('승강기 데모','Elevator demos','エレベーターのデモ'))
   nav.append(...pages.map(([path,short,full])=>{
-   const a=el('a',{class:'lb-page',href:link(path)},el('span',{class:'lb-short'},short),el('span',{class:'lb-full'},full))
+   const a=el('a',{class:'lb-page',href:link(path,extra[path])},el('span',{class:'lb-short'},short),el('span',{class:'lb-full'},full))
    if(path===current)a.setAttribute('aria-current','page')
    return a
   }))
@@ -85,5 +85,112 @@ const lab=(()=>{
   }
   try{history.replaceState(null,'',url)}catch{}
  }
- return {T,lang,params,clock,span,signed,people,floor,el,link,menu,themeButton,remember}
+ // Play, pause and seek over one range input. draw(t) runs once per whole second, move(t) on every frame.
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ function player({slider,button,speed,draw,move}){
+  let frame=0,position=0
+  const label=on=>{
+   const word=on?T('정지','Pause','停止'):T('재생','Play','再生')
+   button.replaceChildren(on?'Ⅱ ':'▶ ',el('span',{},word))
+   button.setAttribute('aria-label',word)
+  }
+  const stop=()=>{cancelAnimationFrame(frame);frame=0;label(false)}
+  const seek=t=>{stop();slider.value=Math.max(0,Math.min(t,+slider.max));draw(+slider.value)}
+  function start(){
+   if(+slider.value>=+slider.max)seek(0)
+   label(true)
+   position=+slider.value
+   let last=performance.now()
+   const tick=now=>{
+    position=Math.min(+slider.max,position+Math.max(0,Math.min(100,now-last))*speed.value/1000)
+    last=now
+    if(Math.floor(position)!==+slider.value){slider.value=Math.floor(position);draw(+slider.value)}
+    if(!reduced.matches)move(position)
+    if(position>=+slider.max)return stop()
+    frame=requestAnimationFrame(tick)
+   }
+   frame=requestAnimationFrame(tick)
+  }
+  slider.addEventListener('input',()=>seek(+slider.value))
+  button.onclick=()=>frame?stop():start()
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+  label(false)
+  return {start,stop,seek}
+ }
+ // Comparison table. The first cell of the head and of each row is the label.
+ const table=(head,rows,data={})=>el('table',{class:'lb-table',...data},
+  el('thead',{},el('tr',{},head.map((x,i)=>el(i?'th':'td',i?{scope:'col'}:{},x)))),
+  el('tbody',{},rows.map(([name,...cells])=>el('tr',{},el('th',{scope:'row'},name),cells.map(x=>el('td',{},x))))))
+ const named=(tone,name)=>el('span',{class:'lb-name'},el('i',{class:'lb-dot '+tone}),name)
+
+ // Horizontal bars for every floor of a building, top floor first. Hover reads a floor, click and keys select it.
+ function floorChart(node,{label,pick}){
+  const grid=el('div',{class:'lb-grid','aria-hidden':true}),rows=el('div',{class:'lb-rows'}),tip=el('div',{class:'lb-tip',hidden:true})
+  node.classList.add('lb-floors')
+  for(const [k,v] of Object.entries({role:'slider',tabindex:0,'aria-orientation':'vertical','aria-label':label}))node.setAttribute(k,v)
+  node.replaceChildren(grid,rows,tip)
+  let top=2,low=2,chosen=2,read=()=>[]
+  const at=f=>rows.children[top-f]
+  function draw({from=2,to,ticks,bars,text,groups=[],every=1}){
+   low=from;top=to;read=text
+   node.style.setProperty('--rows',top-low+1)
+   node.setAttribute('aria-valuemin',low);node.setAttribute('aria-valuemax',top)
+   node.classList.toggle('grouped',!!groups.length)
+   grid.replaceChildren(...ticks.map(([x,name])=>{const line=el('span',{class:x>.94?'end':undefined},el('b',{},name));line.style.left=100*x+'%';return line}))
+   rows.replaceChildren(...Array.from({length:top-low+1},(_,i)=>{
+    const f=top-i
+    return el('div',{class:'lb-floor'},el('span',{class:f===top||f===low||f%every===0?'':'quiet'},f),el('div',{},bars(f).map(b=>{
+     const bar=el('i',{class:b.tone});bar.style.setProperty('--w',100*b.size+'%');if(b.left)bar.style.setProperty('--x',100*b.left+'%')
+     return bar
+    })))
+   }))
+   const count=top-low+1
+   rows.append(...groups.map(g=>{
+    const box=el('div',{class:'lb-group'},el('span',{},...g.name))
+    box.style.top='calc('+100*(top-g.to)/count+'% + 2px)'
+    box.style.height='calc('+100*(g.to-g.from+1)/count+'% - 4px)'
+    return box
+   }))
+   select(Math.max(low,Math.min(top,chosen)))
+  }
+  function select(f){
+   at(chosen)?.classList.remove('now')
+   chosen=f
+   at(f)?.classList.add('now')
+   node.setAttribute('aria-valuenow',f)
+   node.setAttribute('aria-valuetext',read(f).join(' · '))
+  }
+  const floorAt=e=>{const b=rows.getBoundingClientRect();return Math.max(low,Math.min(top,top-Math.floor((e.clientY-b.top)/b.height*(top-low+1))))}
+  function tell(f){
+   const row=at(f)
+   tip.replaceChildren(...read(f).map((x,i)=>el(i?'span':'b',{},x)))
+   tip.hidden=false
+   tip.style.top=Math.max(0,row.offsetTop+rows.offsetTop-tip.offsetHeight-8)+'px'
+   if(tip.offsetTop+tip.offsetHeight>row.offsetTop+rows.offsetTop)tip.style.top=row.offsetTop+rows.offsetTop+row.offsetHeight+8+'px'
+  }
+  node.addEventListener('click',e=>{
+   if(!rows.contains(e.target)&&e.target!==node)return
+   const f=floorAt(e)
+   pick(f)
+   if(e.pointerType!=='mouse')tell(f)
+  })
+  node.addEventListener('pointermove',e=>{
+   if(e.pointerType!=='mouse')return
+   const f=floorAt(e)
+   rows.querySelector('.over')?.classList.remove('over')
+   at(f).classList.add('over')
+   tell(f)
+  })
+  node.addEventListener('pointerleave',()=>{tip.hidden=true;rows.querySelector('.over')?.classList.remove('over')})
+  node.addEventListener('blur',()=>{tip.hidden=true})
+  node.addEventListener('keydown',e=>{
+   const by={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5}[e.key]
+   const next=e.key==='Home'?low:e.key==='End'?top:by?Math.max(low,Math.min(top,chosen+by)):null
+   if(next===null)return
+   e.preventDefault()
+   pick(next)
+  })
+  return {draw,select}
+ }
+ return {T,lang,params,reduced,clock,span,signed,people,floor,el,link,menu,themeButton,remember,player,table,named,floorChart}
 })()
