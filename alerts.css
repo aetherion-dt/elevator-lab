@@ -30,7 +30,7 @@
 
 /* Lines: the time axis sits above the same column as every track */
 #lift #lab .board{--where:292px;--held:128px}
-#lift #lab .when{position:relative;height:56px;margin:6px var(--held) 0 var(--where);touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none;border-radius:8px}
+#lift #lab .when{position:relative;height:56px;margin:6px var(--held) 0 var(--where);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;border-radius:8px}
 #lift #lab .scale{position:absolute;inset:auto 0 0;height:20px;border-bottom:1px solid var(--line)}
 #lift #lab .scale span{position:absolute;bottom:2px;padding-left:5px;border-left:1px solid var(--line);font-size:13px;line-height:18px;color:var(--sub);white-space:nowrap}
 #lift #lab .when b{position:absolute;left:clamp(64px,var(--x),calc(100% - 64px));top:4px;transform:translateX(-50%);min-width:64px;padding:0 9px;border-radius:7px;background:var(--ink);color:var(--card);font-size:14px;font-weight:680;line-height:26px;text-align:center;white-space:nowrap}
