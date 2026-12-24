@@ -2,23 +2,23 @@
 
 [**데모 열기 ↗**](https://labs.atrn.ai/demo/elevator-lab/) · [English guide](https://labs.atrn.ai/elevator-lab/) · [한국어](https://labs.atrn.ai/ko/elevator-lab/) · [日本語](https://labs.atrn.ai/ja/elevator-lab/)
 
-**When can robots and freight share the lifts at rush hour? · Simulated passengers**
+**Can the lifts cope with the morning, and when can a robot go? · Simulated passengers**
 
-Choose a departure time for a robot or a freight trip and see, for the same simulated morning, how much longer passengers wait and how late the trip runs. One chart covers every departure time, and a click opens the matching replay.
+Enter a building: floors, lifts, people per lift, people who work there and how many of them arrive in the busiest five minutes. The page says first whether the lifts can carry everyone, then when to send a robot or a freight trip so that passengers do not wait longer. One chart covers every departure time, and a click opens the matching replay.
 
-**로봇과 화물을 언제 태울까** · 같은 모의 승객을 두고 출발 시각마다 승객이 얼마나 더 기다리는지, 로봇이 얼마나 늦는지를 한 그래프에서 비교한다.
+**우리 건물 승강기로 충분할까, 로봇은 언제 보낼까** · 층수와 승강기, 근무 인원을 넣으면 출근 승객을 다 태울 수 있는지, 로봇이나 화물을 언제 보내야 승객이 더 기다리지 않는지 모의 승객으로 계산한다.
 
-![Departure planner. The upper chart shows added passenger wait for each robot departure between 08:00 and 08:10:45, the lower one how late the robot leaves. The replay on the right compares arrival order with zone priority at the same second.](docs/planner.png)
+![Planner for an 8-floor building with two lifts. The answer reads: send the robot at 08:05:30. The chart shows the added passenger wait for each departure and how late the robot leaves. The replay compares arrival order with zone priority at the same second.](docs/planner.png)
 
-**Reading the picture.** With 180 passengers and arrival-order dispatch, a robot sent at 08:01:00 leaves 1 min 24 s late and adds 15 seconds to the average passenger wait. From 08:06:45 on, the added wait stays under 5 seconds.
+**Reading the picture.** An 8-floor building with two 13-person lifts and 400 people gets 48 arrivals in five minutes and can carry 59. A robot sent at 08:02:45 adds 5 seconds to the average passenger wait. From 08:05:30 on it adds less than half a second.
 
 ## Pages
 
 | Page | Question | Data |
 |---|---|---|
-| [Robots & freight](https://labs.atrn.ai/demo/elevator-lab/) | When can a robot or freight trip leave without making people wait? | Simulated |
+| [Robots & freight](https://labs.atrn.ai/demo/elevator-lab/) | Can the lifts of my building cope, and when can a robot or freight trip leave? | Simulated |
 | [After an outage](https://labs.atrn.ai/demo/elevator-lab/recovery.html) | Who waits longer when one lift stops for two minutes? | Simulated |
-| [High-rise](https://labs.atrn.ai/demo/elevator-lab/campus/peak.html) | Which floors gain from zoning in a 20, 32 or 48-floor building? | Simulated |
+| [High-rise](https://labs.atrn.ai/demo/elevator-lab/campus/peak.html) | Does zoning help in a 20, 32 or 48-floor building, and on which floors? | Simulated |
 | [By role](https://labs.atrn.ai/demo/elevator-lab/campus/index.html) | What does the same morning look like to the control desk, a field inspector, the owner, an office worker or a visitor? | Simulated |
 | [Station closures](https://labs.atrn.ai/demo/elevator-lab/alerts.html) | Which stations have closed elevators, and for how long? | Public MBTA notices |
 
@@ -28,86 +28,102 @@ Every page is available in Korean, English and Japanese. No lift, robot or booki
 
 Open [index.html](index.html) in a browser with the other files next to it. There is nothing to install or build.
 
-1. Pick **Robot** or **Freight** and click or drag in the chart. The replay moves to that departure.
-2. Switch **Arrival order** and **Zone priority** to see how the dispatch rule changes the good windows.
-3. Choose **Overload · 900** to see why ten minutes are not enough: 722 people are still in the lobby at 08:10 under arrival order.
+1. Start from an example building or type your own numbers. **Details** holds the travel, door and boarding times.
+2. Read the answer. If more people arrive than the lifts can carry, it says so first, with how long the queue lasts or how many people are still waiting at 08:10.
+3. Pick **Robot** or **Freight** and the added wait you accept, then click or drag in the chart. The replay moves to that departure.
+4. Switch **Arrival order** and **Zone priority** to compare dispatch rules, or save every departure as CSV.
 
 Settings are kept in the address, so a link reopens the same view.
 
 | Page | Parameters |
 |---|---|
-| `index.html` | `passengers` 180, 450, 900 · `floors=low` · `policy=zone` · `trip=freight` · `robot`, `freight` as `08:06:45` or `off` · `within` seconds · `range` · `t` |
+| `index.html` | `building` low, mid, high, overload · or `top` 3–40, `lifts` 1–8, `capacity` 4–30, `people` 10–8000, `share` 1–20 (%), `robotfloor`, `freightfloor`, `times` · `floors=low` · `policy=zone` · `trip=freight` · `robot`, `freight` as `08:05:30` or `off` · `within` 0, 5, 10, 20 seconds · `range` · `t` |
 | `recovery.html` | `policy=zone` · `case=none` · `measure=p95` |
-| `campus/peak.html` | `building` A, B, C · `measure` · `floor` · `role` |
+| `campus/peak.html` | `building` A, B, C · `perfloor` 40, 200 · `measure` · `floor` · `role` |
 | `campus/index.html` | `role` desk, field, owner, staff, guest · `passengers` · `floors=low` · `policy=zone` · `robot` · `floor` |
 | `alerts.html` | `data=example` · `tool` trip, ended, pair · `at` as an ISO time |
+
+`times` lists eight numbers in seconds: per floor, per stop, lobby stop, per person, robot in, robot out, freight in, freight out. Addresses of the first version with `passengers=180`, `450` or `900` still open the same building, 16 floors and three 10-person lifts.
 
 Add `lang=ko`, `lang=en` or `lang=ja` to any page.
 
 ## Dispatch model
 
-Seed 42 generates uniform arrival seconds from 0 to 299 and destinations on floors 2 to 16. Three cars carry up to ten people each from the lobby. The clock advances one second at a time: arrivals join the queue, then cars A, B and C dispatch in order.
+A random seed gives every passenger an arrival second between 08:00 and 08:05 and a floor from 2 to the top. The planner averages seeds 42 to 62, 21 mornings, and replays seed 42. Arrivals join the queue in the lobby, then the lifts dispatch in order.
 
-- **Arrival order** boards the ten people who came first.
-- **Zone priority** boards anyone who has waited 75 seconds, then the preferred zone, then everyone else. A prefers floors 2–8, B floors 9–16 and C the zone of the longest waiter.
-- Boarding takes 5 seconds, each floor 2 seconds and each stop 4 seconds.
-- **Robot**: car B to floor 9, 8 seconds loading, 12 unloading. **Freight**: car C to floor 14, 20 seconds loading, 35 unloading. The car makes a dedicated trip the next time it is in the lobby at or after the departure time.
+- **Arrival order** fills a lift with the people who came first.
+- **Zone priority** boards anyone who has waited 75 seconds, then the preferred zone, then everyone else. Lifts work in pairs: one prefers the lower half of the floors, the other the upper half. With an odd number, the last lift follows the zone of the longest waiter.
+- **Robot** takes lift B, or A if there is only one. **Freight** takes the last lift. The lift makes a dedicated trip the next time it is in the lobby at or after the departure time.
 
-A wait runs from reaching the lobby to boarding. P95 is the time within which 95% of passengers boarded, taken at rank ceil(0.95 × count).
+A wait runs from reaching the lobby to boarding. Added wait is the average with the trip minus the average without it. Lateness is the time between the chosen departure and the moment the lift is ready. P95 is the time within which 95% of passengers boarded, taken at rank ceil(0.95 × count).
 
-### Departure times
+### Example buildings
 
-Added wait is the average over all passengers with the trip minus the average without it. Lateness is the time between the chosen departure and the moment the car is ready.
+The 12% arrival rate, the door times and the mid-rise building come from the worked example in Richard D. Peters, [The Application of Simulation to Traffic Design and Dispatcher Testing](https://liftescalatorlibrary.org/paper_indexing/papers/00000049.pdf), 3rd Symposium on Lift and Escalator Technologies, 2013. The paper notes that a system managing 12% of the design population in five minutes may be enough in most buildings. Its 2.5 m/s lifts, 3.8 m floors and doors that take 1.8 s to open, 2 s to dwell and 2.9 s to close give 1.5 s per floor and 10.5 s per stop, plus 1.2 s per person in and out. The size and travel time of the low and high examples are assumptions.
 
-| Passengers | Dispatch | Robot at 08:01:00 | Freight at 08:02:30 |
-|---:|---|---|---|
-| 180 | Arrival order | +15 s, 84 s late | +27 s, 6 s late |
-| 180 | Zone priority | +20 s, 80 s late | +26 s, 55 s late |
-| 450 | Arrival order | +16 s, 64 s late | +31 s, 46 s late |
-| 450 | Zone priority | +16 s, 60 s late | +31 s, 30 s late |
+| Example | Floors | Lifts | People | Arrive in 5 min | Carried, simulated | Carried, formula | Difference |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Low | 8 | 2 × 13 | 400 | 48 | 59.2 | 58.8 | +0.8% |
+| Mid | 15 | 5 × 13 | 672 | 81 | 109.8 | 112.8 | −2.7% |
+| High | 25 | 8 × 21 | 1,400 | 168 | 198.3 | 196.5 | +0.9% |
+| Overload | 16 | 3 × 10 | 7,500 | 900 | 98.9 | 98.7 | +0.2% |
 
-Compare any departures from the command line with Node.js:
+*Simulated* counts the people who board per five minutes while the queue never empties. *Formula* is the standard up-peak round trip time, 2·H·t<sub>floor</sub> + S·t<sub>stop</sub> + t<sub>lobby</sub> + 2·P·t<sub>person</sub>, with S the expected stops and H the expected highest floor for P people. Both fill every lift to its limit. The paper loads lifts to 80%: with that load and its 5% losses the formula gives an interval of 32.4 s, against 33.3 s published. A real building therefore has less to spare than the page shows. `planner.test.js` keeps these comparisons.
+
+In the first three buildings one robot trip adds at most 5 seconds to the average wait, and one freight trip at most 9. With enough lifts, the departure time matters mainly to the robot, which can wait more than a minute for its lift.
+
+The overload example is the first version of this demo, with 2 s per floor, 4 s per stop and 5 s in the lobby. Nine hundred people for three lifts is far beyond what they can carry.
+
+Compare departures for any building from the command line with Node.js:
 
 ```sh
 node -e 'const simulate = require("./model.js")
-const {rows} = simulate.sweep({n: 180, zoned: false, robot: 60, freight: 150}, "robot", [0, 60, 240, 405, 495])
-for (const r of rows) console.log(r.due, r.extra.toFixed(1), r.late)'
+const building = {...simulate.buildings.low, lifts: 3}
+const steps = simulate.across({n: simulate.arrivals(building), zoned: false, building}, "robot", [0, 60, 165, 330])
+let step; do step = steps.next(); while (!step.done)
+for (const r of step.value.rows) console.log(r.due, r.extra.toFixed(1), r.late.toFixed(0))'
 ```
 
 ```text
-0 5.9 0
-60 15.1 84
-240 9.0 86
-405 3.2 91
-495 3.2 1
+0 0.3 0
+60 0.9 38
+165 1.4 41
+330 0.0 24
 ```
 
 ### Ten minutes and beyond
 
-| Passengers | Dispatch | Waiting at 08:10 | P95 of those aboard | P95 including those waiting | P95 of everyone | Last exit |
-|---:|---|---:|---:|---:|---:|---:|
-| 180 | Arrival order | 7 | 266 s | 274 s | 274 s | 667 s |
-| 180 | Zone priority | 0 | 235 s | 235 s | 235 s | 622 s |
-| 450 | Arrival order | 267 | 459 s | 462 s | 1,080 s | 1,462 s |
-| 450 | Zone priority | 257 | 446 s | 453 s | 1,039 s | 1,446 s |
-| 900 | Arrival order | 722 | 512 s | 519 s | 2,405 s | 2,881 s |
-| 900 | Zone priority | 712 | 517 s | 518 s | 2,357 s | 2,842 s |
+The overload example shows why ten minutes are not enough. These are the figures of the replayed morning, seed 42, with a robot at 08:01:00 and freight at 08:02:30.
 
-At 08:10 the 900-passenger run looks 5 seconds better under arrival order, because people still in the lobby are not counted. Once everyone has boarded, zone priority is 48 seconds shorter. `simulate(900, 42, zoned, true, false, 3600)` reproduces both runs, and `run.history` lists the arrival, boarding and exit second of every passenger.
+| Dispatch | Waiting at 08:10 | P95 of those aboard | P95 including those waiting | P95 of everyone | Last exit |
+|---|---:|---:|---:|---:|---:|
+| Arrival order | 722 | 512 s | 519 s | 2,405 s | 2,881 s |
+| Zone priority | 712 | 517 s | 518 s | 2,357 s | 2,842 s |
+
+At 08:10 arrival order looks 5 seconds better, because people still in the lobby are not counted. Once everyone has boarded, zone priority is 48 seconds shorter. `simulate(900, 42, zoned, true, false, 3600)` reproduces both runs, and `run.history` lists the arrival, boarding and exit second of every passenger.
 
 ## After an outage
 
-Car A takes no new passengers from 08:01 to 08:03. With 180 passengers and arrival-order dispatch, the longest-waiting 5% of people who arrived at 08:02 wait 3 min 25 s, against 3 min 3 s without the stop. For arrivals at 08:03, after the car is back, it is 4 min 2 s against 3 min 42 s. Waits rise through the rush in both cases, so the whole before-and-after gap is not caused by the stop.
+A 16-floor building has three 10-person lifts and 180 arrivals. Lift A takes no new passengers from 08:01 to 08:03. Under arrival-order dispatch, the longest-waiting 5% of people who arrived at 08:02 wait 3 min 25 s, against 3 min 3 s without the stop. For arrivals at 08:03, after the car is back, it is 4 min 2 s against 3 min 42 s. Waits rise through the rush in both cases, so the whole before-and-after gap is not caused by the stop.
 
 ## High-rise
 
-![Time within which 95% of passengers boarded, for every floor of a 48-floor building, with a shared lobby and with four zones](docs/high-rise.png)
+![Time within which 95% of passengers boarded, for every floor of a 48-floor building with 40 people per floor, with a shared lobby and with four zones](docs/high-rise.png)
 
-A separate model sends 24 people to each floor of a 20, 32 or 48-floor building with three 16-person cars per zone. In the 48-floor building, zoning cuts the time within which 95% of passengers board from 18 min 6 s to 3 min 27 s for floors 2–13, and from 18 min 2 s to 17 min 1 s for floors 38–48. The average for floors 38–48 is 8 seconds longer with zones, 9 min 40 s against 9 min 32 s.
+A separate model gives a 20, 32 or 48-floor building three 16-person lifts per zone and lets 12% of the people on each floor arrive in five minutes. Results pool 21 mornings.
+
+| 48 floors, 12 lifts | Shared | Zoned |
+|---|---:|---:|
+| 40 people per floor, average wait | 28 s | 50 s |
+| 40 per floor, 95% boarded | 1 min 14 s | 2 min 32 s |
+| 200 per floor (overload), average wait | 9 min 24 s | 5 min 46 s |
+| 200 per floor, 95% boarded | 18 min 2 s | 14 min 15 s |
+
+With 40 people per floor the lifts can just carry everyone, and zoning helps only the lowest zone: 95% of the people for floors 2–13 board within 31 s instead of 1 min 11 s, but floors 38–48 need 2 min 59 s instead of 1 min 16 s, because only three lifts serve them. Zoning gives the shorter average from 7 arrivals per floor (10 with 32 floors, 13 with 20). 200 people per floor is an overload, not a building anyone would open: 688 of 1,128 people are still in the lobby at 08:10.
 
 ## By role
 
-Five screens share one plan. The control desk compares queues and reschedules the robot, the field check follows lift B, the owner sees the total lobby wait up to a chosen time, and passengers see how long a trip to their floor takes. Averages use 21 simulated mornings, seeds 42 to 62. On those averages, waits in the 16-floor building differ by only 22 seconds between floors under arrival order, so the page does not name a worst floor from one morning.
+Five screens share one plan. They use the 16-floor building with three 10-person lifts. The control desk compares queues and reschedules the robot, the field check follows lift B, the owner sees the total lobby wait up to a chosen time, and passengers see how long a trip to their floor takes. Averages use 21 simulated mornings, seeds 42 to 62. On those averages, waits in the 16-floor building differ by only 22 seconds between floors under arrival order, so the page does not name a worst floor from one morning.
 
 ## Station closures
 
@@ -134,23 +150,23 @@ node periods.test.js
 (cd campus && node test.js)
 ```
 
-`test.js` rebuilds the queue, occupancy, deliveries and percentiles from passenger timestamps at every second. `planner.test.js` checks that each point of the departure chart equals the full replay it opens. `periods.test.js` covers notice periods and transitions. `campus/test.js` covers the tall buildings and the averages over 21 mornings. Verified with Node.js 25.4.0; no packages are needed.
+`test.js` rebuilds the queue, occupancy, deliveries and percentiles from passenger timestamps at every second. `planner.test.js` checks that each point of the departure chart equals the full replay it opens, for buildings from 3 to 40 floors and 1 to 8 lifts, and compares the carried passengers with the round trip formula. `periods.test.js` covers notice periods and transitions. `campus/test.js` covers the tall buildings at both demands and the averages over 21 mornings. Verified with Node.js 25.4.0; no packages are needed.
 
 ## Limits
 
-One seed describes one arrival sequence, so a small gap between two departures or two rules can reverse on another morning. Only trips up from the lobby are modeled. Downward demand, acceleration, door reopening and people riding with a robot are left out. No building measurements were used for calibration.
+The planner models one group of up to 8 lifts in which every lift serves every floor, up to 40 floors. Enter a larger building one group at a time. People arrive evenly within the five minutes, and lifts fill to their limit. Only trips up from the lobby are modeled: people going down, door reopening and people riding with a robot are left out. Lunchtime traffic is not covered. No building measurements were used for calibration, so the results do not replace a traffic study.
 
 ## 한국어 안내
 
 [index.html](index.html)을 브라우저로 열면 바로 실행된다. 설치나 빌드는 필요 없다.
 
-- **로봇·화물 배차**: 출발 시각마다 승객 평균 대기가 얼마나 늘고 로봇이 얼마나 늦는지 보여준다. 그래프를 누르거나 끌면 그 시각의 재생이 열린다. 180명·도착순에서 08:01:00에 보낸 로봇은 1분 24초 늦게 타고 승객 평균 대기를 15초 늘린다. 08:06:45부터는 5초 미만이다.
+- **로봇·화물 배차**: 건물 조건을 넣으면 승강기가 출근 승객을 다 태울 수 있는지, 로봇이나 화물을 언제 보내면 좋은지 먼저 알려준다. 8층·13인승 2대·400명 예시에서는 5분에 48명이 오고 59명까지 태울 수 있다. 로봇을 08:02:45에 보내면 승객 평균 대기가 5초 늘고, 08:05:30부터는 거의 늘지 않는다. 모든 출발 시각의 결과를 CSV로 저장할 수 있다.
 - **고장 후 복구**: 승강기 한 대가 2분 멈췄을 때 도착 시각별 대기를 멈추지 않은 경우와 비교한다.
-- **고층 건물**: 20·32·48층 건물에서 구역을 나누면 어느 층의 대기가 줄어드는지 비교한다. 48층 건물에서 승객의 95%가 탑승한 시간은 2–13층이 18분 6초에서 3분 27초로, 38–48층이 18분 2초에서 17분 1초로 줄어든다. 평균으로 보면 38–48층은 8초 더 기다린다.
+- **고층 건물**: 20·32·48층 건물에서 구역을 나누는 편이 나은지 비교한다. 층당 40명이 근무하는 48층 건물은 승강기 12대를 함께 쓰는 편이 빨라 평균 대기가 28초이고, 구역을 나누면 50초다. 층당 200명이 근무하는 과부하 조건에서는 9분 24초가 5분 46초로 줄어든다.
 - **역할별 화면**: 같은 모의 아침을 관리실, 현장 점검, 건물 소유주, 입주사 직원, 방문객에 맞춰 나눠 보여준다.
 - **역 폐쇄 공지**: MBTA 공개 공지로 승강기가 닫힌 역과 기간을 보여준다. 공지는 일정이며 실제 운행 상태를 확인한 기록이 아니다.
 
-승객은 모두 난수로 만든 모의 데이터다. P95는 승객의 95%가 탑승한 시간이다. 10분 시점에 아직 기다리는 승객을 빼고 비교하면 순위가 뒤바뀔 수 있어, 전원이 탑승할 때까지의 결과를 함께 표시한다. 시드 하나의 결과이므로 실제 건물이나 다른 날의 성능으로 일반화할 수 없다.
+승객은 모두 난수로 만든 모의 데이터이고, 배차 화면은 아침 21번의 평균을 보여준다. 5분에 근무 인원의 12%가 온다는 값과 문 여닫는 시간은 Peters의 승강기 설계 논문을 따랐고, 저층·고층 예시의 규모는 가정이다. 5분 수송 능력은 승강기 설계에서 쓰는 왕복 시간 식과 네 예시에서 3% 이내로 같다. 모든 승강기가 모든 층에 서는 묶음 하나를 40층, 8대까지 계산하며, 내려가는 승객은 넣지 않았다. 실제 건물의 교통 분석을 대신하지 않는다.
 
 ## License
 
