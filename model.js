@@ -178,11 +178,13 @@ simulate.compare=function(result,without,name){
   late:result[name]?.late??null,arrive:result[name]?.arrive??null,result}
 }
 
-// Departure grid from 08:00 until the lobby has cleared under either policy, in 15, 30 or 60 second steps.
-simulate.departures=function({n,seed=42,skew=false,building}){
- const cleared=Math.max(...[false,true].map(zoned=>simulate.outcome({n,seed,skew,zoned,building}).cleared??0))
+// Departure grid from 08:00 in 15, 30 or 60 second steps. It runs for at least a minute after the lobby has cleared
+// on every morning and under either policy, so a trip that delays nobody always has a window to show.
+// Name the other trip in the plan: it can hold a lift and keep people waiting longer.
+simulate.departures=function({n,skew=false,building,robot=null,freight=null},seeds=simulate.seeds){
+ const cleared=Math.max(...seeds.flatMap(seed=>[false,true].map(zoned=>simulate.outcome({n,seed,skew,zoned,building,robot,freight}).cleared??0)))
  const step=[15,30,60].find(s=>cleared/s<=48)??60
- const end=Math.min(3300,(Math.floor(cleared/step)+3)*step)
+ const end=Math.min(3300,Math.ceil(cleared/step)*step+60)
  return Array.from({length:end/step+1},(_,i)=>i*step)
 }
 

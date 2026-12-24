@@ -57,6 +57,8 @@ A random seed gives every passenger an arrival second between 08:00 and 08:05 an
 
 A wait runs from reaching the lobby to boarding. Added wait is the average with the trip minus the average without it. Lateness is the time between the chosen departure and the moment the lift is ready. P95 is the time within which 95% of passengers boarded, taken at rank ceil(0.95 × count).
 
+The chart runs until at least a minute after the last passenger has left the lift on every one of the 21 mornings, so it always reaches departures that delay nobody.
+
 ### Example buildings
 
 The 12% arrival rate, the door times and the mid-rise building come from the worked example in Richard D. Peters, [The Application of Simulation to Traffic Design and Dispatcher Testing](https://liftescalatorlibrary.org/paper_indexing/papers/00000049.pdf), 3rd Symposium on Lift and Escalator Technologies, 2013. The paper notes that a system managing 12% of the design population in five minutes may be enough in most buildings. Its 2.5 m/s lifts, 3.8 m floors and doors that take 1.8 s to open, 2 s to dwell and 2.9 s to close give 1.5 s per floor and 10.5 s per stop, plus 1.2 s per person in and out. The size and travel time of the low and high examples are assumptions.

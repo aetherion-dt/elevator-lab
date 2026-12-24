@@ -138,6 +138,19 @@ assert.deepEqual(['low','mid','high'].map(key=>advice(buildings[key],'robot',0).
 assert(['low','mid','high'].every(key=>advice(buildings[key],'robot',5).any))
 assert.equal(advice(buildings.low,'freight',0).row.due,345)
 
+// Small buildings, one lift or few people: a trip after the last passenger delays nobody, so there is always an answer.
+// It also holds when the other trip leaves on the same morning.
+for(const [top,lifts,people] of [[5,1,100],[8,1,100],[5,1,200],[40,2,30],[3,1,10],[12,2,300]])for(const other of [null,150]){
+ const building={...buildings.low,top,lifts,people,robotFloor:Math.min(6,top),freightFloor:Math.min(4,top)},n=simulate.arrivals(building)
+ const plan={n,building,robot:null,freight:other}
+ for(const zoned of [false,true]){
+  const {rows}=drain(simulate.across({...plan,zoned},'robot',simulate.departures(plan))),{row,spans}=simulate.best(rows,0)
+  assert(row&&row.extra<.5,[top,lifts,people,other,zoned].join())
+  assert(rows.filter(r=>r.due>=rows.at(-1).due-60).every(r=>r.extra===0))
+  assert.equal(spans.at(-1).to,rows.at(-1).due)
+ }
+}
+
 // Theory. With a queue that never empties the lifts carry what the standard up-peak round trip formula predicts.
 const compared=Object.entries(buildings).map(([key,b])=>{
  const theory=simulate.roundTrip(b).five,simulated=simulate.saturated(b)

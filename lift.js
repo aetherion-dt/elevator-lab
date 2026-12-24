@@ -206,7 +206,7 @@ function* calculate(seeds=simulate.seeds){
  const b=fit(state.b),{low,trip,policy,range,send}=state,due={...state.due},n=simulate.arrivals(b),other=swap[trip],site=JSON.stringify([b,low,seeds.length])
  const plan={n,skew:low,building:b,robot:due.robot,freight:due.freight}
  const capacity=cached(site+'capacity',()=>simulate.saturated(b))
- const times=cached(site+'grid',()=>simulate.departures({n,skew:low,building:b}))
+ const times=cached(site+'grid'+[other,due[other]],()=>simulate.departures({...plan,[trip]:null}))
  yield 0
  const sweeps=[]
  for(const p of [0,1]){
@@ -222,7 +222,7 @@ function* calculate(seeds=simulate.seeds){
  // With people still in the lobby at 08:10 the departure of one trip does not matter, so nothing is recommended.
  const best=sweeps.map(s=>simulate.best(s.rows,state.within)),over=n>capacity,stuck=over&&sweeps[policy].without.waiting>=.5
  const advised=stuck||best[policy].any?null:best[policy].row?.due??null
- if(send!=='none'&&!state.picked[trip])due[trip]=advised??due[trip]??usual[trip]
+ if(send!=='none'&&!state.picked[trip])due[trip]=advised??usual[trip]
  plan[trip]=due[trip]
  const rows=[]
  for(const p of [0,1]){
