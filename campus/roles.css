@@ -140,7 +140,7 @@
  #lift #lab .two .lb-table :is(th,td):first-child{padding-left:0}
  #lift #lab :is(.robot,.job) #said{min-height:3.1em}
  #lift #lab .robot .line .lb-field{flex:1 0 100%}
- #lift #lab .robot .line .lb-select{flex:1}
+ #lift #lab .robot .line .lb-select{flex:1;padding:0 20px 0 8px;background-position:right 6px center}
  #lift #lab .shaft{grid-template-columns:118px minmax(0,1fr);gap:12px}
  #lift #lab .tower{grid-template-columns:34px minmax(0,1fr);gap:6px}
  #lift #lab .shaft .lb-table :is(th,td):first-child{width:56%}
