@@ -112,6 +112,8 @@ function replay({tall,tones,draw,move=()=>{}}){
  }
  return {top:el('div',{class:'transport'},play,now,speed),scrub,ends,steps,fill,...player}
 }
+// Printed totals add up the printed parts.
+const sum=(wait,ride)=>span(Math.round(wait)+Math.round(ride))
 const section=(cls,...children)=>el('section',{class:'lb-card '+cls},...children)
 const heading=id=>el('h2',{class:'lb-h',id}),text=(id,cls='')=>el('p',{class:'lb-p'+cls,id})
 
@@ -167,7 +169,7 @@ function floorsCard(){
   for(let t=0;t<=scale;t+=step)ticks.push([t/scale,t?span(t):'0'])
   chart.draw({to:top,ticks,stack:true,mark:f=>today[f-2].wait/scale,
    bars:f=>[{tone:tone[state.policy],size:rows[f-2].wait/scale},{tone:'is-ride',size:rows[f-2].ride/scale}],
-   text:f=>[floor(f)+' · '+T('합계 ','total ','合計 ')+span(rows[f-2].wait+rows[f-2].ride),T('1층 대기 ','Lobby ','1階の待ち ')+span(rows[f-2].wait),T('타는 시간 ','Ride ','乗車 ')+span(rows[f-2].ride),T('재생 중인 하루 ','This morning ','再生中の1日 ')+span(today[f-2].wait)]})
+   text:f=>[floor(f)+' · '+T('합계 ','total ','合計 ')+sum(rows[f-2].wait,rows[f-2].ride),T('1층 대기 ','Lobby ','1階の待ち ')+span(rows[f-2].wait),T('타는 시간 ','Ride ','乗車 ')+span(rows[f-2].ride),T('재생 중인 하루 ','This morning ','再生中の1日 ')+span(today[f-2].wait)]})
   chart.select(Math.min(top,state.floor))
  }}
 }
@@ -300,14 +302,14 @@ function journey(){
    note.textContent=T('목적층이 2–8층으로 제한되어 있습니다. 다른 층을 고르세요.','Destinations are limited to floors 2–8. Choose another floor.','行き先が2〜8階に限られています。別の階を選んでください。')
    return sync()
   }
-  title.textContent=T('1층에서 '+name+'까지 평균 '+span(mine.wait+mine.ride)+' 걸립니다.','From the lobby to '+name+' takes '+span(mine.wait+mine.ride)+' on average.','1階から'+name+'まで平均'+span(mine.wait+mine.ride)+'かかります。')
+  title.textContent=T('1층에서 '+name+'까지 평균 '+sum(mine.wait,mine.ride)+' 걸립니다.','From the lobby to '+name+' takes '+sum(mine.wait,mine.ride)+' on average.','1階から'+name+'まで平均'+sum(mine.wait,mine.ride)+'かかります。')
   note.textContent=T('모의 아침 21번의 '+name+' 승객 '+mine.count+'명 기준입니다. 10명 중 9명은 '+span(mine.low)+'에서 '+span(mine.high)+' 사이였습니다.','Based on '+mine.count+' passengers to '+name+' over 21 simulated mornings. Nine in ten took between '+span(mine.low)+' and '+span(mine.high)+'.','模擬の朝21回で'+name+'へ行った'+mine.count+'人の結果です。10人中9人は'+span(mine.low)+'から'+span(mine.high)+'の間でした。')
   const total=mine.wait+mine.ride,part=(cls,label,s)=>{const x=el('div',{class:cls},el('i',{}),named(cls,label),el('b',{},span(s)));x.style.setProperty('--w',100*s/total+'%');return x}
   legs.replaceChildren(part(tone[state.policy],T('1층 대기','Lobby wait','1階の待ち'),mine.wait),part('is-ride',T('타는 시간','Ride','乗車'),mine.ride))
   const rules=[0,1].map(p=>campus.floorTime(morningsOf(p),state.floor))
-  holder.replaceChildren(table(['',T('1층 대기','Lobby wait','1階の待ち'),T('타는 시간','Ride','乗車'),T('합계','Total','合計')],rules.map((r,i)=>[named(tone[i],names[i]),span(r.wait),span(r.ride),span(Math.round(r.wait)+Math.round(r.ride))])))
+  holder.replaceChildren(table(['',T('1층 대기','Lobby wait','1階の待ち'),T('타는 시간','Ride','乗車'),T('합계','Total','合計')],rules.map((r,i)=>[named(tone[i],names[i]),span(r.wait),span(r.ride),sum(r.wait,r.ride)])))
   const arrivals=campus.arrivalTimes(mornings),most=Math.max(...arrivals.map(a=>a.wait+mine.ride)),first=arrivals[0],last=arrivals.at(-1)
-  come.textContent=T('08:00에 오면 '+span(first.wait+mine.ride)+', 08:04:30에 오면 '+span(last.wait+mine.ride)+' 걸립니다.','Arriving at 08:00 takes '+span(first.wait+mine.ride)+'; at 08:04:30, '+span(last.wait+mine.ride)+'.','08:00に来ると'+span(first.wait+mine.ride)+'、08:04:30に来ると'+span(last.wait+mine.ride)+'かかります。')
+  come.textContent=T('08:00에 오면 '+sum(first.wait,mine.ride)+', 08:04:30에 오면 '+sum(last.wait,mine.ride)+' 걸립니다.','Arriving at 08:00 takes '+sum(first.wait,mine.ride)+'; at 08:04:30, '+sum(last.wait,mine.ride)+'.','08:00に来ると'+sum(first.wait,mine.ride)+'、08:04:30に来ると'+sum(last.wait,mine.ride)+'かかります。')
   function choose(i){
    half=i
    ;[...columns.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
@@ -318,7 +320,7 @@ function journey(){
    const ride=el('i',{class:'is-ride'}),wait=el('i',{class:tone[state.policy]})
    ride.style.height=100*mine.ride/most+'%'
    wait.style.height=100*a.wait/most+'%'
-   const b=el('button',{class:'half',type:'button','aria-label':clock(a.from)+' · '+span(a.wait+mine.ride)},el('span',{class:'pile','aria-hidden':true},el('b',{},span(a.wait+mine.ride)),ride,wait),el('span',{},i%2?'':clock(a.from).slice(0,5)))
+   const b=el('button',{class:'half',type:'button','aria-label':clock(a.from)+' · '+sum(a.wait,mine.ride)},el('span',{class:'pile','aria-hidden':true},el('b',{},sum(a.wait,mine.ride)),ride,wait),el('span',{},i%2?'':clock(a.from).slice(0,5)))
    b.onclick=()=>choose(i)
    return b
   }))
