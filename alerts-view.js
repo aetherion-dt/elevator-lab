@@ -120,6 +120,8 @@ function build(){
  }
  scale.replaceChildren(...ticks.map(([t,text])=>{const x=el('span',{},position(t)<88?text:'');x.style.left=position(t)+'%';return x}))
  lines.clear()
+ // An open row holds the details, so they leave the list before its rows are replaced.
+ document.querySelector('.desk .board').after(get('detail'))
  get('lines').replaceChildren(...board.lines.map(line=>{
   const own=line.notices.map(i=>rows[i]),bars=own.flatMap(row=>row.periods).filter(p=>p.end>from&&p.start<to)
   const draw=()=>bars.map((p,i)=>{

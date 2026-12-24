@@ -5,7 +5,9 @@
 #lift #lab .origins{flex:none;background:color-mix(in srgb,var(--line) 62%,var(--bg))}
 #lift #lab .origins>.lb-tab{flex:1 0 auto;padding:0 16px;white-space:nowrap}
 #lift #lab .origins>.lb-tab:disabled{opacity:.6;cursor:default}
-#lift #lab .diff{margin:0 0 12px;padding-block:6px}
+/* Below the rows, so an answer that arrives moves nothing the visitor is about to press. */
+#lift #lab .diff.lb-more{margin-top:12px;padding-top:4px;border-top:1px solid var(--line)}
+#lift #lab .diff>summary:before{flex:none}
 #lift #lab .diff .lb-list{margin:8px 0 8px;overflow-wrap:anywhere}
 #lift #lab .diff b{position:static;color:var(--ink)}
 #lift #lab .fine{font-size:14px}
@@ -95,9 +97,14 @@
 }
 @media(max-width:760px){
  #lift #lab .origin{display:grid;gap:10px}
+ /* Room for the longest source line, so the buttons below it stay put when the source changes. */
+ #lift #lab .origin .lb-lead{min-height:3em}
+ html:is(:lang(en),:lang(ja)) #lift #lab .origin .lb-lead{min-height:4.5em}
  #lift #lab .desk{display:flex;flex-direction:column;align-items:stretch}
 }
 @media(max-width:620px){
+ #lift #lab .origin .lb-lead{min-height:4.5em}
+ html:is(:lang(en),:lang(ja)) #lift #lab .origin .lb-lead{min-height:6em}
  #lift #lab .answer{font-size:21px;margin-bottom:10px;min-height:2.7em}
  #lift #lab .board .facts:not(.tall){grid-template-columns:minmax(0,1fr);gap:4px}
  #lift #lab .board .facts:not(.tall)>div{display:flex;justify-content:space-between;gap:12px}
@@ -133,12 +140,18 @@
 @media(max-width:480px){
  html:lang(en) #lift #lab .board .facts:not(.tall) dd{min-height:44px}
 }
+@media(max-width:400px){
+ html:lang(en) #lift #lab .origin .lb-lead{min-height:7.5em}
+}
 @media(max-width:389px){
+ #lift #lab .origin .lb-lead{min-height:6em}
+ html:lang(ja) #lift #lab .origin .lb-lead{min-height:7.5em}
  #lift #lab .board .facts:not(.tall) dd{min-height:44px}
  #lift #lab .steps .lb-btn{padding:0 4px}
  #lift #lab #play{min-width:74px}
 }
 @media(max-width:350px){
+ #lift #lab .origin .lb-lead{min-height:7.5em}
  #lift #lab .answer{min-height:4.05em}
  #lift #lab .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
  #lift #lab .tools .lb-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
