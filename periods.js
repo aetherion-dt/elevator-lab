@@ -376,3 +376,41 @@ function noticeAvailability(rows,episode,cutoff,width=600000){
  return {count,before,after,delta:before===null||after===null?null:after-before}
 }
 if(typeof module!=='undefined')module.exports.noticeAvailability=noticeAvailability
+
+// One line per elevator at instant t, so the affected stations can be read without opening a notice.
+// A notice whose station or number cannot be read keeps its own line and is counted separately.
+function closureBoard(rows,t,synthetic=false){
+ const groups=new Map()
+ rows.forEach(({unit,periods},index)=>{
+  const match=unit?.match(/^(.+) Elevator (\d+)$/i),key=unit?unit.toLowerCase():'notice '+index
+  if(!groups.has(key))groups.set(key,{key,unit:unit??null,station:unit?(synthetic?'합성역':match?.[1]??null):null,number:match?.[2]??null,notices:[],periods:[]})
+  const line=groups.get(key)
+  line.notices.push(index)
+  line.periods.push(...periods)
+ })
+ const lines=Array.from(groups.values(),({periods,...line})=>{
+  const edges=coverageEvents(periods,-Infinity,Infinity),spans=[]
+  for(let i=0;i<edges.length;i+=2)spans.push({start:edges[i].at,end:edges[i+1]?.at??Infinity})
+  const current=spans.find(s=>s.start<=t&&t<s.end)
+  return {...line,spans,since:current?.start??null,until:current?.end??null,
+   status:current?'active':spans.some(s=>s.start>t)?'planned':'ended',
+   held:spans.reduce((sum,s)=>sum+Math.max(0,Math.min(s.end,t)-s.start),0)}
+ })
+ const stations=new Map(),place=line=>line.station?.toLowerCase()
+ for(const line of lines)if(line.station){
+  const s=stations.get(place(line))??{station:line.station,count:0,held:0}
+  if(line.status==='active')s.count++
+  s.held=Math.max(s.held,line.held)
+  stations.set(place(line),s)
+ }
+ const active=lines.filter(line=>line.status==='active'),known=active.filter(line=>line.station)
+ // Stations with several closed elevators, then the longest covered. Lines of one station stay together.
+ const order=(x,y)=>y.count-x.count||y.held-x.held||x.station.localeCompare(y.station)
+ const rank=line=>line.station?stations.get(place(line)):{station:'',count:-1,held:0}
+ lines.sort((a,b)=>order(rank(a),rank(b))||b.held-a.held||a.key.localeCompare(b.key))
+ const affected=[...stations.values()].filter(s=>s.count).sort(order)
+ return {lines,stations:affected.length,units:known.length,open:known.filter(line=>line.until===Infinity).length,
+  unknown:active.length-known.length,several:affected.filter(s=>s.count>1),
+  longest:known.reduce((a,b)=>!a||b.held>a.held||b.held===a.held&&b.unit.localeCompare(a.unit)<0?b:a,null)}
+}
+if(typeof module!=='undefined')module.exports.closureBoard=closureBoard

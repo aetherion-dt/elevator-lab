@@ -232,3 +232,46 @@ assert.equal(noticeAvailability(cohort,{start:10,end:Infinity},40,10).after,null
 assert.equal(noticeAvailability(sample,{start:0,end:40},50,10).delta,-50)
 assert.equal(noticeAvailability(sample,{start:30,end:50},60,10).delta,50)
 assert.throws(()=>noticeAvailability(sample,episode,50,0),RangeError)
+
+// The board says which stations are affected at one instant and agrees with the other summaries.
+{
+ const {closureBoard,impact,priorityUnit,stationQueue,checkedClosures,equipment}=require('./periods')
+ const saved=require('./alerts-data'),at=Date.parse(saved.at),utc=Date.parse
+ const rows=checkedClosures({data:saved.data}).map(({attributes:a})=>({unit:equipment(a.header),header:a.header,
+  periods:a.active_period.map(p=>({start:utc(p.start),end:p.end===null?Infinity:utc(p.end)}))}))
+ const board=closureBoard(rows,at)
+ assert.deepEqual([board.stations,board.units,board.open,board.unknown],[8,10,10,0])
+ assert.deepEqual(board.several.map(s=>[s.station,s.count]),[['Salem',2],['Framingham',2]])
+ assert.deepEqual(board.several.map(s=>s.station+s.count).sort(),stationQueue(rows,at).ranked.map(s=>s.station+s.items.length).sort())
+ assert.equal(board.longest.unit,priorityUnit(rows,at).unit)
+ assert.equal(board.longest.unit,'Natick Center Elevator 751')
+ assert.equal(Math.floor(board.longest.held/86400000),84)
+ // Lines of one station stay together and stations with two closed elevators come first.
+ assert.deepEqual(board.lines.slice(0,4).map(l=>l.station+l.number),['Salem997','Salem996','Framingham50','Framingham51'])
+ for(const line of board.lines){
+  assert.equal(line.held,impact(rows,at).find(x=>x.unit===line.unit).net)
+  assert.equal(line.status,'active')
+  assert.equal(line.until,Infinity)
+ }
+ // Before the first notice nobody is affected.
+ const early=closureBoard(rows,Math.min(...rows.flatMap(r=>r.periods.map(p=>p.start)))-1)
+ assert.deepEqual([early.stations,early.units,early.longest,early.several.length],[0,0,null,0])
+ assert(early.lines.every(l=>l.status==='planned'&&l.held===0))
+
+ const example=t=>closureBoard(sample,t,true),states=t=>example(t).lines.map(l=>[l.unit,l.status,l.held]).sort()
+ assert.deepEqual(states(20),[['A','active',20],['B','planned',0]])
+ assert.deepEqual(states(30),[['A','active',30],['B','active',0]])
+ assert.deepEqual(states(40),[['A','ended',40],['B','active',10]])
+ assert.deepEqual(states(50),[['A','ended',40],['B','ended',20]])
+ for(const t of [0,10,20,30,39,40,50])assert.equal(example(t).longest?.unit??null,priorityUnit(sample,t)?.unit??null)
+ assert.equal(example(30).several[0].count,2)
+ // Overlapping notices of one elevator make a single closure that starts and ends once.
+ assert.deepEqual(example(20).lines.find(l=>l.unit==='A').spans,[{start:0,end:40}])
+
+ // Unreadable titles are listed and counted, never merged into a station.
+ const mixed=closureBoard([{unit:null,periods:[{start:0,end:9}]},{unit:null,periods:[{start:0,end:9}]},
+  {unit:'Oak Elevator 1',periods:[{start:0,end:9}]},{unit:'oak elevator 1',periods:[{start:9,end:12}]},{unit:'Oak Elevator 2',periods:[{start:3,end:Infinity}]}],5)
+ assert.deepEqual([mixed.stations,mixed.units,mixed.open,mixed.unknown,mixed.lines.length],[1,2,1,2,4])
+ assert.deepEqual(mixed.lines.map(l=>l.unit),['Oak Elevator 1','Oak Elevator 2',null,null])
+ assert.equal(mixed.lines[0].until,12)
+}
