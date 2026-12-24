@@ -1,161 +1,23 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
-<title>고층 출근 피크 · Aetherion</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:1050px;padding:clamp(14px,4vw,42px);background:#f2f6fa;color:#16344b;font:16px/1.55 system-ui;word-break:keep-all;font-variant-numeric:tabular-nums}
-a{color:#006358;display:inline-block;padding:12px 0}header{display:flex;justify-content:space-between;align-items:center;color:#006358;font-weight:700}
-h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.05em;margin:14px 0 0}h2{font-size:18px;margin:0 0 10px}
-p,small{color:#466076;margin:6px 0 12px}section{background:white;border:1px solid #d9e5ed;border-radius:18px;padding:clamp(14px,3vw,24px);margin:14px 0}
-button,select,input,summary{font:inherit;min-height:48px;border:1px solid #b4c9d8;padding:8px 12px;background:white;color:inherit;border-radius:12px;cursor:pointer}
-:focus-visible{outline:3px solid #2770de;outline-offset:2px}
-nav,form,.bars{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-nav button{flex:1}button[aria-pressed=true],form button{color:white;background:#00685e}
-input{width:80px}form{margin-bottom:12px}form button{flex:auto}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-article{padding:clamp(10px,2vw,22px);border-radius:14px;background:#eaf0f6}article+article{background:#def4ef;color:#00574f}
-strong{display:block;font-size:clamp(25px,4vw,38px);letter-spacing:-.04em}article div{border-top:1px solid #a4c4ca;padding:8px 0}
-.bars span{width:68px}.bars i{flex:1;background:#edf2f5}.bars b{display:block;height:12px;background:#486581}.bars+.bars b{background:#007a70}.bars em{font-style:normal;width:66px;text-align:right}
-#profile{display:flex;height:90px;align-items:end;gap:2px;margin:16px 0 4px}#profile i{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(#168b82,#81c9bb)}#profile .active{background:#994000}
-.axis{display:flex;justify-content:space-between;font-size:13px}#error{color:#923c00}
-@media(max-width:530px){article{font-size:14px}nav button{padding:6px}form{gap:6px}form button{padding:8px}header{font-size:14px}}
-body{max-width:1200px;padding:16px 28px}
-main{display:grid;grid-template-columns:1fr 1.14fr;gap:16px}
-main>section{min-width:0;margin:4px 0 14px}
-#summary[hidden]+section{grid-column:1/-1;max-width:760px;width:100%;justify-self:center}
-#summary>p{font-weight:600;margin:12px 0 0}
-#summary article{padding:14px}
-#summary details{margin-top:14px}
-summary{display:list-item;padding:11px}
-details[open] summary{margin-bottom:8px}
-#detail form{display:grid;grid-template-columns:auto minmax(54px,1fr) auto auto}
-#floor{width:100%;padding:8px;font-size:16px}
-#worst{background:#e0f1ee;color:#00564e;border-color:#a4cec6}
-#detail h2{margin-bottom:6px}
-#answer h2{font-size:16px}
-#profile{height:clamp(70px,11vh,112px)}
-#profile .active{outline:2px solid #793000;outline-offset:1px}
-#detail p{margin:6px 0}
-#favorite{min-height:44px;text-decoration:underline}
-@media(max-width:960px){
- body{padding:10px 16px}main{gap:10px;grid-template-columns:1fr 1.1fr}
- section{padding:14px}#summary article{padding:9px;font-size:14px}
- #detail form{gap:5px}form button{padding:6px}
-}
-@media(max-width:740px){
- body{padding:6px 12px 18px;line-height:1.35}
- header a{padding:10px 0;min-height:44px}h1{font-size:24px;margin:0}
- body>p,#context p,#detail p,#summary>p{font-size:13px;margin:5px 0 8px}
- main{display:block}section{border-radius:14px;padding:10px 12px}
- main>section{margin:6px 0}
- #summary h2,#detail h2{font-size:16px;margin:0 0 5px}
- #summary article{padding:7px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
- #summary strong{font-size:21px}
- #summary details{margin-top:4px}#summary summary{padding:10px 0;border:0;min-height:44px;font-size:14px}
- #summary>p{margin-bottom:0}
- #profile{margin-top:8px;height:62px}
- #detail form{margin-bottom:8px}
- #answer h2{font-size:15px}
- .bars{font-size:14px;line-height:1.7}
- #favorite{font-size:14px}
-}
-@media(max-height:650px) and (max-width:740px){
- #profile{height:38px}header{font-size:12px}#summary>p,#detail>h2{display:none}
-}
-@media(max-width:355px){#detail form{font-size:14px}#summary article{padding:5px}#summary strong{font-size:18px}#detail form button{padding:4px}}
-@media(min-width:741px) and (max-height:650px){header,h1{display:inline-flex;gap:14px;margin:0 10px 0 0;font-size:18px}body{padding:4px 12px}#profile{height:40px}main>section{padding:10px}#detail p{margin:2px}#context p,body>p{margin:3px}}
-@media(max-width:740px) and (max-height:535px){
- header{float:right;font-size:0}header a{font-size:14px;padding:6px 0}
- h1{font-size:19px}body>p{font-size:11px;margin:2px 0}
- nav{clear:both}#context p{margin:2px 0;font-size:12px}
- main>section{padding:6px 9px;margin:3px 0}
- #summary h2{font-size:14px;margin:0}#summary summary{padding:8px 0}
- #summary article{padding:3px 6px}#summary strong{font-size:18px}
- #profile{height:30px;margin:4px 0}#detail form{margin-bottom:4px}
-}
-</style>
-<header>AETHERION / LIFT LAB <a id="back" href="index.html">기본 화면</a></header>
-<h1 id="title">고층 출근 피크</h1>
-<p>합성 부하 · 실제 운행·예약 연동 없음 · 역할은 모의 보기입니다.</p>
-<nav aria-label="건물"></nav>
-<div id="context"></div>
-<main><section id="summary"></section>
-<section id="detail">
-<h2>목적층 대기 확인</h2>
-<form novalidate><label for="floor">1층 →</label><input id="floor" inputmode="numeric" enterkeyhint="go" aria-label="목적층" aria-describedby="error"><button>조회</button><button id="worst" type="button">최장 대기층</button></form>
-<div id="error" role="alert"></div><div id="answer" tabindex="-1" role="status"></div>
-<div id="profile" aria-hidden="true"></div><input type="range" id="floorTrack" min="2" aria-label="목적층" style="width:100%;height:28px;margin:0;accent-color:#077667;cursor:pointer"><div class="axis"></div>
-<p>구역 전담 시 층별 P95 · 갈색은 조회 층</p>
-<a id="favorite"></a>
-</section></main>
-<details><summary>부하 기준과 계산 범위</summary>
-<p>1층 로비에서 출발합니다. 2층부터 층당 업무좌석 120석 중 20%인 24명이 첫 5분 동안 균등 분포로 도착합니다. 시드 42, 군당 16인승 3대, 전 차량은 1층에서 시작합니다.</p>
-<p>기본은 모든 군이 도착순으로 전 층을 운행하고 마지막 호기가 로봇을 맡습니다. 대안은 연속된 목적층 구간을 군별로 전담하고 최고층 담당 군에서 먼저 비는 차가 로봇을 맡습니다. 로봇은 08:01부터 최고층까지 1회 전용 운행합니다.</p>
-<p>층당 2초, 승차 5초, 정차 4초, 로봇 상하차 8초와 12초를 가정합니다. 승객 대기는 탑승 시 종료하며 P95는 전체 대기시간을 정렬한 뒤 95% 순위를 올림합니다. 만차는 16명 탑승 출발 건수입니다. 두 변경을 함께 비교하므로 개별 효과는 분리할 수 없습니다. 화물·하행 수요와 가감속은 제외합니다.</p></details>
-<script src="peak.js"></script>
-<script>
-const el=id=>document.getElementById(id),query=new URLSearchParams(location.search)
-const role=['owner','desk','staff'].includes(query.get('role'))?query.get('role'):'desk'
-el('back').href='index.html?role='+role
-const labels=['공동 운행','구역 전담']
-let runs,key
-const track=el('floorTrack')
-track.oninput=()=>inspect(+track.value)
-const plot=el('profile')
-plot.style.cssText='cursor:crosshair;touch-action:pan-y;background:repeating-linear-gradient(0deg,#74899921 0 1px,transparent 1px 25%)'
-function pointAt(e){
- const b=plot.getBoundingClientRect()
- inspect(Math.max(2,Math.min(runs[0].top,2+Math.floor((e.clientX-b.left)/b.width*(runs[0].top-1)))))
-}
-plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);pointAt(e)}
-plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))pointAt(e)}
-function inspect(f){
- const max=runs[0].top
- if(!Number.isInteger(f)||f<2||f>max){
-  el('error').textContent='2~'+max+'층 사이의 정수를 입력하세요.'
-  el('floor').setAttribute('aria-invalid','true')
-  el('floor').focus()
-  return
- }
- el('floor').removeAttribute('aria-invalid')
-
- track.max=max;track.value=f
- track.setAttribute('aria-valuetext',f+'F · '+runs[1].floors[f-2].p95+' s')
- el('floor').value=f
- el('error').textContent=''
- const rows=runs.map(r=>r.floors[f-2])
- const scale=Math.max(...rows.map(r=>r.p95))
- el('answer').innerHTML='<h2>'+f+'층행 24명 · 탑승 대기 P95</h2>'+rows.map((r,i)=>'<div class="bars"><span>'+labels[i]+'</span><i><b style="width:'+r.p95/scale*100+'%"></b></i><em>'+r.p95+'초</em></div>').join('')+'<p>최장 대기 '+rows[0].max+'초 → '+rows[1].max+'초</p>'
- el('profile').innerHTML=runs[1].floors.map(r=>'<i class="'+(r.floor===f?'active':'')+'" style="height:'+100*r.p95/runs[1].max+'%"></i>').join('')
- document.querySelector('.axis').innerHTML='<span>2층</span><span>'+max+'층</span>'
- el('favorite').href='?role='+role+'&building='+key+'&floor='+f
- el('favorite').textContent=key+'동 '+f+'층 바로가기'
-}
-function show(k){
- key=k
- runs=[peak(k,false),peak(k,true)]
- const [a,b]=runs
- document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x.value===k))
- el('floor').setAttribute('aria-label','목적층 2~'+a.top+'층')
- el('context').innerHTML='<p>'+a.top+'층 · '+a.banks+'개 군 · '+a.banks*3+'대 · 5분 유입 '+a.people.length+'명</p>'
- const worst=b.floors.reduce((x,y)=>x.max>=y.max?x:y)
- const expanded=el('summary').querySelector('details')?.open ?? matchMedia('(min-width: 741px) and (min-height: 651px)').matches
- const cards=runs.map((r,i)=>'<article>'+labels[i]+'<strong>'+r.p95+'초</strong></article>').join('')
- const metrics=runs.map((r,i)=>'<article>'+labels[i]+'<div>최장 '+r.max+'초</div><div>만차 '+r.full+' / '+r.trips.length+'회</div><div>로봇 지연 '+r.robot.delay+'초</div><div>10분 미탑승 '+r.waiting+'명</div></article>').join('')
- el('summary').innerHTML='<h2>전체 승객 탑승 대기 P95</h2><div class="cards">'+cards+'</div><p>구역 전담 시 P95 '+(a.p95-b.p95)+'초 감소 · 최장 대기 '+Math.abs(a.max-b.max)+'초 '+(b.max>a.max?'증가':'감소')+'</p><details><summary>만차 · 로봇 지연 · 미탑승 상세</summary><div class="cards">'+metrics+'</div></details>'
- el('summary').querySelector('details').open=expanded
- el('worst').onclick=()=>inspect(worst.floor)
- const initial=Number(query.get('floor'))
- inspect(initial>=2&&initial<=a.top&&Number.isInteger(initial)?initial:worst.floor)
-}
-for(const [k,n] of Object.entries({A:20,B:32,C:48})){
- const button=document.createElement('button')
- button.value=k;button.textContent=k+' · '+n+'층';button.onclick=()=>show(k)
- document.querySelector('nav').append(button)
-}
-document.querySelector('form').onsubmit=e=>{e.preventDefault()
- const input=el('floor')
- inspect(Number(input.value))
- if(!input.hasAttribute('aria-invalid')&&document.activeElement===input)el('answer').focus({preventScroll:true})}
-if(role==='staff'){el('summary').removeAttribute('aria-live');el('summary').hidden=true;el('title').textContent='고층 목적층 대기'}
-if(role==='owner')el('title').textContent='고층 혼잡 요약'
-show(['A','B','C'].includes(query.get('building'))?query.get('building'):'C')
-</script></html>
+<title>고층 건물 출근 대기 · Aetherion</title>
+<link rel="stylesheet" href="../lab.css"><link rel="stylesheet" href="peak.css"><body id="lift"><main id="lab" class="lb-frame" translate="no">
+<header class="lb-top"><h1 class="lb-title"></h1><nav class="lb-pages" id="pages"></nav><button class="lb-btn lb-theme" id="theme" type="button"></button></header>
+<div class="setup"><p class="lb-lead" id="setting"></p><div class="lb-seg" id="building" role="group"></div></div>
+<div class="pair">
+<section class="lb-card waits" aria-labelledby="headline">
+<h2 class="lb-h" id="headline"></h2>
+<div class="head"><p class="keys" id="keys"></p><div class="lb-seg" id="measure" role="group"></div></div>
+<div id="profile"></div>
+</section>
+<div class="side">
+<section class="lb-card one">
+<form id="lookup" novalidate><label for="floor"></label><button class="lb-btn nudge" id="down" type="button">−</button><input class="lb-select" id="floor" inputmode="numeric" enterkeyhint="go" autocomplete="off" aria-describedby="error"><button class="lb-btn nudge" id="up" type="button">+</button><button class="lb-btn main" id="find"></button><button class="lb-btn" id="worst" type="button"></button></form>
+<p class="wrong" id="error" role="alert"></p>
+<div id="answer" role="status" tabindex="-1"></div>
+</section>
+<section class="lb-card all" id="whole"><h2 class="lb-h"></h2><div></div></section>
+<details class="lb-more" id="rules"><summary></summary><ul class="lb-list"></ul></details>
+</div>
+</div>
+</main>
+<script src="peak.js"></script><script src="../lab.js"></script><script src="peak-view.js"></script></body></html>

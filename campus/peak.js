@@ -41,9 +41,14 @@ function peak(key,zoned,seed=42){
  }
  function stats(list){
   const waits=list.map(p=>p.wait).sort((a,b)=>a-b)
-  return {p95:waits[Math.ceil(.95*list.length)-1],max:waits.at(-1),waiting:list.filter(p=>p.board>600).length}
+  return {mean:waits.reduce((a,b)=>a+b,0)/list.length,p95:waits[Math.ceil(.95*list.length)-1],max:waits.at(-1),waiting:list.filter(p=>p.board>600).length}
  }
  const floors=Array.from({length:top-1},(_,i)=>({floor:i+2,...stats(people.filter(p=>p.floor===i+2))}))
- return {top,banks,people,trips,robot,floors,...stats(people),full:trips.filter(t=>t.ids.length===16).length}
+ // Floors served by one bank when zoned. The same split summarizes the shared run for comparison.
+ const zones=Array.from({length:banks},(_,bank)=>{
+  const list=people.filter(p=>p.bank===bank),served=list.map(p=>p.floor)
+  return {from:Math.min(...served),to:Math.max(...served),...stats(list)}
+ })
+ return {top,banks,people,trips,robot,floors,zones,...stats(people),full:trips.filter(t=>t.ids.length===16).length}
 }
 if(typeof module!=='undefined')module.exports=peak

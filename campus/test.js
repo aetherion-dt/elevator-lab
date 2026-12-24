@@ -170,6 +170,28 @@ for(const [key,n,expected] of [['A',456,[268,256]],['B',744,[580,494]],['C',1128
   assert(r.robot.start>=60)
   assert(r.people.every(p=>p.wait>=0&&p.board<p.exit&&p.arrival<300))
   assert.equal(r.floors.reduce((a,f)=>a+f.waiting,0),r.waiting)
+  // Zones cover every floor once and repeat the figures of the people they serve.
+  assert.deepEqual(r.zones.flatMap(z=>Array.from({length:z.to-z.from+1},(_,j)=>z.from+j)),r.floors.map(f=>f.floor))
+  for(const z of r.zones){
+   const waits=r.people.filter(p=>p.floor>=z.from&&p.floor<=z.to).map(p=>p.wait).sort((a,b)=>a-b)
+   assert.equal(waits.length,24*(z.to-z.from+1))
+   assert.equal(z.p95,waits[Math.ceil(.95*waits.length)-1])
+   assert.equal(z.max,waits.at(-1))
+   assert(Math.abs(z.mean-waits.reduce((a,b)=>a+b)/waits.length)<1e-9)
+  }
+  if(i)for(const t of r.trips){
+   const served=r.zones[Math.floor(t.car/3)]
+   assert(t.ids.every(id=>{const f=r.people.find(p=>p.id===id).floor;return f>=served.from&&f<=served.to}))
+  }
   console.log(key,i,r.p95,r.max,r.full,r.trips.length,r.robot.delay,r.waiting)
  }
+}
+
+// The tall building page states that zoning helps the lowest zone most and the top zone least.
+for(const [key,first,last] of [['A',-180,-10],['B',-417,0],['C',-879,-61]]){
+ const [shared,zoned]=[peak(key,false),peak(key,true)]
+ const change=zoned.zones.map((z,i)=>z.p95-shared.zones[i].p95)
+ assert.deepEqual([change[0],change.at(-1)],[first,last])
+ assert.equal(Math.min(...change),change[0])
+ assert.equal(Math.max(...change),change.at(-1))
 }
