@@ -7,20 +7,28 @@
 <symbol id="freight" viewBox="0 0 16 16"><path d="M8 0 15 3.200 8 6.400 1 3.200zM.8 4.500l6.500 3V16L.8 13zm14.400 0V13l-6.500 3V7.500z"/></symbol>
 </svg>
 <header class="lb-top"><h1 class="lb-title"></h1><nav class="lb-pages" id="pages"></nav><button class="lb-btn lb-theme" id="theme" type="button"></button></header>
-<div class="setup" id="setup"><p class="lb-lead" id="setting"></p>
-<label class="lb-field"><span></span><select class="lb-select" id="demand"><option value="180"></option><option value="450"></option><option value="900"></option></select></label>
-<label class="lb-field"><span></span><select class="lb-select" id="floors"><option value="all"></option><option value="low"></option></select></label>
-</div>
+<p class="lb-lead" id="setting"></p>
 <div class="split">
+<section class="lb-card site" aria-labelledby="siteTitle">
+<h2 class="lb-h" id="siteTitle"></h2>
+<div class="lb-seg presets" id="presets" role="group"></div>
+<div class="inputs" id="inputs"><button class="lb-btn" id="more" type="button" aria-expanded="false" aria-controls="handling"></button></div>
+<div class="inputs" id="handling" hidden></div>
+<p class="lb-p fine" id="note" role="status"></p>
+</section>
+<section class="lb-card verdict" id="verdict" aria-labelledby="answer">
+<div class="busy" id="busy" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><b></b><span><i></i></span></div>
+<div class="say" aria-live="polite"><h2 id="answer"></h2><p id="because"></p></div>
+<div class="ask"><div class="lb-seg trips" id="trips" role="group"></div><label class="accept"><span></span><select class="lb-select" id="within"></select></label></div>
+<dl class="figures" id="figures"></dl>
+</section>
 <section class="lb-card plan" aria-labelledby="planTitle">
-<div class="lb-seg trips" id="trips" role="group"></div>
 <h2 class="lb-h" id="planTitle"></h2>
 <div class="lb-seg policies" id="policy" role="group"></div>
-<label class="lb-check"><input id="send" type="checkbox" checked><span></span></label>
-<div class="plotHead"><b></b><label><i></i><span></span><select class="lb-select" id="within"></select></label></div>
+<select class="lb-select" id="send"><option value="one"></option><option value="both"></option><option value="none"></option></select>
+<div class="plotHead"><b></b><p><i></i><span></span></p></div>
 <div class="plot" id="when" role="slider" tabindex="0" aria-valuemin="0"><svg aria-hidden="true"></svg><div class="tip" hidden></div></div>
-<div class="pick"><button class="lb-btn" id="earlier" type="button"></button><button class="lb-btn" id="later" type="button"></button><p id="effect"></p></div>
-<div class="hints" id="hints"><span></span><button class="lb-btn" type="button"></button><span></span><button class="lb-btn" type="button"></button></div>
+<div class="pick"><button class="lb-btn" id="earlier" type="button"></button><button class="lb-btn" id="later" type="button"></button><button class="lb-btn" id="take" type="button"></button><p id="pickCost"></p></div>
 <button class="lb-btn main watch" id="watch" type="button"></button>
 </section>
 <section class="lb-card replay" id="replay">
@@ -34,7 +42,7 @@
 <h2 class="lb-h" id="outcomeTitle"></h2>
 <table class="lb-table result" id="result"></table>
 <p class="lb-p fine" id="resultNote"></p>
-<div class="notes"><details class="lb-more" id="sheet"><summary></summary><div class="sheet"></div></details>
+<div class="notes"><button class="lb-btn" id="csv" type="button"></button><details class="lb-more" id="sheet"><summary></summary><div class="allTimes"></div></details>
 <details class="lb-more" id="rules"><summary></summary><ul class="lb-list"></ul></details></div>
 </section>
 <details class="lb-card lb-more waits" id="waits"><summary><h2 class="lb-h"></h2></summary><div></div></details>

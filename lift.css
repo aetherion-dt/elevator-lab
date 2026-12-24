@@ -1,29 +1,71 @@
-/* Departure planner and synchronized replay. */
-#lift #lab .setup{display:flex;align-items:center;gap:8px 20px;margin:0 0 12px;background:none}
-#lift #lab .setup .lb-lead{flex:1;margin:0;max-width:none}
-#lift #lab .setup .lb-field{display:flex;align-items:center;gap:8px;white-space:nowrap}
-#lift #lab .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"plan replay" "outcome waits";gap:16px}
+/* Building, answer, departure planner and synchronized replay. */
+#lift #lab .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"site verdict" "plan replay" "outcome waits";gap:16px}
+
+/* Your building */
+#lift #lab .site{grid-area:site;display:grid;gap:12px;align-content:start}
+#lift #lab .presets>.lb-tab{padding:0 6px;white-space:nowrap}
+#lift #lab .inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:none}
+#lift #lab .inputs .lb-field{align-content:end}
+#lift #lab .inputs .lb-field>span{white-space:nowrap}
+#lift #lab .inputs>.lb-btn{align-self:end;width:100%;padding:0 6px}
+#lift #lab .inputs>.lb-btn[aria-expanded=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#lift #lab .num{width:100%;min-width:0;padding:0 10px;background:var(--card);cursor:text;font-size:16px;appearance:textfield;-moz-appearance:textfield}
+#lift #lab .num::-webkit-inner-spin-button,#lift #lab .num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#lift #lab .num[aria-invalid]{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+#lift #lab #handling{padding:12px;border-radius:12px;background:var(--soft)}
+#lift #lab #handling h3{grid-column:1/-1;margin:0;font-size:15px;line-height:1.35;font-weight:660;color:var(--ink)}
+#lift #lab #handling .wide{grid-column:span 2}
+#lift #lab #handling .wide .lb-select{width:100%}
+#lift #lab #note{min-height:44px}
+#lift #lab #note.wrong{color:var(--warn);font-weight:600}
+#lift #lab .fine a,#lift #lab .lb-list a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+
+/* A card next to an opened fold keeps its own height. */
+#lift #lab .site:has(#handling:not([hidden]))+.verdict,#lift #lab .outcome:has(details[open])+.waits{align-self:start}
+
+/* Answer */
+#lift #lab .verdict{grid-area:verdict;position:relative;display:grid;gap:12px;align-content:space-between;grid-template-columns:minmax(0,1fr);overflow:hidden}
+#lift #lab .ask{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:end;background:none}
+#lift #lab .trips>.trip{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;justify-items:start;align-content:center;text-align:left;padding:7px 12px;min-height:58px}
+#lift #lab .trip svg{width:20px;height:20px;fill:var(--sub);grid-row:1/3;align-self:center}
+#lift #lab .trip[aria-pressed=true] svg{fill:var(--service)}
+#lift #lab .trip b{position:static;font-size:15px;font-weight:680;line-height:1.4;color:inherit;white-space:nowrap}
+#lift #lab .trip span{font-size:14px;font-weight:520;line-height:1.45;color:var(--sub);white-space:nowrap}
+#lift #lab .accept{display:grid;gap:4px;margin:0;background:none;color:var(--sub);font-size:14px;font-weight:600;line-height:1.3}
+#lift #lab .accept .lb-select{width:100%}
+#lift #lab .say{display:grid;gap:4px;align-content:start;min-height:110px;background:none}
+#lift #lab .say h2{margin:0;font-size:23px;line-height:1.3;font-weight:720;letter-spacing:-.025em;color:var(--ink)}
+#lift #lab .stuck .say h2{color:var(--warn)}
+#lift #lab .say p{margin:0;font-size:15px;line-height:1.5;color:var(--sub)}
+#lift #lab .waiting .say{visibility:hidden}
+#lift #lab .waiting :is(.figures,.plot,.result,#pickCost){opacity:.45}
+#lift #lab .busy{position:absolute;inset:16px 18px auto;display:grid;gap:10px;background:none}
+#lift #lab .busy b{position:static;font-size:23px;line-height:1.3;font-weight:720;letter-spacing:-.025em;color:var(--ink)}
+#lift #lab .busy span{display:block;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+#lift #lab .busy i{display:block;height:6px;width:0;border-radius:3px;background:var(--ink)}
+#lift #lab .figures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;border-block:1px solid var(--line);background:none}
+#lift #lab .figures>div{padding:9px 0 9px 12px;border-left:1px solid var(--line);background:none}
+#lift #lab .figures>div:first-child{padding-left:0;border-left:0}
+#lift #lab .figures :is(dt,dd){margin:0;background:none}
+#lift #lab .figures dt{font-size:14px;line-height:1.35;color:var(--sub);white-space:nowrap}
+#lift #lab .figures small{font-size:14px;font-weight:620;color:var(--zone)}
+#lift #lab .over .figures small{color:var(--warn)}
+#lift #lab .figures dd{font-size:18px;line-height:1.4;font-weight:700;color:var(--ink);white-space:nowrap}
+#lift #lab .stuck .figures>div:nth-child(3) dd{color:var(--warn)}
 #lift #lab .replay{grid-area:replay}
 #lift #lab .outcome{grid-area:outcome}
 
 /* Planner */
-#lift #lab .plan{grid-area:plan;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 14px;align-items:center;align-content:space-between}
-#lift #lab .plan>:not(.lb-h,.policies,.lb-check){grid-column:1/-1;min-width:0}
-#lift #lab .trips>.trip{display:grid;grid-template-columns:20px auto minmax(0,1fr);column-gap:7px;justify-items:start;align-content:center;text-align:left;padding:7px 14px;min-height:54px}
-#lift #lab .trip svg{width:20px;height:20px;margin-right:4px;fill:var(--sub);grid-row:1/4;align-self:center}
-#lift #lab .trip[aria-pressed=true] svg{fill:var(--service)}
-#lift #lab .trip b{position:static;font-size:15px;font-weight:680;line-height:1.35;color:inherit}
-#lift #lab .trip span{font-size:14px;font-weight:520;line-height:1.45;color:var(--sub);white-space:nowrap}
-#lift #lab .trip b+span{font-size:15px;font-weight:680;line-height:1.35;color:inherit}
-#lift #lab .trip span+span{grid-column:2/-1}
+#lift #lab .plan{grid-area:plan;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto minmax(300px,1fr) auto;gap:10px 14px;align-items:center}
+#lift #lab #send{padding:0 28px 0 10px;background-position:right 9px center;font-size:15px}
+#lift #lab .plan>:not(.lb-h,.policies,#send){grid-column:1/-1;min-width:0}
 #lift #lab .policies>.lb-tab{gap:7px;padding:0 13px;white-space:nowrap}
 #lift #lab .plotHead{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
 #lift #lab .plotHead b{position:static;font-weight:660;color:var(--ink)}
-#lift #lab .plotHead label{display:flex;flex:none;align-items:center;gap:7px;white-space:nowrap;color:var(--sub);background:none;min-height:0}
+#lift #lab .plotHead p{display:flex;flex:none;align-items:center;gap:7px;margin:0;font-size:14px;white-space:nowrap;color:var(--sub)}
 #lift #lab .plotHead i{width:16px;height:16px;border-radius:4px;background:var(--good);border:1px solid color-mix(in srgb,var(--zone) 40%,var(--good))}
-#lift #lab .plotHead .lb-select{min-height:40px;font-size:14px;padding:0 28px 0 10px;background-position:right 9px center}
-#lift #lab .plot{position:relative;margin-top:-4px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:10px}
-#lift #lab .plot svg{display:block;width:100%;overflow:visible}
+#lift #lab .plot{position:relative;align-self:stretch;min-height:300px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:10px}
+#lift #lab .plot svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
 #lift #lab .plot text{font:560 13px system-ui,-apple-system,sans-serif;fill:var(--sub);font-variant-numeric:tabular-nums}
 #lift #lab .plot .name{fill:var(--ink);font-weight:660;font-size:14px}
 #lift #lab .plot .grid{stroke:var(--line);stroke-width:1}
@@ -40,58 +82,62 @@
 #lift #lab .tip[hidden]{display:none}
 #lift #lab .tip b{position:static;font-weight:700}
 #lift #lab .pick{display:flex;align-items:center;gap:8px;background:none}
-#lift #lab .pick .lb-btn{flex:none;white-space:nowrap;min-width:84px;padding:0 10px}
-#lift #lab #effect{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 16px;margin:0 0 0 auto;color:var(--sub);font-size:15px;line-height:1.45;text-align:right}
-#lift #lab #effect b{position:static;color:var(--ink);font-weight:700}
-#lift #lab .hints{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 10px 10px 14px;border-radius:12px;background:var(--soft)}
-#lift #lab .hints span{color:var(--ink);font-size:15px;line-height:1.4;min-width:0}
-#lift #lab .hints .lb-btn{min-height:40px;padding:0 12px;min-width:150px}
+#lift #lab .pick .lb-btn{flex:none;white-space:nowrap;min-width:82px;padding:0 10px}
+#lift #lab #pickCost{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 16px;margin:0 0 0 auto;color:var(--sub);font-size:15px;line-height:1.45;text-align:right}
+#lift #lab #pickCost b{position:static;color:var(--ink);font-weight:700}
 #lift #lab :is(.result,.waits) table,#lift #lab .result{table-layout:fixed}
-#lift #lab .result thead td{width:34%}
+#lift #lab .result thead td{width:31%}
 #lift #lab .waits thead td{width:50%}
 #lift #lab :is(.result,.waits) thead th span{display:inline-flex;align-items:center;gap:7px;font-weight:660}
 #lift #lab .result td b{position:static;font-weight:680;margin-right:7px;white-space:nowrap}
 #lift #lab .result td i{font-style:normal;color:var(--sub);background:none;white-space:nowrap}
-#lift #lab .result td.wait{opacity:.45}
+/* Arrival rows put the delay below the time, so that a long delay does not add a line. */
+#lift #lab .result tbody tr:is(:nth-child(3),:nth-child(4)){height:60px}
+#lift #lab .result tbody tr:is(:nth-child(3),:nth-child(4)) td :is(b,i){display:block;margin:0}
 #lift #lab .outcome{display:grid;gap:12px;align-content:start}
 #lift #lab .fine{font-size:14px}
 #lift #lab .plan .watch{display:none}
-#lift #lab .sheet{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px}
-#lift #lab .sheet .lb-table :is(th,td){padding:7px 10px;font-size:14px}
-#lift #lab .sheet thead :is(th,td){position:sticky;top:0;background:var(--soft);padding:9px 10px;color:var(--ink)}
-#lift #lab .sheet tr.now :is(th,td){background:var(--good)}
-#lift #lab .sheet .lb-btn{min-height:32px;padding:0 8px;font-size:14px}
+#lift #lab .allTimes{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+#lift #lab .allTimes .lb-table :is(th,td){padding:7px 10px;font-size:14px}
+#lift #lab .allTimes .lb-table :is(td,tbody th,th:not(:last-child)){white-space:nowrap}
+#lift #lab .allTimes thead :is(th,td){position:sticky;top:0;background:var(--soft);padding:9px 10px;color:var(--ink)}
+#lift #lab .allTimes tr.now :is(th,td){background:var(--good)}
+#lift #lab .allTimes .lb-btn{min-height:32px;padding:0 8px;font-size:14px}
 
-/* Replay towers */
-#lift #lab .towers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin-top:10px;--floor:clamp(17px,1.95vh,21px)}
+/* Replay towers. The shaft keeps one height, floors share it. */
+#lift #lab .towers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin-top:10px;--tall:clamp(288px,33vh,352px);--floor:calc(var(--tall)/var(--floors,16));--box:max(16px,var(--floor))}
 #lift #lab .choose{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0;background:none}
 #lift #lab .choose>.lb-tab{display:flex;gap:7px;justify-content:flex-start;min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink)}
 #lift #lab .choose>.lb-tab[aria-pressed=true]{background:none;border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 #lift #lab .choose>.lb-tab>span{white-space:nowrap}
 #lift #lab .choose span:last-child{margin-left:auto;color:var(--sub)}
 #lift #lab .choose :is(span b,.wide){position:static;font-style:normal;font-weight:560;color:inherit;background:none}
-#lift #lab .tower{min-width:0;font-size:13px;line-height:var(--floor);color:var(--ink)}
-#lift #lab .grid{display:grid;grid-template-columns:26px repeat(3,minmax(0,1fr)) 50px;text-align:center}
+#lift #lab .tower{min-width:0;font-size:13px;color:var(--ink)}
+#lift #lab .grid{display:grid;grid-template-columns:26px repeat(var(--lifts,3),minmax(0,1fr)) 50px;text-align:center}
 #lift #lab .roof{margin-top:8px;color:var(--sub);font-weight:620;line-height:22px}
-#lift #lab .shafts{height:calc(16*var(--floor));background:linear-gradient(transparent calc(100% - 1px),var(--line) 0) 0 0/100% var(--floor)}
+#lift #lab .shafts{height:var(--tall);background:linear-gradient(transparent calc(100% - 1px),var(--line) 0) 0 0/100% var(--floor)}
+#lift #lab .level{display:grid;place-items:center;height:var(--floor);line-height:1}
 #lift #lab .track{position:relative;margin:0 2px;border-radius:6px;background:var(--soft)}
-#lift #lab .car{position:absolute;inset-inline:0;bottom:0;height:6.25%;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:5px;background:var(--c);color:var(--on);font-weight:700;font-size:13px;line-height:1;white-space:nowrap}
-#lift #lab .car svg{fill:currentColor;width:9px;height:13px}
+#lift #lab .car{position:absolute;inset-inline:0;bottom:clamp(0px,calc((var(--at,0) + .5)*var(--floor) - var(--box)/2),calc(100% - var(--box)));height:var(--box);display:flex;align-items:center;justify-content:center;gap:3px;border-radius:5px;background:var(--c);color:var(--on);font-weight:700;font-size:13px;line-height:1;white-space:nowrap;overflow:hidden}
+#lift #lab .car svg{fill:currentColor;width:9px;height:13px;flex:none}
 #lift #lab .car.is-service svg{width:13px;height:13px}
 #lift #lab .car.empty{background:var(--card);color:var(--c);box-shadow:inset 0 0 0 1.500px var(--c)}
-#lift #lab .exit{position:relative;height:var(--floor);background:linear-gradient(to right,color-mix(in srgb,var(--c) 22%,transparent) var(--fill),transparent 0)}
+#lift #lab .exit{position:relative;display:grid;align-items:center;height:var(--floor);line-height:1;background:linear-gradient(to right,color-mix(in srgb,var(--c) 22%,transparent) var(--fill),transparent 0)}
 #lift #lab .exit span{display:block;padding-right:15px}
 #lift #lab .exit.active{background:var(--c);color:var(--on);font-weight:700}
 #lift #lab .exit svg{position:absolute;right:3px;top:calc(50% - 6.500px);width:13px;height:13px;fill:var(--service);opacity:.35}
 #lift #lab .exit.has svg{opacity:1}
 #lift #lab .exit.active svg{fill:var(--on);opacity:1}
+#lift #lab .dense .exit{background-size:100% calc(100% - 2px);background-repeat:no-repeat;background-position:0 1px}
+#lift #lab .dense .exit>span{display:none}
+#lift #lab .dense .exit.active svg{fill:var(--service)}
+#lift #lab .slim .track{margin:0 1px}
 #lift #lab .phases{color:var(--sub);font-weight:560;line-height:22px}
 #lift #lab .phases div{white-space:nowrap;overflow:hidden;text-overflow:clip}
 #lift #lab .lobby{display:flex;align-items:center;gap:7px;height:32px;margin-top:4px;padding:0 9px;border-radius:8px;background:var(--soft);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden}
-#lift #lab .crowd{display:flex;gap:1px;flex:none}
-#lift #lab .crowd svg{width:8px;height:13px;fill:var(--c)}
+#lift #lab .crowd{display:flex;gap:1px;min-width:0;overflow:hidden}
+#lift #lab .crowd svg{flex:none;width:8px;height:13px;fill:var(--c)}
 #lift #lab .lobby svg.ride{width:15px;height:15px;fill:var(--service);flex:none;margin-left:auto}
-#lift #lab .lobby em{font-style:normal;color:var(--sub);background:none;display:inline;height:auto}
 
 /* Waits up to the replay clock */
 #lift #lab .waits{grid-area:waits}
@@ -104,55 +150,93 @@
 #lift #lab .bar{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;line-height:17px;font-size:14px}
 #lift #lab .bar i{display:block;height:9px;border-radius:0 4px 4px 0;background:var(--c);width:var(--w,0);min-width:0}
 #lift #lab .bar span{font-weight:620}
-#lift #lab .notes{margin-top:-4px}
+#lift #lab .notes{display:grid;justify-items:start;margin-top:0}
+#lift #lab .notes>.lb-more{width:100%}
 #lift #lab #rules .lb-list{padding-bottom:4px}
 
 @media(max-width:1000px){
- #lift #lab .split{grid-template-columns:minmax(0,1fr);grid-template-areas:"plan" "replay" "outcome" "waits"}
- #lift #lab .setup{flex-wrap:wrap}
- #lift #lab .setup .lb-lead{flex:1 1 100%}
+ #lift #lab .split{grid-template-columns:minmax(0,1fr);grid-template-areas:"site" "verdict" "plan" "replay" "outcome" "waits"}
  #lift #lab .plan .watch{display:block;width:100%}
- #lift #lab .towers{--floor:20px}
+ #lift #lab .towers{--tall:336px}
+ #lift #lab #note{min-height:22px}
+}
+/* Narrow cards: phones, and two columns on a tablet in landscape. One tower at a time. */
+@media(min-width:800px) and (max-width:1000px){
+ #lift #lab .say{min-height:80px}
+}
+@media(max-width:620px),(min-width:1001px) and (max-width:1279px){
+ #lift #lab .ask{grid-template-columns:minmax(0,1fr);gap:10px}
+ #lift #lab .accept{grid-template-columns:auto minmax(0,150px);align-items:center;justify-content:space-between;gap:10px;font-size:15px}
+ #lift #lab .figures{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lift #lab .figures>div{padding:7px 0 7px 12px}
+ #lift #lab .figures>div:nth-child(odd){padding-left:0;border-left:0}
+ #lift #lab .figures>div:nth-child(n+3){border-top:1px solid var(--line)}
+ #lift #lab .plan>.lb-h{grid-column:1}
+ #lift #lab .plan>#send{grid-column:2}
+ #lift #lab .plan>.policies{grid-column:1/-1;grid-row:2}
+ #lift #lab .choose .wide{display:none}
+ #lift #lab .choose{gap:6px}
+ #lift #lab .towers[data-policy="0"] .tower:last-child,#lift #lab .towers[data-policy="1"] .tower:nth-last-child(2){display:none}
+ #lift #lab .tower{grid-column:1/-1;font-size:14px}
+ #lift #lab .grid{grid-template-columns:28px repeat(var(--lifts,3),minmax(0,1fr)) 62px}
+ #lift #lab .car{font-size:14px}
+ #lift #lab .transport{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #lift #lab #clock{grid-column:2/-1}
+}
+@media(min-width:1001px) and (max-width:1279px){
+ #lift #lab .plan{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(280px,1fr) auto}
+ #lift #lab .say{min-height:134px}
+ #lift #lab #note{min-height:44px}
 }
 @media(max-width:620px){
- #lift #lab .setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- #lift #lab .setup .lb-lead{grid-column:1/-1}
- #lift #lab .setup .lb-field{display:grid;gap:4px}
- #lift #lab .setup .lb-select{width:100%}
- #lift #lab .plan{grid-template-columns:minmax(0,1fr) auto}
- #lift #lab .plan>.lb-h{grid-column:1}
- #lift #lab .plan>.lb-check{grid-column:2}
- #lift #lab .plan>.policies{grid-column:1/-1;grid-row:3}
- #lift #lab .trips>.trip{grid-template-columns:20px minmax(0,1fr);padding:7px 10px}
- #lift #lab .trip b,#lift #lab .trip span{grid-column:2!important}
- #lift #lab .choose .wide{display:none}
+ #lift #lab .site{gap:10px}
+ #lift #lab .presets>.lb-tab{padding:0 2px;font-size:14px;letter-spacing:-.02em}
+ #lift #lab .inputs{gap:8px 6px}
+ #lift #lab .inputs .lb-field>span{font-size:13px;letter-spacing:-.02em}
+ #lift #lab .num{padding:0 8px}
+ #lift #lab .inputs>.lb-btn{font-size:14px;padding:0 2px}
+ #lift #lab #handling{padding:10px 8px}
+ #lift #lab #note{min-height:44px}
+ #lift #lab .say{min-height:150px}
+ #lift #lab :is(.say h2,.busy b){font-size:21px}
+ #lift #lab .busy{inset:14px 12px auto}
+ #lift #lab .plan{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto 236px auto auto}
+ #lift #lab .plot{min-height:0}
+ #lift #lab .trips>.trip{padding:7px 10px}
  #lift #lab .choose>.lb-tab{padding:0 9px;gap:6px}
- #lift #lab #effect{display:grid;gap:0}
- #lift #lab .hints .lb-btn{min-width:0;padding:0 10px}
+ #lift #lab .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #lift #lab .pick .lb-btn{min-width:0}
+ #lift #lab #pickCost{grid-column:1/-1;justify-content:space-between;margin:0;width:100%}
  #lift #lab .result thead td{width:36%}
  #lift #lab .waits thead td{width:44%}
  #lift #lab :is(.result,.waits) :is(th,td){padding:8px 6px;font-size:14px}
  #lift #lab .result td b{display:block;margin:0;font-size:15px}
- #lift #lab .result td i{display:block;white-space:normal}
- #lift #lab .choose{gap:6px}
- #lift #lab .towers[data-policy="0"] .tower:last-child,#lift #lab .towers[data-policy="1"] .tower:nth-last-child(2){display:none}
- #lift #lab .tower{grid-column:1/-1;font-size:14px}
- #lift #lab .grid{grid-template-columns:28px repeat(3,minmax(0,1fr)) 62px}
- #lift #lab .car{font-size:14px}
+ #lift #lab .result td i{display:block;font-size:13px;letter-spacing:-.01em}
+ #lift #lab .result :is(th,td){padding-inline:4px;vertical-align:top}
+ #lift #lab .allTimes .lb-table :is(th,td){padding-inline:6px}
+ #lift #lab .allTimes .lb-table :is(th,td):nth-child(4){display:none}
+ #lift #lab .allTimes .lb-btn{min-height:40px;padding:0 5px}
+ #lift #lab .towers{--tall:320px}
  #lift #lab .bin{grid-template-columns:86px minmax(0,1fr);font-size:14px}
 }
+@media(max-width:389px){
+ #lift #lab .trips>.trip{grid-template-columns:18px minmax(0,1fr);column-gap:7px;padding:7px 8px}
+ #lift #lab .trip svg{width:18px;height:18px}
+ #lift #lab #handling{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #lift #lab .choose>.lb-tab{padding:0 8px;font-size:14px}
+}
 @media(max-width:350px){
+ #lift #lab .say{min-height:196px}
+ #lift #lab #note{min-height:65px}
+ #lift #lab #pickCost{display:grid;min-height:44px}
+ #lift #lab .result thead td{width:28%}
  #lift #lab .trip svg{display:none}
  #lift #lab .trips>.trip{grid-template-columns:minmax(0,1fr)}
- #lift #lab .trip b,#lift #lab .trip span{grid-column:1!important}
  #lift #lab .choose .lb-dot{display:none}
- #lift #lab .choose>.lb-tab{font-size:14px;padding:0 7px}
+ #lift #lab .choose>.lb-tab{padding:0 7px}
  #lift #lab .plotHead span{display:none}
- #lift #lab .pick{flex-wrap:wrap}
- #lift #lab .pick .lb-btn{flex:1}
- #lift #lab #effect{flex:1 1 100%;display:flex;justify-content:flex-start;gap:0 14px;text-align:left}
- #lift #lab .hints{grid-template-columns:minmax(0,1fr);gap:6px}
- #lift #lab .hints .lb-btn{margin-bottom:4px}
+ #lift #lab .ends{font-size:13px;letter-spacing:-.02em}
+ #lift #lab .allTimes .lb-table :is(th,td):nth-child(6){display:none}
  #lift #lab .waits thead td{width:36%}
  #lift #lab .waits :is(th,td){padding-inline:3px}
 }

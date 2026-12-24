@@ -129,7 +129,7 @@ function robotCard(changed){
    [T('로봇 탑승','Robot boards','ロボット乗車'),T('9층 도착','Reaches 9F','9階着'),T('승객 평균 대기','Average wait','乗客の平均待ち'),T('08:10 1층 대기','Lobby at 08:10','08:10の1階待ち')].map((x,i)=>[x,now[i],then[i]])))
   apply.disabled=same
   back.disabled=!undo.length
-  all.href=link('index.html',{trip:'robot',passengers:state.n===180?null:state.n,floors:state.low?'low':null,policy:state.policy?'zone':null,robot:state.robot===60?null:state.robot===null?'off':clock(state.robot)})
+  all.href=link('index.html',{trip:'robot',passengers:state.n,floors:state.low?'low':null,policy:state.policy?'zone':null,robot:state.robot===60?null:state.robot===null?'off':clock(state.robot)})
  }
  function change(next,word){
   const from=state.robot,a=at(runOf(state.policy),600).q
@@ -203,7 +203,7 @@ let checked=false,confirming=false,lastSlot=60
 function field(){
  const title=heading('answer'),note=text('share'),choice=el('select',{class:'lb-select',id:'due'},slots.map(t=>el('option',{value:t},clock(t))))
  const actions=el('div',{class:'line'}),said=el('p',{class:'lb-p',id:'said',role:'status'}),same=text('same'),facts=el('div'),effect=el('div')
- const levels=el('div',{class:'levels','aria-hidden':true},Array.from({length:16},(_,i)=>el('span',{},floor(16-i)))),car=el('div',{class:'cab'}),well=el('div',{class:'well'},el('span',{class:'goal'},T('로봇 목적지','Robot stop','ロボット行き先')),car)
+ const levels=el('div',{class:'levels','aria-hidden':true},Array.from({length:16},(_,i)=>el('span',{},floor(16-i)))),car=el('div',{class:'cab'}),well=el('div',{class:'well'},el('span',{class:'goal'},T('로봇 목적지','Robot stop','目的階')),car)
  const button=(id,name,act,main)=>{const b=el('button',{class:'lb-btn'+(main?' main':''),id,type:'button'},name);b.onclick=()=>{act();actions.querySelector('button')?.focus()};return b}
  const player=replay({tones:[tone[state.policy],'is-none'],draw(t){
   const run=runOf(state.policy),none=runOf(state.policy,null),s=at(run,t),c=s.cabins[1],diff=s.q-at(none,t).q
