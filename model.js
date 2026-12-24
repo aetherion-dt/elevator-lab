@@ -121,6 +121,7 @@ simulate.tailWindow=function(history,start){
 
 // Final passenger waits and service arrivals for one plan, without recording frames.
 simulate.tripJobs=tripJobs
+simulate.riders=plan=>dispatch(plan).people
 simulate.directTime=name=>tripJobs[name].load+2*(tripJobs[name].floor-1)
 simulate.outcome=function({n,seed=42,zoned,skew=false,robot=null,freight=null}){
  const {people,trips,done,last}=dispatch({n,seed,zoned,skew,robot,freight})

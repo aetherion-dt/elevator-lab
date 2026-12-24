@@ -131,7 +131,7 @@ const lab=(()=>{
   node.replaceChildren(grid,rows,tip)
   let top=2,low=2,chosen=2,read=()=>[]
   const at=f=>rows.children[top-f]
-  function draw({from=2,to,ticks,bars,text,groups=[],every=1}){
+  function draw({from=2,to,ticks,bars,text,mark,stack=false,groups=[],every=1}){
    low=from;top=to;read=text
    node.style.setProperty('--rows',top-low+1)
    node.setAttribute('aria-valuemin',low);node.setAttribute('aria-valuemax',top)
@@ -139,10 +139,10 @@ const lab=(()=>{
    grid.replaceChildren(...ticks.map(([x,name])=>{const line=el('span',{class:x>.94?'end':undefined},el('b',{},name));line.style.left=100*x+'%';return line}))
    rows.replaceChildren(...Array.from({length:top-low+1},(_,i)=>{
     const f=top-i
-    return el('div',{class:'lb-floor'},el('span',{class:f===top||f===low||f%every===0?'':'quiet'},f),el('div',{},bars(f).map(b=>{
-     const bar=el('i',{class:b.tone});bar.style.setProperty('--w',100*b.size+'%');if(b.left)bar.style.setProperty('--x',100*b.left+'%')
+    return el('div',{class:'lb-floor'},el('span',{class:f===top||f===low||f%every===0?'':'quiet'},f),el('div',{class:stack?'stack':undefined},bars(f).map(b=>{
+     const bar=el('i',{class:b.tone});bar.style.setProperty('--w',100*b.size+'%')
      return bar
-    })))
+    }),mark?(()=>{const line=el('b',{});line.style.left=100*mark(f)+'%';return line})():null))
    }))
    const count=top-low+1
    rows.append(...groups.map(g=>{

@@ -195,3 +195,27 @@ for(const [key,first,last] of [['A',-180,-10],['B',-417,0],['C',-879,-61]]){
  assert.equal(Math.min(...change),change[0])
  assert.equal(Math.max(...change),change.at(-1))
 }
+
+// Averages over 21 mornings start with the replayed one and count every passenger once.
+for(const zoned of [false,true]){
+ const mornings=simulate.mornings({n:180,zoned}),run=simulate(180,42,zoned,true,false,3600)
+ assert.equal(mornings.length,21)
+ assert.deepEqual(mornings[0].map(p=>[p.id,p.t,p.f,p.boarded,p.delivered]),run.history.map(p=>[p.id,p.t,p.f,p.boarded,p.delivered]))
+ assert.notDeepEqual(mornings[1].map(p=>p.t),mornings[0].map(p=>p.t))
+ const floors=Array.from({length:15},(_,i)=>simulate.floorTime(mornings,i+2)),all=mornings.flat()
+ assert.equal(floors.reduce((n,f)=>n+f.count,0),21*180)
+ const wait=all.reduce((n,p)=>n+p.boarded-p.t,0)
+ assert(Math.abs(floors.reduce((n,f)=>n+f.wait*f.count,0)-wait)<1e-6)
+ for(const f of floors)assert(f.low<=f.wait+f.ride&&f.wait+f.ride<=f.high)
+ // One morning suggests a worst floor. Over 21 mornings waits barely depend on the floor and rides do.
+ const spread=list=>Math.max(...list)-Math.min(...list),today=floors.map(f=>simulate.floorTime([mornings[0]],f.floor).wait)
+ assert(spread(today)>75&&spread(floors.map(f=>f.wait))<25)
+ assert(floors.every((f,i)=>!i||f.ride>floors[i-1].ride-3))
+ const arrivals=simulate.arrivalTimes(mornings)
+ assert.equal(arrivals.length,10)
+ assert.equal(arrivals.reduce((n,a)=>n+a.count,0),21*180)
+ assert(arrivals.at(-1).wait>4*arrivals[0].wait)
+ // The lobby total equals the queue added up second by second.
+ for(const until of [60,300,600])assert.equal(simulate.lobbyTime(run.history,until),run.slice(0,until).reduce((n,s)=>n+s.q,0))
+}
+assert.deepEqual(simulate.floorTime(simulate.mornings({n:180,zoned:false,skew:true}),9),{floor:9,count:0,wait:null,ride:null,low:null,high:null})
