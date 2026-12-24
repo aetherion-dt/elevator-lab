@@ -2,228 +2,155 @@
 
 [**데모 열기 ↗**](https://labs.atrn.ai/demo/elevator-lab/) · [English guide](https://labs.atrn.ai/elevator-lab/) · [한국어](https://labs.atrn.ai/ko/elevator-lab/) · [日本語](https://labs.atrn.ai/ja/elevator-lab/)
 
-**Morning up-peak elevator dispatch simulation · Synthetic data**
+**When can robots and freight share the lifts at rush hour? · Simulated passengers**
 
-Start playback and drag the clock to compare queues at the same second. The solid blue trace shows arrival order. The dashed green trace shows zone priority. Jump to boarding, exit or a service trip, then extend the run to include the final rider. A smaller queue at the current time can still coincide with a longer wait among people already boarded.
+Choose a departure time for a robot or a freight trip and see, for the same simulated morning, how much longer passengers wait and how late the trip runs. One chart covers every departure time, and a click opens the matching replay.
 
-For building operations teams and simulation engineers, the question is simple. **Does floor zoning shorten long waits when robot and freight trips compete with commuters for three elevators?**
+**로봇과 화물을 언제 태울까** · 같은 모의 승객을 두고 출발 시각마다 승객이 얼마나 더 기다리는지, 로봇이 얼마나 늦는지를 한 그래프에서 비교한다.
 
-Replay first-in, first-out (FIFO) boarding and floor zoning side by side with identical arrivals. The simulator tracks each passenger through boarding and delivery, so you can compare the 95th percentile (P95) for passengers already aboard or delivered with the final P95 for everyone.
+![Departure planner. The upper chart shows added passenger wait for each robot departure between 08:00 and 08:10:45, the lower one how late the robot leaves. The replay on the right compares arrival order with zone priority at the same second.](docs/planner.png)
 
-**출근 피크 승강기 배차 비교** · 같은 합성 승객을 대상으로 도착순과 구역 우선 배차를 비교한다. 10분 시점에 아직 기다리는 승객까지 추적하면 두 정책의 순위가 달라진다.
+**Reading the picture.** With 180 passengers and arrival-order dispatch, a robot sent at 08:01:00 leaves 1 min 24 s late and adds 15 seconds to the average passenger wait. From 08:06:45 on, the added wait stays under 5 seconds.
 
-![At 08:10, the FIFO tower on the left has 722 waiting and the zoned tower on the right has 712. Both panels show car occupancy, floor deliveries and final waiting times for 900 synthetic arrivals.](docs/dispatch-900.png)
+## Pages
 
-**Reading the snapshot.** At 08:10 the boarded P95 favors FIFO by 5 seconds (512 vs 517). More than 700 people are still waiting in each run. The fixed summaries above the live counts show the reversal after everyone boards. Zoning reduces the final P95 by 48 seconds in this run (2,405 vs 2,357).
+| Page | Question | Data |
+|---|---|---|
+| [Robots & freight](https://labs.atrn.ai/demo/elevator-lab/) | When can a robot or freight trip leave without making people wait? | Simulated |
+| [After an outage](https://labs.atrn.ai/demo/elevator-lab/recovery.html) | Who waits longer when one lift stops for two minutes? | Simulated |
+| [High-rise](https://labs.atrn.ai/demo/elevator-lab/campus/peak.html) | Which floors gain from zoning in a 20, 32 or 48-floor building? | Simulated |
+| [By role](https://labs.atrn.ai/demo/elevator-lab/campus/index.html) | What does the same morning look like to the control desk, a field inspector, the owner, an office worker or a visitor? | Simulated |
+| [Station closures](https://labs.atrn.ai/demo/elevator-lab/alerts.html) | Which stations have closed elevators, and for how long? | Public MBTA notices |
 
-## [Morning elevator demand](https://labs.atrn.ai/demo/elevator-lab/campus/peak.html)
-
-Select a tower and floor, then jump to the floor with the longest wait. Results describe the modeled arrival pattern, not measured lift performance.
-
-This interactive example uses simulated operations. It sends no commands to building equipment. · 고층 출근 피크
-
-[![Morning elevator demand](docs/campus.jpg)](https://labs.atrn.ai/demo/elevator-lab/campus/peak.html)
-
-## Station elevator closure notices · 역 승강기 폐쇄 공지
-
-Open [alerts.html](alerts.html) locally alongside the included scripts. The initial view uses a saved response. **최신 조회** requests [public alerts](https://api-v3.mbta.com/docs/swagger/index.html) once. A successful response with zero closure notices does not confirm service. If the request fails or the response contains duplicate IDs, missing alert fields, invalid closure periods or a next page, the view labels the fallback and displays the saved snapshot at its original timestamp. The status line separates the failed attempt time from the snapshot timestamp. For invalid entries, the position counts from 1 in the original response before filtering. Raw error bodies are never displayed. This independent view does not drive the synthetic dispatch model.
-
-Choose **합성 경계 예시**, then **유효 설비 중 누적 영향 최장 보기**. At 10:20 UTC, A has 20 minutes of coverage across two notices. At 10:40, A expires and B becomes the only eligible unit. At 10:50 neither unit is active. Run `node periods.test.js` to check these transitions.
-
-![Synthetic example at 10:40 UTC showing one active notice and two expired notices, with elevator B selected](docs/notice-priority.png)
-
-선택 시각에 유효한 공지가 있는 설비만 비교합니다. 공지 제목의 역명과 승강기 번호로 설비를 추정하고, 분석 시각까지의 구간을 합쳐 겹친 시간은 한 번만 셉니다. 식별할 수 없는 공지는 순위에서 제외됩니다. 조회본의 공지 적용 시간은 실제 정지 시간이나 전체 장애 이력을 의미하지 않습니다.
-
-MassDOT provides the notice data under its [Developers License Agreement](https://www.mass.gov/files/documents/2017/10/27/develop_license_agree_0.pdf). The saved fields in `alerts-data.js` and live records remain subject to those terms and are excluded from the MIT software license. Coverage may be incomplete or outdated. This independent demo is not endorsed by the data provider.
-
-### Changes since the last successful refresh
-
-After **최신 조회**, expand the counts to see new notices, changed titles or active periods, and notices absent from the latest response. The first comparison uses the bundled snapshot. Later comparisons use the last successful response in this tab. Failed requests and switches to saved or synthetic views leave that baseline intact. Reloading resets it. A missing ID does not establish that an elevator is back in service.
-
-The gap indicator shows elapsed time between successful observations and the number of failed requests since the previous success. A notice that appeared and disappeared between checks may be absent from both responses. If the clock repeats or moves backward, the comparison is skipped and the latest response becomes the new baseline.
-
-조회 실패 시 저장본을 표시하고, 복구 후에는 성공 조회 간격과 중간 실패 횟수를 안내합니다. 두 조회 결과가 같아도 그사이에 공지가 없었다고 판단할 수 없습니다.
-
-Expand **두 시각의 설비 변화 비교** to compare the analysis time with another timestamp from the same response. The view orders the endpoints, merges overlapping notices per identified elevator and lists all transitions after the earlier instant through the later instant. Choose the synthetic example and compare 10:00 to 10:50 UTC to see a unit whose coverage starts and ends between checks. Switching snapshots resets the comparison.
-
-**두 시각의 설비 변화 비교**에서 비교 시각을 선택하면 구간 중간에만 공지가 적용된 설비도 표시됩니다. 실제 운행 이력이 아닌 조회본의 일정 비교입니다.
-
-In the two-time comparison, **동시 적용 시작 최다 시점 보기** jumps to the instant when the most distinct elevators enter notice coverage. Ties use the earliest instant. Simultaneous endings appear separately. The earlier endpoint stays fixed, and the first newly affected notice is selected. The starting endpoint is excluded and the ending endpoint is included.
-
-두 시각 사이에서 공지가 동시에 적용되기 시작한 설비가 가장 많은 시각을 선택합니다. 같은 시각에 종료된 설비도 따로 표시합니다. 합성 예시의 10:20~10:50 UTC 구간에서는 10:30에 B호기 적용이 시작됩니다. A호기는 다른 공지가 남아 있어 종료 대수는 0대입니다.
-
-### Recovery review after a notice ends
-
-Expand **복구 점검** to review the latest completed closure per identified elevator at the selected time. Longer continuous intervals appear first, with earlier endings breaking ties. Overlapping and adjacent notices count as one interval. A later active closure keeps the unit off this list. Review marks are reversible, local to the loaded response and specific to each end time. They do not certify service restoration.
-
-합성 예시에서 10:50 UTC를 선택하면 A호기 40분, B호기 20분 순으로 표시됩니다. 공지를 검토한 뒤 표시하거나 취소할 수 있습니다. 새 조회본을 불러오면 표시가 초기화됩니다. 실제 복구 여부는 별도 확인이 필요합니다.
-
-### Synthetic passenger waits around dispatch restoration
-
-[Compare waiting times before and after service resumes](https://labs.atrn.ai/demo/elevator-lab/recovery.html). Select a time window in the chart to inspect the same arrivals with and without the interruption.
-
-Open [recovery.html](recovery.html) with the root model script. Car A finishes any trip in progress but takes no new departures from second 60 until second 180. Compare passengers arriving in [120, 180) and [180, 240) against the same arrivals without the interruption. Each mean uses the longest ceil(0.05 × cohort size) completed waits. P95 is reported separately. This experiment uses synthetic demand and cannot establish passenger waits at stations in the alert feed.
-
-도착순 180명 실험에서 복구 직전 41명과 직후 42명 중 각 3명의 최장 대기 평균은 205.3초에서 241.7초로 변합니다. 중단 없는 동일 시간대에도 182.7초에서 222.3초로 늘어납니다. 전후 차이 전체를 장애 탓으로 해석할 수 없습니다.
-
-### Before and after a closure
-
-In **복구 점검**, compare the ten minutes before a continuous closure began with the ten minutes after it ended. The percentage is the share of elevator-time without a closure notice across all identified units in the same response, including other stations. Overlapping notices on one unit count once. The result is a snapshot-based proxy, not measured uptime or confirmation of restoration. Missing historical notices can inflate the percentage. The comparison waits until both the selected time and public response time cover the full second window.
-
-합성 예시에서 10:50 UTC를 선택하면 A호기 공지 전후 조회본 두 대의 공지 없는 시간 비율이 100%에서 50%로 바뀝니다. B호기 공지가 겹치기 때문입니다. 11:00 UTC에는 B호기 전후도 비교할 수 있습니다. 실제 운행 기록이나 역 전체 가용성을 나타내지 않습니다.
-
-### Multiple elevator closures at one station
-
-At the selected instant, stations with at least two distinct elevators under active notices appear in a review queue. More affected units come first. Ties favor stations with more units carrying an open-ended notice. Duplicate notices for one unit count once. Select a unit to inspect its notice. Unmatched active notices are counted separately. Station names inferred from titles cannot establish accessibility or repair urgency.
-
-합성 예시에서 10:30 UTC를 선택하면 합성역의 A·B호기 공지를 바로 확인할 수 있습니다. 10:40에는 A호기 적용이 끝나 복수 적용 목록에서 빠집니다. 목록이 비어 있어도 정상 운행을 뜻하지 않습니다.
-
-### Departure windows · 이동 시간대 비교
-
-Open **이동 시간대 비교** and choose a trip duration. Each range lists the earliest and latest departure that fits entirely inside a gap in one elevator’s closure notices within the next hour. Arriving exactly at a closure start is allowed. Open-ended closures block the rest of the hour. Equipment at different stations is not interchangeable. Check actual service and route accessibility separately.
-
-합성 예시에서 10:20 UTC 기준으로 10분 이동을 선택하면 B호기는 10:20에 출발해 폐쇄 시작 시각에 도착할 수 있습니다. 15분으로 바꾸면 B호기의 첫 출발 후보는 10:50입니다. 표시된 범위는 도착 시각이 아닌 출발 시각이며 실제 운행을 보장하지 않습니다.
-
-### Detour-only departures · 우회 시간대
-
-In the synthetic example, A and B connect the same endpoints. The comparison subtracts departures that fit on A from those that fit on B, using whole UTC seconds and equal travel durations. The entire trip must fit on one route. No detour is inferred from public notices because they do not establish equivalent routes.
-
-합성 예시에서 **이동 시간대 비교**를 펼치면 기본 A호기로 이동을 마칠 수 없지만 B호기로 가능한 출발 시각을 확인할 수 있습니다. 10:20 UTC 기준 5분 이동은 10:20~10:25, 10분 이동은 10:20 한 시점만 해당합니다. 15분 이동은 B호기만 가능한 출발 시각이 없습니다.
-
-### Hourly peak
-
-Expand **향후 1시간** to find the earliest interval with the most distinct elevators under closure notices in the hour starting at the selected instant. The interval ends when the set changes or the hour ends. Open-ended notices count through the horizon. Unidentified equipment is excluded. This is schedule coverage, not a forecast of actual outages.
-
-The one-hour comparison recalculates the peak after excluding only open-ended periods. Check both times because the peak can move. The equipment list flags units supported only by open-ended notices at the original peak start. This count may differ from the change in peak size. Neither scenario establishes service availability.
-
-종료 미정 구간을 포함하거나 제외했을 때의 최대 대수와 시간대를 각각 계산합니다. 설비 목록에서 미정 공지만 있는 항목을 먼저 확인하세요. 설비를 식별하지 못한 공지는 별도로 집계합니다.
-
-**향후 1시간**에서 설비 목록을 펼치고 최대 구간으로 이동할 수 있습니다. 합성 예시의 10:20 UTC 기준 최대 구간은 10:30부터 10:40까지입니다. 같은 설비의 공지가 여러 건이어도 한 대로 셉니다.
-
-**다음 전환으로 이동** previews the next scheduled change after the selected UTC instant. Expand **대상 보기** to inspect simultaneous starts and ends, even when the total stays flat. Jumping selects the first affected notice. Open-ended notices have no assumed end. The preview only covers schedules in the displayed response.
-
-선택 시각 이후의 첫 공지 전환을 미리 보고 해당 시각으로 이동할 수 있습니다. 합성 예시에서 10:30 UTC에는 한 건이 끝나고 다른 한 건이 시작돼 유효 건수는 두 건으로 유지됩니다.
-
-**기간 전환** counts unchanged notices whose scheduled coverage started or ended after the previous successful check and up to the current check. Expand the list for UTC timestamps. A short interval entirely between checks counts once and shows both events. Overlapping or consecutive intervals remain continuous. These are schedule boundaries, not observations of equipment operation.
-
-조회 사이에 제목과 일정이 그대로인 공지만 기간 전환으로 집계합니다. 짧은 적용 구간이 두 조회 사이에 시작되고 끝나도 공지 한 건에 두 시각을 표시합니다.
-
-For a changed notice, the list shows the previous and revised end in UTC when a period has the same unique start instant in both responses. It distinguishes later, earlier, newly scheduled and open-ended revisions. A shifted or ambiguous start gets no inferred end comparison.
-
-같은 공지에서 시작 시각이 일대일로 일치하는 구간만 종료 연장·단축·미정 전환·시각 지정을 구분합니다. 공지 종료는 실제 운행 재개를 보장하지 않습니다.
-
-**최신 조회** 후 신규·변경·목록 이탈 건수를 누르면 해당 공지와 비교 기준 시각을 확인할 수 있습니다. 공지 ID를 기준으로 비교하며 목록 이탈만으로 운행 재개를 판단할 수 없습니다.
+Every page is available in Korean, English and Japanese. No lift, robot or booking system is connected.
 
 ## Quick start
 
-1. Open [index.html](index.html) with [model.js](model.js), [lift.js](lift.js) and [lift.css](lift.css) alongside it. The simulation runs offline and opens at 08:03 with 180 arrivals. Controls follow your browser language in English, Korean and Japanese.
-2. To reproduce the screenshot, choose **Overload · 900**. Open **Settings**. Keep the robot and freight trips enabled and **Low-floor demand** off. Enable **Clear remaining riders**, keep the 60-minute limit and select **10 min**.
-3. Select **End** to see the last delivery. Drag the timeline to pause and seek. Press **Play** at the end to replay. Expand **Dispatch rules and metric definitions** below the charts for the simulation assumptions.
+Open [index.html](index.html) in a browser with the other files next to it. There is nothing to install or build.
 
-### Reproduce the overload comparison from the command line
+1. Pick **Robot** or **Freight** and click or drag in the chart. The replay moves to that departure.
+2. Switch **Arrival order** and **Zone priority** to see how the dispatch rule changes the good windows.
+3. Choose **Overload · 900** to see why ten minutes are not enough: 722 people are still in the lobby at 08:10 under arrival order.
 
-Use Node.js in the repository root (verified with v25.4.0). The model and tests use only local files and built-in modules. No package installation is needed. Run the following in a POSIX shell. The first command runs the regression suite and exits with status 0 on success.
+Settings are kept in the address, so a link reopens the same view.
 
-```sh
-node test.js
-node -e 'const simulate = require("./model.js")
-for (const zoned of [false, true]) {
-  const run = simulate(900, 42, zoned, true, false, 3600)
-  const {q, p95, lower95} = run[600]
-  console.log(zoned ? "Zoned" : "FIFO", q, p95, lower95, run.drain.final95, run.drain.lastDelivery)
-}'
-```
+| Page | Parameters |
+|---|---|
+| `index.html` | `passengers` 180, 450, 900 · `floors=low` · `policy=zone` · `trip=freight` · `robot`, `freight` as `08:06:45` or `off` · `within` seconds · `range` · `t` |
+| `recovery.html` | `policy=zone` · `case=none` · `measure=p95` |
+| `campus/peak.html` | `building` A, B, C · `measure` · `floor` · `role` |
+| `campus/index.html` | `role` desk, field, owner, staff, guest · `passengers` · `floors=low` · `policy=zone` · `robot` · `floor` |
+| `alerts.html` | `data=example` · `tool` trip, ended, pair · `at` as an ISO time |
 
-The second command prints policy, queue at 600 seconds, boarded P95, all-arrival P95 lower bound, final P95 and last delivery time. Times are in seconds.
-
-```text
-FIFO 722 512 519 2405 2881
-Zoned 712 517 518 2357 2842
-```
-
-## Reading the synchronized building sections
-
-Both panels use the same elapsed second. Each shaft shows the car's passenger count or its dedicated job in purple. The labels beneath A, B and C show boarding, ascent, unloading, return or idle time. The lobby shows up to ten silhouettes alongside the full queue count. Floor bars scale to the busiest destination in each panel. During a stop, a highlighted +N replaces the cumulative floor count with the number leaving that car or cars at that floor. Riders count as boarded or delivered at the start of the corresponding dwell.
-
-Use the four buttons to seek to the first occurrence in either policy. For the default 180 arrivals, boarding starts at second 5, passenger unloading at 20, robot unloading at 164 and freight unloading at 202. Switching off dedicated service disables both service shortcuts. Dragging the timeline pauses playback. The display samples one-second frames, including half-floor positions between stops. It shows aggregate counts, not individual routes or physical door motion.
+Add `lang=ko`, `lang=en` or `lang=ja` to any page.
 
 ## Dispatch model
 
-Three cars each carry up to ten passengers from the lobby. Seed 42 generates uniform arrival seconds from 0 to 299 and destinations from floors 2 to 16. Selecting **저층 집중** restricts destinations to floors 2–8. Each second, arrivals enter the queue before cars A, B and C dispatch in order. FIFO boards the oldest requests first. Zoning prioritizes waits of at least 75 seconds, then the preferred zone, then other riders, preserving arrival order within each group. A prefers floors 2–8, B prefers 9–16 and C follows the oldest request.
+Seed 42 generates uniform arrival seconds from 0 to 299 and destinations on floors 2 to 16. Three cars carry up to ten people each from the lobby. The clock advances one second at a time: arrivals join the queue, then cars A, B and C dispatch in order.
 
-Cars take 5 seconds to board, 2 seconds per floor and 4 seconds per destination in ascending order. At the next available lobby dispatch from second 60, B takes a dedicated robot trip to floor 9 with 8 seconds loading and 12 unloading. From second 150, C serves freight to floor 14 with 20 seconds loading and 35 unloading.
+- **Arrival order** boards the ten people who came first.
+- **Zone priority** boards anyone who has waited 75 seconds, then the preferred zone, then everyone else. A prefers floors 2–8, B floors 9–16 and C the zone of the longest waiter.
+- Boarding takes 5 seconds, each floor 2 seconds and each stop 4 seconds.
+- **Robot**: car B to floor 9, 8 seconds loading, 12 unloading. **Freight**: car C to floor 14, 20 seconds loading, 35 unloading. The car makes a dedicated trip the next time it is in the lobby at or after the departure time.
 
-## Passenger waiting times at 600 seconds
+A wait runs from reaching the lobby to boarding. P95 is the time within which 95% of passengers boarded, taken at rank ceil(0.95 × count).
 
-| Arrivals | FIFO waiting | Zoned waiting | FIFO boarded P95 | Zoned boarded P95 | FIFO lower bound | Zoned lower bound |
-|---:|---:|---:|---:|---:|---:|---:|
-| 180 | 7 | 0 | 266 s | 235 s | 274 s | 235 s |
-| 450 | 267 | 257 | 459 s | 446 s | 462 s | 453 s |
-| 900 | 722 | 712 | 512 s | 517 s | 519 s | 518 s |
+### Departure times
 
-At time t, count each passenger with arrival time a ≤ t once. Use boarding time minus a for those already boarded and t − a for everyone still waiting. Sort those values and take rank ceil(0.95 × arrivals), starting at 1. This bounds the eventual P95 from below for that same cohort. Future arrivals are excluded. A dash denotes an empty cohort. The histogram still covers boarded passengers only.
+Added wait is the average over all passengers with the trip minus the average without it. Lateness is the time between the chosen departure and the moment the car is ready.
 
-### Optional clearance comparison
+| Passengers | Dispatch | Robot at 08:01:00 | Freight at 08:02:30 |
+|---:|---|---|---|
+| 180 | Arrival order | +15 s, 84 s late | +27 s, 6 s late |
+| 180 | Zone priority | +20 s, 80 s late | +26 s, 55 s late |
+| 450 | Arrival order | +16 s, 64 s late | +31 s, 46 s late |
+| 450 | Zone priority | +16 s, 60 s late | +31 s, 30 s late |
 
-The original stream ends after second 299. No additional riders or recurring service jobs enter during clearance. The summary stays fixed while the live metrics follow the slider. **10분 시점** jumps to the baseline and **계산 끝** to the later endpoint. Each completed panel holds its last frame. The time cap runs from 08:00, including the original ten minutes.
+Compare any departures from the command line with Node.js:
 
-Call `simulate(900,42,zoned,true,false,3600)` with either policy flag. The sixth argument defaults to 600 and accepts integer seconds through 3600. With an extension, `run.drain.final95` stays null until all passengers board. Delivery completion requires everyone to exit, even if all waits are already known. The 1200-second cap leaves 542 waiting and zero riding for FIFO, versus 522 waiting and eight riding for zoning. Neither final percentile is known then.
+```sh
+node -e 'const simulate = require("./model.js")
+const {rows} = simulate.sweep({n: 180, zoned: false, robot: 60, freight: 150}, "robot", [0, 60, 240, 405, 495])
+for (const r of rows) console.log(r.due, r.extra.toFixed(1), r.late)'
+```
 
-## Verification
+```text
+0 5.9 0
+60 15.1 84
+240 9.0 86
+405 3.2 91
+495 3.2 1
+```
 
-[Regression tests](test.js) print one baseline row per scenario. Each row gives arrivals, zoning flag, waiting count, boarded P95 in seconds and counts for 0–29, 30–59, 60–89 and 90+ seconds. The flag is false for FIFO and true for zoning. A dash means no one boarded. The last two lines report capped queues, riders still aboard and full clearance results.
+### Ten minutes and beyond
 
-The test run passed for both policies at 0, 180, 450 and 900 arrivals. Checks cover repeatability, passenger accounting, histogram totals, capacity, floor bounds, service trips and overload backlog. A separate service-off check passed.
+| Passengers | Dispatch | Waiting at 08:10 | P95 of those aboard | P95 including those waiting | P95 of everyone | Last exit |
+|---:|---|---:|---:|---:|---:|---:|
+| 180 | Arrival order | 7 | 266 s | 274 s | 274 s | 667 s |
+| 180 | Zone priority | 0 | 235 s | 235 s | 235 s | 622 s |
+| 450 | Arrival order | 267 | 459 s | 462 s | 1,080 s | 1,462 s |
+| 450 | Zone priority | 257 | 446 s | 453 s | 1,039 s | 1,446 s |
+| 900 | Arrival order | 722 | 512 s | 519 s | 2,405 s | 2,881 s |
+| 900 | Zone priority | 712 | 517 s | 518 s | 2,357 s | 2,842 s |
 
-The simulation result exposes passenger records in `run.history` with synthetic ID, arrival second `t`, floor `f`, and timestamps `boarded` and `delivered` when observed. Frames expose `p95` and `lower95`. Tests reconstruct both percentiles and the waiting, onboard and delivered counts from timestamps at every second for both policies and all four demand levels including zero.
+At 08:10 the 900-passenger run looks 5 seconds better under arrival order, because people still in the lobby are not counted. Once everyone has boarded, zone priority is 48 seconds shorter. `simulate(900, 42, zoned, true, false, 3600)` reproduces both runs, and `run.history` lists the arrival, boarding and exit second of every passenger.
 
-The 900-arrival regression checks both policies across 601 frames each. At every second, arrivals equal the queue plus onboard and delivered passengers. Destination totals equal deliveries. Dedicated trips carry no passengers. Tests also check unloading durations and exact end counts, P95 and histogram bins.
+## After an outage
 
-### Manual browser check
+Car A takes no new passengers from 08:01 to 08:03. With 180 passengers and arrival-order dispatch, the longest-waiting 5% of people who arrived at 08:02 wait 3 min 25 s, against 3 min 3 s without the stop. For arrivals at 08:03, after the car is back, it is 4 min 2 s against 3 min 42 s. Waits rise through the rush in both cases, so the whole before-and-after gap is not caused by the stop.
 
-The repository includes no automated UI test suite. Use the quick start in a browser at widths of 375 and 1440 CSS pixels. Compare both queues with the screenshot, seek to the end and restart. Switch the cap to 20 minutes and confirm both panels show 미완료 (incomplete). No browser testing packages are required.
+## High-rise
 
-At 375 and 1440 CSS pixels, browser checks compared car positions, occupancy labels, passenger totals and metrics against the selected frame during event jumps, replay and seeking. Both widths also passed replay and horizontal overflow checks.
+![Time within which 95% of passengers boarded, for every floor of a 48-floor building, with a shared lobby and with four zones](docs/high-rise.png)
 
-## Assumptions and limitations
+A separate model sends 24 people to each floor of a 20, 32 or 48-floor building with three 16-person cars per zone. In the 48-floor building, zoning cuts the time within which 95% of passengers board from 18 min 6 s to 3 min 27 s for floors 2–13, and from 18 min 2 s to 17 min 1 s for floors 38–48. The average for floors 38–48 is 8 seconds longer with zones, 9 min 40 s against 9 min 32 s.
 
-Wait ends at boarding. Boarded P95 uses the nearest rank among boarded riders only. People still waiting are excluded, so compare P95 with queue size. The single seed and fixed horizon cannot establish a general policy advantage. The simulation omits downward demand, acceleration and door reopening. No building observations were used for calibration. Mobile checks used a simulated viewport.
+## By role
 
-## 한국어 실험 안내
+Five screens share one plan. The control desk compares queues and reschedules the robot, the field check follows lift B, the owner sees the total lobby wait up to a chosen time, and passengers see how long a trip to their floor takes. Averages use 21 simulated mornings, seeds 42 to 62. On those averages, waits in the 16-floor building differ by only 22 seconds between floors under arrival order, so the page does not name a worst floor from one morning.
 
-브라우저에서 index.html을 열고 재생하거나 시간 막대를 움직인다. 첫 화면은 08시 03분이다. 끝에서 재생하면 처음으로 돌아간다. Node 환경에서 `node test.js`로 재현한다.
+## Station closures
 
-### 합성 실험
+![One time axis with a row for each elevator in the synthetic example, at 10:40 UTC](docs/closures.png)
 
-시드 42의 32비트 선형 합동 생성기로 승객마다 도착 초(0~299)와 목적층(2~16층, 저층 집중 시 2~8층)을 균등 추출한다. 두 정책은 동일한 승객을 사용한다. 1초 단위로 도착 처리 후 A, B, C 순서로 배차한다. 도착순은 가장 오래 기다린 10명까지 태운다. 구역 우선은 75초 이상 대기자, 선호 구역, 나머지 순으로 각 그룹 안에서 도착순을 유지한다. A는 8층 이하, B는 9층 이상, C는 맨 앞 승객과 같은 구역을 선호한다.
+The page opens on a saved response from the [MBTA V3 API](https://api-v3.mbta.com/docs/swagger/index.html). **Check now** requests the current notices once and lists what is new, changed or gone since the last successful check. If the request fails or the response is incomplete, the page says so and keeps showing the saved copy with its own time.
 
-로비 탑승 즉시 대기시간을 확정한다. 승차 5초, 층당 2초, 오름차순 정차당 4초 후 로비로 직행한다. B는 60초부터 로봇(9층, 상차 8초, 하차 12초), C는 150초부터 화물(14층, 상차 20초, 하역 35초)을 다음 로비 배차 때 우선 처리한다. 전용 운행 중에는 승객을 받지 않는다.
+- Elevators are identified from the station name and number in the notice title. Notices without them are counted separately.
+- Overlapping notices for one elevator count once. A notice without an end date never gets an assumed end.
+- **Trip** lists departures within the next hour that finish between closures. **Ended** collects closures to check on site. **Compare** shows every start and end between two times.
 
-### 600초 결과
+A closure notice is a schedule, not a sensor reading. No notice does not prove that an elevator is running, and an ended notice does not prove that it is back.
 
-기본 운행 일정, 전 층 수요. 각 칸은 미탑승 인원 / 탑승자 P95 초다.
+The synthetic example can be checked by hand. At 10:20 UTC only elevator A is closed, under two overlapping notices. At 10:30 A and B are both closed, at 10:40 only B, and from 10:50 none. A 10-minute trip leaving at 10:20 fits on B but not on A.
 
-|유입|도착순|구역 우선|
-|---|---|---|
-|180|7 / 266|0 / 235|
-|450|267 / 459|257 / 446|
-|900|722 / 512|712 / 517|
+MassDOT provides the notice data under its [Developers License Agreement](https://www.mass.gov/files/documents/2017/10/27/develop_license_agree_0.pdf). The saved fields in `alerts-data.js` and live records remain subject to those terms and are excluded from the MIT software license. Coverage may be incomplete or outdated. This demo is not endorsed by the data provider.
 
-900명에서는 두 방식 모두 대부분을 태우지 못한다. 구역 우선은 10명을 더 태웠지만 P95가 5초 길다. 탑승자 P95는 탑승 대기시간을 정렬해 인원 × 0.95를 올림한 순위로 구한다. 미탑승자가 빠져 전체 대기 경험을 과소평가할 수 있다. 단일 시드이며 하행 수요, 가감속, 문 재개방, 실제 건물 관측치는 반영하지 않았다.
+## Tests
 
-### 단면 조작법
+```sh
+node test.js
+node planner.test.js
+node periods.test.js
+(cd campus && node test.js)
+```
 
-탑승·하차·로봇 하역·화물 하역 버튼은 두 정책 중 해당 사건이 먼저 발생하는 시점으로 함께 이동한다. 각 승강기 아래에 운행 단계가 표시된다. 층별 도착 막대는 각 정책에서 도착 인원이 가장 많은 층을 기준으로 그린다. 하차 중에는 누계 대신 해당 층에서 내리는 인원을 +로 표시한다. 로비 그림은 최대 10명이며 옆 숫자가 실제 대기 인원이다. 승차와 하차는 문이 열리는 시점에 일괄 집계한다.
+`test.js` rebuilds the queue, occupancy, deliveries and percentiles from passenger timestamps at every second. `planner.test.js` checks that each point of the departure chart equals the full replay it opens. `periods.test.js` covers notice periods and transitions. `campus/test.js` covers the tall buildings and the averages over 21 mornings. Verified with Node.js 25.4.0; no packages are needed.
 
-### 전체 도착자 대기시간 하한
+## Limits
 
-전체 P95 하한은 탑승자의 확정 대기시간과 미탑승자의 현재까지 경과 시간을 합친 표본의 95백분위다. 아직 도착하지 않은 사람은 제외한다. 900명 실험에서 구역 우선은 도착순보다 탑승자 P95가 5초 길고 전체 P95 하한은 1초 낮다. 각각 712명과 722명이 대기 중이므로 최종 P95 순위는 확정할 수 없다.
+One seed describes one arrival sequence, so a small gap between two departures or two rules can reverse on another morning. Only trips up from the lobby are modeled. Downward demand, acceleration, door reopening and people riding with a robot are left out. No building measurements were used for calibration.
 
-### 잔여 승객 처리
+## 한국어 안내
 
-기본 10분 결과는 그대로 유지된다. 잔여 승객 처리를 켜면 고정 요약에서 10분 하한과 최종 대기 P95를 비교할 수 있다. 상한은 시작부터 20분 또는 60분이다. 대기자가 남으면 최종 P95는 미확정으로 표시한다. 전원 탑승 후에도 차내 승객이 있으면 하차는 미완료다. 최종 대기는 승차까지의 시간이며 목적층까지의 이동 시간은 포함하지 않는다. 단일 합성 수요가 끝난 뒤의 결과이므로 지속 유입 조건으로 일반화할 수 없다.
+[index.html](index.html)을 브라우저로 열면 바로 실행된다. 설치나 빌드는 필요 없다.
 
-900명·시드 42·전용 운행 활성화·저층 집중 해제 조건에서 60분 상한으로 계산하면 최종 대기 P95는 도착순 2,405초, 구역 우선 2,357초다. 마지막 하차는 시작 후 각각 2,881초와 2,842초에 발생한다.
+- **로봇·화물 배차**: 출발 시각마다 승객 평균 대기가 얼마나 늘고 로봇이 얼마나 늦는지 보여준다. 그래프를 누르거나 끌면 그 시각의 재생이 열린다. 180명·도착순에서 08:01:00에 보낸 로봇은 1분 24초 늦게 타고 승객 평균 대기를 15초 늘린다. 08:06:45부터는 5초 미만이다.
+- **고장 후 복구**: 승강기 한 대가 2분 멈췄을 때 도착 시각별 대기를 멈추지 않은 경우와 비교한다.
+- **고층 건물**: 20·32·48층 건물에서 구역을 나누면 어느 층의 대기가 줄어드는지 비교한다. 48층 건물에서 승객의 95%가 탑승한 시간은 2–13층이 18분 6초에서 3분 27초로, 38–48층이 18분 2초에서 17분 1초로 줄어든다. 평균으로 보면 38–48층은 8초 더 기다린다.
+- **역할별 화면**: 같은 모의 아침을 관리실, 현장 점검, 건물 소유주, 입주사 직원, 방문객에 맞춰 나눠 보여준다.
+- **역 폐쇄 공지**: MBTA 공개 공지로 승강기가 닫힌 역과 기간을 보여준다. 공지는 일정이며 실제 운행 상태를 확인한 기록이 아니다.
+
+승객은 모두 난수로 만든 모의 데이터다. P95는 승객의 95%가 탑승한 시간이다. 10분 시점에 아직 기다리는 승객을 빼고 비교하면 순위가 뒤바뀔 수 있어, 전원이 탑승할 때까지의 결과를 함께 표시한다. 시드 하나의 결과이므로 실제 건물이나 다른 날의 성능으로 일반화할 수 없다.
 
 ## License
 
