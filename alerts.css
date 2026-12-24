@@ -29,11 +29,11 @@
 #lift #lab #latest{margin-left:auto}
 
 /* Lines: the time axis sits above the same column as every track */
-#lift #lab .board{--where:292px;--held:116px}
+#lift #lab .board{--where:292px;--held:128px}
 #lift #lab .when{position:relative;height:56px;margin:6px var(--held) 0 var(--where);touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none;border-radius:8px}
 #lift #lab .scale{position:absolute;inset:auto 0 0;height:20px;border-bottom:1px solid var(--line)}
 #lift #lab .scale span{position:absolute;bottom:2px;padding-left:5px;border-left:1px solid var(--line);font-size:13px;line-height:18px;color:var(--sub);white-space:nowrap}
-#lift #lab .when b{position:absolute;left:clamp(58px,var(--x),calc(100% - 58px));top:4px;transform:translateX(-50%);min-width:64px;padding:0 9px;border-radius:7px;background:var(--ink);color:var(--card);font-size:14px;font-weight:680;line-height:26px;text-align:center;white-space:nowrap}
+#lift #lab .when b{position:absolute;left:clamp(64px,var(--x),calc(100% - 64px));top:4px;transform:translateX(-50%);min-width:64px;padding:0 9px;border-radius:7px;background:var(--ink);color:var(--card);font-size:14px;font-weight:680;line-height:26px;text-align:center;white-space:nowrap}
 #lift #lab .when:after{content:"";position:absolute;left:var(--x);top:30px;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
 #lift #lab .lines{display:grid;margin:0;padding:0;background:none}
 #lift #lab .item{display:block;margin:0;padding:0;background:none;border-bottom:1px solid var(--line)}
@@ -52,7 +52,7 @@
 #lift #lab .past{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
 #lift #lab .track i{position:absolute;height:var(--h);top:calc(50% + (var(--lane) - var(--lanes)/2)*(var(--h) + 2px) + 1px);border-radius:4px;background:var(--service)}
 #lift #lab .track i.open{border-radius:4px 0 0 4px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
-#lift #lab .held{grid-area:held;align-self:center;display:grid;padding:6px 10px 6px 12px;text-align:right;font-size:14px;line-height:1.35;color:var(--sub)}
+#lift #lab .held{grid-area:held;align-self:center;display:grid;padding:6px 10px 6px 12px;text-align:right;font-size:14px;line-height:1.35;white-space:nowrap;color:var(--sub)}
 #lift #lab .held b{position:static;font-size:15px;font-weight:700;color:var(--ink)}
 #lift #lab .line:not([data-status=active]) :is(.where,.way,.held){opacity:.72}
 #lift #lab #legend{margin-top:12px}
@@ -108,21 +108,38 @@
  #lift #lab #latest{margin:0}
  #lift #lab .board{--where:0px;--held:0px}
  #lift #lab .when{margin-inline:0}
- #lift #lab .line{grid-template-columns:minmax(0,1fr) 84px;grid-template-areas:"where held" "way held" "track track";padding:9px 0 10px;gap:1px 10px}
+ #lift #lab .line{grid-template-columns:minmax(0,1fr) 102px;grid-template-areas:"where held" "way held" "track track";padding:9px 0 10px;gap:1px 8px}
+ html:lang(en) #lift #lab .line{grid-template-columns:minmax(0,1fr) 88px}
  #lift #lab .line[aria-pressed=true]{box-shadow:0 0 0 6px var(--soft);border-radius:2px}
  #lift #lab .where{align-self:center;padding:0}
  #lift #lab .where em i{display:none}
  #lift #lab .way{padding:0 0 6px}
- #lift #lab .held{align-self:start;padding:0;white-space:nowrap}
+ #lift #lab .held{align-self:start;padding:0}
  #lift #lab .track{min-height:18px;--h:min(10px,calc(18px/var(--lanes)))}
  #lift #lab .track:has(i:nth-child(3)){min-height:30px;--h:8px}
  #lift #lab .item .detail{margin:2px -6px 10px;padding:12px;border-radius:12px;background:var(--soft);border:0}
  #lift #lab .item .detail .lb-h{display:none}
  #lift #lab .item .detail .notice{background:var(--card)}
 }
+/* One fact per row where three columns would wrap, so playback does not move the chart. */
+@media(min-width:621px) and (max-width:1279px){
+ #lift #lab .board .facts:not(.tall){grid-template-columns:minmax(0,1fr);gap:4px}
+ #lift #lab .board .facts:not(.tall)>div{display:grid;grid-template-columns:166px minmax(0,1fr);gap:0 14px;align-items:baseline}
+}
+@media(min-width:621px) and (max-width:720px),(min-width:1081px) and (max-width:1279px){
+ html:lang(ja) #lift #lab #answer{font-size:19px;line-height:32px}
+}
+/* Rows keep two lines wherever a station name can wrap. */
+@media(max-width:480px){
+ html:lang(en) #lift #lab .board .facts:not(.tall) dd{min-height:44px}
+}
+@media(max-width:389px){
+ #lift #lab .board .facts:not(.tall) dd{min-height:44px}
+ #lift #lab .steps .lb-btn{padding:0 4px}
+ #lift #lab #play{min-width:74px}
+}
 @media(max-width:350px){
  #lift #lab .answer{min-height:4.05em}
  #lift #lab .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
- #lift #lab .board .facts:not(.tall) dd{min-height:44px}
  #lift #lab .tools .lb-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }

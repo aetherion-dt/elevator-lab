@@ -117,14 +117,15 @@
 }
 @media(max-width:1000px){
  #lift #lab .two{grid-template-columns:minmax(0,1fr)}
+ #lift #lab .roles>div{display:grid;gap:3px;flex:2 1 0}
+ #lift #lab .roles>div:first-child{flex:3 1 0}
+ #lift #lab .roles .lb-tab{padding:0 6px}
  #lift #lab .setup{align-items:end;min-height:0}
  #lift #lab .setup .lb-field{display:grid;gap:4px;flex:1 1 auto}
  #lift #lab .setup .lb-select{width:100%}
 }
 @media(max-width:620px){
  #lift #lab .roles{gap:8px}
- #lift #lab .roles>div{display:grid;gap:3px;flex:2 1 0}
- #lift #lab .roles>div:first-child{flex:3 1 0}
  #lift #lab .roles .lb-tab{flex:1 1 0;padding:0 2px;font-size:14px;letter-spacing:-.02em}
  #lift #lab #answer{font-size:18px}
  #lift #lab[data-role=owner] #answer{min-height:2.8em}
