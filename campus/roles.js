@@ -127,7 +127,7 @@ function robotCard(changed){
  const figures=robot=>{const run=runOf(state.policy,robot),trip=tripOf(run);return [trip?clock(trip.start):'–',trip?clock(trip.arrive):'–',span(averageWait(run)),people(at(run,600).q)]}
  function preview(){
   const next=read(),same=next===state.robot,now=figures(state.robot),then=same?now.map(()=>'–'):figures(next)
-  holder.replaceChildren(table(['',el('span',{},T('지금 ','Now ','今 '),el('b',{},slotName(state.robot))),el('span',{},same?T('바꾸면','If changed','変更後'):[T('바꾸면 ','Then ','変更後 '),el('b',{},slotName(next))])],
+  holder.replaceChildren(table(['',el('span',{},T('지금','Now','今'),el('br'),el('b',{},slotName(state.robot))),el('span',{},T('바꾸면','Then','変更後'),el('br'),el('b',{},same?'–':slotName(next)))],
    [T('로봇 탑승','Robot boards','ロボット乗車'),T('9층 도착','Reaches 9F','9階着'),T('승객 평균 대기','Average wait','乗客の平均待ち'),T('08:10 1층 대기','Lobby at 08:10','08:10の1階待ち')].map((x,i)=>[x,now[i],then[i]])))
   apply.disabled=same
   back.disabled=!undo.length

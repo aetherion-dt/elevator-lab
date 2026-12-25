@@ -109,3 +109,6 @@
 @media(max-width:350px){
  #lift #lab .counts{grid-template-columns:minmax(0,1fr)}
 }
+/* Rows kept for texts whose length changes with the setting. */
+@media(max-width:480px){#lift #lab #exits>p{min-height:93px}}
+@media(max-width:350px){#lift #lab #share{min-height:93px}#lift #lab #exits>p{min-height:116.5px}#lift #lab #exits>p:lang(en){min-height:163px}}

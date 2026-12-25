@@ -380,7 +380,11 @@ function drawTool(){
  for(const b of get('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.tool===state.tool))
  get('tool').setAttribute('aria-label',tools[state.tool])
  if(playing&&state.tool!=='hour')return
- get('tool').replaceChildren(...views[state.tool]().filter(Boolean))
+ // The tabs differ in length. The panel keeps its greatest height, so the page does not move under the finger.
+ const tool=get('tool')
+ if(tool.dataset.width!==String(innerWidth)){tool.dataset.width=innerWidth;tool.style.minHeight=''}
+ else tool.style.minHeight=tool.offsetHeight+'px'
+ tool.replaceChildren(...views[state.tool]().filter(Boolean))
 }
 get('tabs').removeAttribute('role')
 get('tabs').setAttribute('role','group')

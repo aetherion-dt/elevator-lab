@@ -240,3 +240,7 @@
  #lift #lab .waits thead td{width:36%}
  #lift #lab .waits :is(th,td){padding-inline:3px}
 }
+/* Rows kept for texts whose length changes with the setting. */
+@media(max-width:900px){#lift #lab #because{min-height:3.1em}}
+@media(max-width:480px){#lift #lab :is(#answer:lang(en),#answer:lang(ja)){min-height:55px}#lift #lab #because{min-height:67.5px}#lift #lab :is(#because:lang(en),#because:lang(ja)){min-height:90px}}
+@media(max-width:350px){#lift #lab #answer{min-height:55px}#lift #lab #because{min-height:90px}#lift #lab :is(#because:lang(en),#because:lang(ja)){min-height:112.5px}}
