@@ -94,7 +94,7 @@
 /* Arrival rows put the delay below the time, so that a long delay does not add a line. */
 #lift #lab .result tbody tr:is(:nth-child(3),:nth-child(4)){height:60px}
 #lift #lab .result tbody tr:is(:nth-child(3),:nth-child(4)) td :is(b,i){display:block;margin:0}
-#lift #lab .outcome{display:grid;gap:12px;align-content:start}
+#lift #lab .outcome{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
 #lift #lab .fine{font-size:14px}
 #lift #lab .plan .watch{display:none}
 #lift #lab .allTimes{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px}
@@ -150,7 +150,7 @@
 #lift #lab .bar{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;line-height:17px;font-size:14px}
 #lift #lab .bar i{display:block;height:9px;border-radius:0 4px 4px 0;background:var(--c);width:var(--w,0);min-width:0}
 #lift #lab .bar span{font-weight:620}
-#lift #lab .notes{display:grid;justify-items:start;margin-top:0}
+#lift #lab .notes{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;margin-top:0}
 #lift #lab .notes>.lb-more{width:100%}
 #lift #lab #rules .lb-list{padding-bottom:4px}
 
