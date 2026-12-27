@@ -12,6 +12,14 @@ Enter a building: floors, lifts, people per lift, people who work there and how 
 
 **Reading the picture.** An 8-floor building with two 13-person lifts and 400 people gets 48 arrivals in five minutes and can carry 59. A robot sent at 08:02:45 adds 5 seconds to the average passenger wait. From 08:05:30 on it adds less than half a second.
 
+## Compare two lobby queues
+
+[Replay the outage](https://labs.atrn.ai/demo/elevator-lab/recovery.html?lang=en) · [고장 후 복구](https://labs.atrn.ai/demo/elevator-lab/recovery.html?lang=ko) · [停止と復旧](https://labs.atrn.ai/demo/elevator-lab/recovery.html?lang=ja)
+
+Select **Longest queue** under arrival-order dispatch with an outage. At 08:04:22 the simulation has 105 people waiting, compared with 95 at the same instant without the outage. Select either line key to switch the 3D view while keeping the clock fixed. Each figure in the lobby represents one waiting passenger. Positions illustrate the queue size, not assigned lifts or tracked people.
+
+![Queue comparison with 105 simulated passengers in the lobby and the two waiting curves](docs/queue.png)
+
 ## Pages
 
 | Page | Question | Data |

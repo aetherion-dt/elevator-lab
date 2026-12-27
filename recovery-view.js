@@ -200,8 +200,12 @@ function scene(s,next,fraction){
    for(let j=0;j<c.count;j++)box(x-.71+(j%5)*.31,-1.75,z+.24+Math.floor(j/5)*.26,.18,.16,.18,0xf2c38f)
    g.label('cab'+i,[x,-1.7,16.45],'ABC'[i],c.job?states[c.job]:!i&&paused(s.t)?T('중단','Stopped','停止'):'',paint)
   })
-  for(let j=0;j<Math.min(24,s.q);j++){
-   const x=(j%12-5.5)*.77,y=-2.2-Math.floor(j/12)*.88
+  // Each marker represents one waiting passenger. Fill the three lobby
+  // sections from the centre out, with room for all 180 arrivals.
+  for(let j=0;j<s.q;j++){
+   const col=Math.floor(j/3)%10,row=Math.floor(j/30)
+   const x=[0,-5.8,5.8][j%3]+(col%2?1:-1)*(Math.floor(col/2)+.5)*.52+(row%2)*.12
+   const y=-1.98-row*.34
    g.cylinder(x,y,.07,.14,.42,[tone,steel,0x9db3c1,night][j%4],6)
    g.cylinder(x,y,.49,.1,.17,0xe9bd94,6)
   }
