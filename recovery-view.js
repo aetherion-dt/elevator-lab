@@ -21,8 +21,6 @@ set('setting',T('모의 계산입니다. 출근 승객 180명이 오는 동안 A
  '模擬計算です。通勤客180人が来る間、A号機が08:01から08:03まで新しい乗客を乗せません。同じ乗客で停止しない場合と比べます。'))
 document.querySelector('.setup span').textContent=T('배차 방식','Dispatch','配車方式')
 ;[...get('policy').options].forEach((o,i)=>o.text=policies[i])
-;[...get('mode').options].forEach((o,i)=>o.text=cases[i])
-get('mode').setAttribute('aria-label',T('재생할 경우','Case to replay','再生する条件'))
 get('speed').setAttribute('aria-label',T('재생 속도','Playback speed','再生速度'))
 get('timeline').setAttribute('aria-label',T('재생 시각','Replay time','再生時刻'))
 get('measure').setAttribute('aria-label',T('비교 기준','Measure','比較の基準'))
@@ -105,7 +103,22 @@ const paused=t=>!state.mode&&t>=OFF&&t<ON
 let steps=[],most=1
 const counts=[T('1층 대기','In the lobby','1階の待ち'),T('승강기 안','Riding','乗車中'),T('내린 승객','Out','降車'),'']
 get('counts').append(...counts.map(name=>el('div',{},el('dt',{},name),el('dd'))))
+// The line styles and the order stay fixed when the replay switches cases.
+const queueNames=[T('중단 후 복구','With outage','停止あり'),T('정상 운행','No outage','停止なし')]
+const queues=get('queues')
+queues.setAttribute('aria-label',T('같은 시각의 1층 대기 인원 · 재생할 경우 선택','Lobby queues at the same time. Choose a case to replay.','同じ時刻の1階の待ち人数。再生する条件を選択'))
+const queueKeys=queueNames.map((name,i)=>{
+ const button=el('button',{type:'button',class:i?'is-plain':'is-out','aria-controls':'cutaway fleet counts'},el('span',{},name),el('b'))
+ button.onclick=()=>{
+  if(i===state.mode)return
+  state.mode=i
+  refresh(+slider.value)
+ }
+ queues.append(button)
+ return button
+})
 function drawReplay(){
+ queueKeys.forEach((key,i)=>key.setAttribute('aria-pressed',String(i===state.mode)))
  const end=Math.max(...runs.map(r=>r.length-1)),peak=Math.max(1,...runs.flatMap(r=>r.map(s=>s.q))),x=t=>600*t/end
  slider.max=end
  scrub.querySelectorAll('polyline').forEach((line,k)=>line.setAttribute('points',runs[k].map(s=>x(s.t).toFixed(1)+','+(47-43*s.q/peak).toFixed(1)).join(' ')))
@@ -126,7 +139,9 @@ const at=(r,t)=>r[t]||r.at(-1)
 function draw(t){
  const s=at(run(),t),other=at(runs[1-state.mode],t)
  set('clock',clock(t))
- slider.setAttribute('aria-valuetext',clock(t))
+ const queueValues=runs.map(r=>people(at(r,t).q))
+ queueKeys.forEach((key,i)=>key.lastElementChild.textContent=queueValues[i])
+ slider.setAttribute('aria-valuetext',[clock(t),...queueNames.map((name,i)=>name+' '+queueValues[i])].join(', '))
  const minute=Math.min(4,Math.floor(t/60))
  if(state.minute!==minute){state.minute=minute;drawMinute()}
  const passed=steps.map(x=>x[1]).filter(x=>x<=t),now=passed.length?steps.findLastIndex(x=>x[1]===Math.max(...passed)):-1
@@ -207,9 +222,7 @@ function refresh(t){
  lab.remember({policy:state.policy?'zone':null,case:state.mode?'none':null,measure:state.measure==='p95'?'p95':null})
 }
 get('policy').value=state.policy
-get('mode').value=state.mode
 get('policy').onchange=e=>{state.policy=+e.target.value;refresh(+slider.value)}
-get('mode').onchange=e=>{state.mode=+e.target.value;refresh(+slider.value)}
 for(const b of get('measure').children)b.onclick=()=>{state.measure=b.dataset.measure;drawWaits();lab.remember({measure:state.measure==='p95'?'p95':null})}
 slider.max=600
 refresh(ON)
