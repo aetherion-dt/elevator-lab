@@ -98,6 +98,7 @@ const lab=(()=>{
    const word=on?T('정지','Pause','停止'):T('재생','Play','再生')
    button.replaceChildren(on?'Ⅱ ':'▶ ',el('span',{},word))
    button.setAttribute('aria-label',word)
+   button.setAttribute('aria-pressed',String(on))
   }
   const stop=()=>{cancelAnimationFrame(frame);frame=0;label(false)}
   const seek=t=>{stop();slider.value=Math.max(0,Math.min(t,+slider.max));draw(+slider.value)}

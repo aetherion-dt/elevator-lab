@@ -1,0 +1,71 @@
+#lift #lab .rideHead{display:flex;gap:8px;align-items:center;margin:7px 0 4px;color:var(--sub)}
+#lift #lab .rideHead .lb-seg{display:flex;flex:none;padding:3px}
+#lift #lab .rideHead .lb-tab{flex:auto;min-height:37px;padding:0 13px;white-space:nowrap}
+#lift #lab .rideInfo{flex:1;line-height:1.25;font-size:13px;font-weight:630}
+#lift #lab .rideInfo.limited{color:var(--warn)}
+#lift #lab .rideHead .cueControl{margin-left:auto}
+#lift #lab .rideHead .cueControl[aria-pressed=true]{color:#fff;background:#09675f}
+#lift #lab #towers.sectionOff .tower,#lift #lab #cutaway[hidden],#lift #lab #shaftSection[hidden],#lift #lab .rideKey[hidden]{display:none}
+#lift #lab #cutaway{margin-top:8px}
+#lift #lab #shaftSection{display:block;width:100%;height:clamp(347px,44vh,425px);margin-top:8px;color:var(--ink);border-radius:12px;border:1px solid var(--line)}
+#lift #lab .rideStatus{display:flex;justify-content:space-between;color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}
+#lift #lab .rideStatus b{display:block;color:var(--ink);font-size:15px}
+#lift #lab .rideKey{margin:6px 0;color:var(--sub);font-size:12px;line-height:1.4}
+#lift #lab .spatialLabels [data-scene]{font-size:12px;padding:3px 5px;pointer-events:none}
+#lift #lab .spatialLabels [data-scene] small{font-size:11px}
+#lift #lab .spatialStage{max-height:405px}
+#lift #lab .fleet p{align-content:start;min-height:75px}
+#lift #lab #clock{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+#lift #lab #clock:before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--sub)}
+#lift #lab .transport:has(#play[aria-pressed=true]) #clock:before{background:var(--zone)}
+#lift #lab .split{grid-template-areas:"verdict replay" "site replay" "plan outcome" "plan waits";align-items:start}
+#lift #lab #replay{scroll-margin-top:72px}
+#lift #lab .plan .watch{display:block;grid-column:1/-1;width:100%}
+#lift #lab .split .plan{align-self:start;grid-template-rows:auto auto minmax(272px,32vh) auto auto}
+#lift #lab .split .verdict .say{min-height:0}
+@media(max-width:1000px){
+ #lift #lab .split{grid-template-areas:"replay" "verdict" "site" "plan" "outcome" "waits"}
+ #lift #lab .pair{grid-template:"replay" "waits" "rules"/minmax(0,1fr)}
+}
+@media(max-width:620px){
+ #lift #lab .split .plan{grid-template-rows:auto auto auto minmax(252px,30vh) auto auto}
+ #lift #lab .rideHead{gap:5px}
+ #lift #lab .rideHead .lb-tab{padding:0 9px;font-size:13px}
+ #lift #lab .rideHead .cueControl{min-width:0;padding:2px 4px}
+ #lift #lab .rideHead .rideInfo{font-size:12px}
+ #lift #lab .spatialLabels [data-scene]{font-size:11px;line-height:1.15;padding:2px 4px}
+ #lift #lab .orbitBar .orbitHint{display:none}
+ #lift #lab #replay .orbitKeys :is(button,select){min-height:39px;height:39px}
+}
+@media(max-width:389px){#lift #lab .rideHead .rideInfo{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ #lift #lab .transport:has(#play[aria-pressed=true]) #clock:before{animation:tickHalo 1.25s ease-out infinite}
+ @keyframes tickHalo{0%{box-shadow:0 0 0 0 #12b69177}80%,100%{box-shadow:0 0 0 5px #12b69100}}
+ #lift #lab .route .step.now{animation:stopMark .34s ease-out}
+ @keyframes stopMark{from{background:var(--soft)}}
+}
+#lift #lab .split{grid-template-rows:auto 1fr auto auto}
+#lift #lab .split .site{align-self:start}
+#lift #lab .split .replay{align-self:start}
+#lift #lab .rideStatus>span{align-self:start}
+#lift #lab .rideInfo{font-variant-numeric:tabular-nums}
+@media(max-width:1000px){
+ #lift #lab .split{grid-template-rows:auto}
+ #lift #lab .pair .setup{margin-bottom:8px}
+}
+@media(max-width:620px),(min-width:1001px) and (max-width:1279px){
+ #lift #lab .split .plan{grid-template-rows:auto auto auto minmax(260px,30vh) auto auto}
+}
+@media(max-width:620px){
+ #lift #lab .pair .route{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #lift #lab .pair .route button{padding:4px 1px;display:grid;align-content:center;text-align:center}
+ #lift #lab .pair .route button :is(span,b){font-size:11px;text-align:center;white-space:normal}
+ #lift #lab .pair .route button span{display:grid;align-items:center;line-height:1.16;min-height:2.32em}
+ #lift #lab .pair .route button b{letter-spacing:-.5px}
+}
+#lift #lab .carReadings{display:flex;gap:2px;margin-top:8px;line-height:1.25;color:var(--sub);font-variant-numeric:tabular-nums}
+#lift #lab .carReadings[hidden]{display:none}
+#lift #lab .carReadings span{flex:1;min-width:0;text-align:center;background:var(--soft);border-radius:6px;padding:4px 0}
+#lift #lab .carReadings span[data-active=true]{background:var(--zone);color:#fff}
+#lift #lab .carReadings :is(b,small){display:block;font-size:12px;white-space:nowrap;color:inherit}
+@media(max-width:360px){#lift #lab .carReadings small{font-size:11px;letter-spacing:-.5px}}

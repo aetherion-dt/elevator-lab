@@ -8,7 +8,9 @@ Enter a building: floors, lifts, people per lift, people who work there and how 
 
 **우리 건물 승강기로 충분할까, 로봇은 언제 보낼까** · 층수와 승강기, 근무 인원을 넣으면 출근 승객을 다 태울 수 있는지, 로봇이나 화물을 언제 보내야 승객이 더 기다리지 않는지 모의 승객으로 계산한다.
 
-![Planner for an 8-floor building with two lifts. The answer reads: send the robot at 08:05:30. The chart shows the added passenger wait for each departure and how late the robot leaves. The replay compares arrival order with zone priority at the same second.](docs/planner.png)
+Switch between the two dispatch diagrams and a 3D section of the selected policy at the same clock time. Door lights indicate boarding, unloading or a service stop. When a building has five or more lifts, a row above the section shows floor and direction by lift. For the totals, use the counters. The illustration shows up to 160 people waiting and up to ten per car. Short door and service cues are opt-in.
+
+![Eight-floor dispatch replay with lift positions and simultaneous lobby counts](docs/planner.png)
 
 **Reading the picture.** An 8-floor building with two 13-person lifts and 400 people gets 48 arrivals in five minutes and can carry 59. A robot sent at 08:02:45 adds 5 seconds to the average passenger wait. From 08:05:30 on it adds less than half a second.
 
@@ -17,6 +19,10 @@ Enter a building: floors, lifts, people per lift, people who work there and how 
 [Replay the outage](https://labs.atrn.ai/demo/elevator-lab/recovery.html?lang=en) · [고장 후 복구](https://labs.atrn.ai/demo/elevator-lab/recovery.html?lang=ko) · [停止と復旧](https://labs.atrn.ai/demo/elevator-lab/recovery.html?lang=ja)
 
 Select **Longest queue** under arrival-order dispatch with an outage. At 08:04:22 the simulation has 105 people waiting, compared with 95 at the same instant without the outage. Select either line key to switch the 3D view while keeping the clock fixed. Each figure in the lobby represents one waiting passenger. Positions illustrate the queue size, not assigned lifts or tracked people.
+
+In the [2D section](https://labs.atrn.ai/demo/elevator-lab/recovery.html?lang=en&view=2d), read the number in each car and the cumulative exits to the right. Orange marks the pickup restriction on A. Passengers already on board can finish their trip.
+
+![Lift A at the start of the pickup restriction, with the two queue curves](docs/queue-section.png)
 
 ![Queue comparison with 105 simulated passengers in the lobby and the two waiting curves](docs/queue.png)
 

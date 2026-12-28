@@ -456,7 +456,7 @@ get('csv').onclick=()=>{
 }
 
 /* Replay of the first morning */
-const slider=get('timeline')
+const slider=get('timeline'),ride=rideView(false)
 function drawReplay(){
  const {trip,policy}=state,{runs,peak}=view
  slider.max=Math.max(...runs.map(r=>r.length-1))
@@ -537,6 +537,7 @@ function draw(){
 }
 function move(t){
  const line=document.querySelector('.scrub line'),{runs}=view
+ ride(runs[state.policy],t,!!state.policy,false)
  line.setAttribute('x1',600*t/slider.max);line.setAttribute('x2',600*t/slider.max)
  runs.forEach((run,k)=>{
   const i=Math.min(Math.floor(t),run.length-1),a=run[i],b=run[i+1]||a

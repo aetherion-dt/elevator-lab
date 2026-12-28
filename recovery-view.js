@@ -100,7 +100,7 @@ function drawMinute(){
 const slider=get('timeline'),scrub=document.querySelector('.scrub svg')
 const run=()=>runs[state.mode]
 const paused=t=>!state.mode&&t>=OFF&&t<ON
-let steps=[],most=1
+let steps=[]
 const counts=[T('1층 대기','In the lobby','1階の待ち'),T('승강기 안','Riding','乗車中'),T('내린 승객','Out','降車'),'']
 get('counts').append(...counts.map(name=>el('div',{},el('dt',{},name),el('dd'))))
 // The line styles and the order stay fixed when the replay switches cases.
@@ -132,7 +132,6 @@ function drawReplay(){
   b.onclick=()=>seek(t)
   return b
  }))
- most=Math.max(1,...runs[0].at(-1).exits)
  get('counts').lastElementChild.firstElementChild.textContent=state.mode?T('중단했을 때 대기','Lobby if stopped','停止ありの待ち'):T('중단 없을 때 대기','Lobby, no stop','停止なしの待ち')
 }
 const at=(r,t)=>r[t]||r.at(-1)
@@ -156,63 +155,11 @@ function draw(t){
  move(t)
 }
 function move(t){
- const r=run(),i=Math.min(Math.floor(t),r.length-1)
+ const r=run()
  scrub.querySelector('line').setAttribute('x1',600*t/slider.max);scrub.querySelector('line').setAttribute('x2',600*t/slider.max)
- scene(r[i],r[i+1]||r[i],reduced.matches?0:t-Math.floor(t))
+ ride(r,t,!!state.policy,paused(t))
 }
-
-/* Building section. The page keeps working without WebGL. */
-const view=window.createSpatial?.(get('cutaway'),{lang,title:T('A·B·C 승강기 단면, 모의 계산','Section with lifts A, B and C, simulated','A・B・C号機の断面、模擬計算'),target:[0,0,7.8],yaw:-13,pitch:14,span:[24,20],distance:48,panLimit:10,aspect:1.28,mobileAspect:1.08})
-get('cutaway').hidden=!view
-function scene(s,next,fraction){
- view?.draw(g=>{
-  const box=(...args)=>g.box(...args)
-  const steel=0x58758a,stone=0xd2e1e6,night=0x233e54,out=0xd4631f,tone=state.policy?0x079d90:0x3a76dc
-  box(-10,-4,-.52,20,7.5,.5,steel)
-  box(-9.9,-3.9,-.04,19.8,7.3,.1,stone)
-  box(-4,1.45,0,8,.25,16.3,night)
-  for(const side of [-1,1]){
-   const x=side<0?-9:4
-   box(x,1.6,0,5,.18,16,0x829eac)
-   for(let i=0;i<4;i++)box(x+.15+i*1.45,-1,0,.09,2.6,16,0xbcd2dc)
-   for(let f=1;f<=16;f++){
-    box(x,-1.55,f-.14,5,3.5,.14,stone)
-    box(x,-1.56,f-.16,5,.12,.08,f%4?steel:night)
-    const n=s.exits[f]
-    if(n){
-     const width=4.75*n/most
-     box(side<0?-4-width:4,-1.69,f-.84,width,.18,.43,tone)
-    }
-   }
-  }
-  for(let n=0;n<4;n++)box(-4+n*2.6,-1.24,0,.19,2.85,16.2,steel)
-  box(-4.14,-1.5,16.14,8.3,3.5,.25,stone)
-  s.cabins.forEach((c,i)=>{
-   const x=(i-1)*2.6,z=c.position-1+(next.cabins[i].position-c.position)*fraction
-   const paint=!i&&paused(s.t)?out:c.job?0x8298a8:tone
-   for(const d of [-1,1])box(x+d*.81,.3,0,.08,.12,16,0xb5ccd4)
-   box(x-.05,0,z+.9,.09,.08,16-z,steel)
-   box(x-1,-1.48,z+.04,2,2,.91,paint)
-   box(x-.83,-1.51,z+.12,1.66,.04,.68,night)
-   const open=['탑승','하차','상차','하역'].includes(c.phase),w=open?.31:.79
-   for(const d of [-1,1])box(x+(d<0?-.82:.82-w),-1.56,z+.14,w,.04,.63,0xc4dde5)
-   box(x-1,-1.64,z+.82,2,.16,.13,paint)
-   for(let j=0;j<c.count;j++)box(x-.71+(j%5)*.31,-1.75,z+.24+Math.floor(j/5)*.26,.18,.16,.18,0xf2c38f)
-   g.label('cab'+i,[x,-1.7,16.45],'ABC'[i],c.job?states[c.job]:!i&&paused(s.t)?T('중단','Stopped','停止'):'',paint)
-  })
-  // Each marker represents one waiting passenger. Fill the three lobby
-  // sections from the centre out, with room for all 180 arrivals.
-  for(let j=0;j<s.q;j++){
-   const col=Math.floor(j/3)%10,row=Math.floor(j/30)
-   const x=[0,-5.8,5.8][j%3]+(col%2?1:-1)*(Math.floor(col/2)+.5)*.52+(row%2)*.12
-   const y=-1.98-row*.34
-   g.cylinder(x,y,.07,.14,.42,[tone,steel,0x9db3c1,night][j%4],6)
-   g.cylinder(x,y,.49,.1,.17,0xe9bd94,6)
-  }
-  const leaving=s.cabins.find(c=>c.off)
-  if(leaving)g.label('exit',[7,-1.8,leaving.position-.4],floor(leaving.position),'+'+leaving.off,tone)
- })
-}
+const ride=rideView(true)
 
 /* Wiring */
 const {seek}=lab.player({slider,button:get('play'),speed:get('speed'),draw,move})
