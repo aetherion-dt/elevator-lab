@@ -277,3 +277,27 @@ simulate.queueExtremes=function(frames){
  }
  return [rise,fall]
 }
+
+// A single scheduled robot trip, independent of the passenger dispatch simulation.
+simulate.robotTrip=function(params){
+ const one=key=>params.getAll(key).length===1?params.get(key):null
+ const number=(key,min,max)=>{
+  const raw=one(key)
+  return /^\d+$/.test(raw)&&+raw>=min&&+raw<=max?+raw:null
+ }
+ const from=number('fromFloor',1,100),to=number('toFloor',1,100)
+ const wait=number('waitSec',0,3600),ride=number('rideSec',1,3600),job=one('job')
+ if(!from||!to||from===to||wait===null||!ride||!['delivery','cleaning','patrol'].includes(job))return null
+ if(params.has('lang')&&!['ko','en','ja'].includes(one('lang')))return null
+ const total=wait+ride,door=Math.min(1,ride/5)
+ const marks=[0,wait,wait+door,total-door,total]
+ function sample(seconds){
+  const t=Math.max(0,Math.min(total,seconds))
+  const phase=marks.findLastIndex(start=>start<=t)
+  const fraction=phase===4?1:(t-marks[phase])/(marks[phase+1]-marks[phase])
+  const travel=phase<2?0:phase===2?fraction:1
+  const horizontal=phase===0?-1:phase===1?fraction-1:phase===2?0:fraction
+  return {phase,travel,horizontal,level:from+(to-from)*travel}
+ }
+ return {from,to,wait,ride,total,job,marks,sample}
+}

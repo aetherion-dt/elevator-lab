@@ -141,3 +141,33 @@ for(const zone of [false,true])for(const paused of [true,false]){
  if(!zone&&paused)assert.deepEqual([rise.to,rise.change,fall.to,fall.change],[230,25,374,-30])
 }
 assert.deepEqual(simulate.queueExtremes(Array(31).fill({arr:0,board:0,q:0})),[null,null])
+
+// Robot route links and exact phase boundaries
+{
+ const input={lang:'ko',job:'delivery',fromFloor:1,toFloor:2,waitSec:5,rideSec:10}
+ const trip=patch=>simulate.robotTrip(new URLSearchParams({...input,...patch}))
+ const route=trip()
+ assert.deepEqual(route.marks,[0,5,6,14,15])
+ assert.deepEqual(route.marks.map(t=>route.sample(t).phase),[0,1,2,3,4])
+ assert.equal(route.sample(10).level,1.5)
+ assert.equal(route.sample(5.5).horizontal,-.5)
+ assert.equal(route.sample(14.5).horizontal,.5)
+ assert.equal(route.sample(16).level,2)
+ for(const job of ['patrol','cleaning','delivery'])for(const lang of ['ja','ko','en']){
+  const down=trip({fromFloor:100,toFloor:1,waitSec:0,rideSec:1,lang,job})
+  assert.equal(down.sample(0).phase,1)
+  assert.ok(Math.abs(down.sample(.5).level-50.5)<1e-8)
+  assert.equal(down.sample(1).level,1)
+ }
+ assert.equal(trip({waitSec:3600,rideSec:3600}).total,7200)
+ for(const patch of [{lang:'es'},{job:'other'},{fromFloor:0},{toFloor:101},{toFloor:1},
+  {rideSec:0},{waitSec:-1},{rideSec:3601},{waitSec:3601},{rideSec:'2.2'},{waitSec:'1e2'},{fromFloor:' 2'}])
+  assert.equal(trip(patch),null)
+ for(const key of ['fromFloor','toFloor','job','rideSec','waitSec']){
+  const params=new URLSearchParams(input)
+  params.delete(key)
+  assert.equal(simulate.robotTrip(params),null)
+  params.append(key,input[key]);params.append(key,input[key])
+  assert.equal(simulate.robotTrip(params),null)
+ }
+}

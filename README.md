@@ -193,3 +193,11 @@ The planner models one group of up to 8 lifts in which every lift serves every f
 In the recovery replay, choose **Biggest 30s rise** or **Biggest 30s drop** to jump to the end of the highlighted interval. With arrival order and the outage, the queue grows from 62 to 87 between 08:03:20 and 08:03:50. All 25 arrivals are still waiting at the end of that interval. From 08:05:44 to 08:06:14, 30 people board and the queue falls from 97 to 67.
 
 The readout follows the selected simulation in both views. It counts arrivals and boardings after the starting frame through the current second. The first 30 seconds use the available history. The shortcuts compare complete 30-second intervals and select the earliest tie. Run `node test.js` to verify both policies with and without the outage.
+
+### Replay one robot trip
+
+[Open the 15-second delivery example](index.html?lang=en&fromFloor=1&toFloor=2&rideSec=10&waitSec=5&job=delivery). Press **Play** or choose a phase to seek. The example waits on floor 1 for five seconds, boards at 5 s, travels at 6 s, starts exiting at 14 s and finishes on floor 2 at 15 s. Use **Robot routes** to return to the wayfinding demo on the hosted site, or **Dispatch demo** to run the passenger simulation.
+
+This schematic uses the supplied schedule only. It does not dispatch a lift or predict passenger waits. Boarding and exit each take the smaller of one second and 20% of the supplied ride time for illustration. The clock always ends at `waitSec + rideSec`. Long sections omit intermediate floor labels.
+
+Supply distinct integer floors `fromFloor` and `toFloor` from 1 to 100, integer seconds `waitSec` from 0 to 3600 and `rideSec` from 1 to 3600, and `job=delivery`, `cleaning` or `patrol`. Optional `lang` accepts `ko`, `en` or `ja`. Missing required fields, duplicated trip fields or invalid values keep the standard demo. Run `node test.js` to check input limits and phase boundaries.

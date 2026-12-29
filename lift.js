@@ -1,4 +1,6 @@
 ;(()=>{
+const trip=simulate.robotTrip(lab.params)
+if(trip)return showRobotTrip(trip)
 const {T,params,reduced,clock,span,signed,people,floor,el}=lab
 const get=id=>document.getElementById(id)
 const names=[T('도착순','Arrival order','到着順'),T('구역 우선','Zone priority','ゾーン優先')]
@@ -727,3 +729,100 @@ fill();explain()
  }
 }
 })()
+
+// Replay the supplied interval without starting a second passenger simulation.
+function showRobotTrip(trip){
+ const {T,el,span,floor,reduced}=lab
+ const {from,to,wait,ride,total,marks,sample}=trip
+ const job={delivery:T('배송','Delivery','配送'),cleaning:T('청소','Cleaning','清掃'),patrol:T('순찰','Patrol','巡回')}[trip.job]
+ const phases=T(['대기','탑승','층간 이동','하차','완료'],['Wait','Board','Travel','Exit','Done'],['待機','乗車','階間移動','降車','完了'])
+ const main=document.getElementById('lab')
+ main.classList.add('singleRide')
+ main.querySelector('.split').remove()
+ lab.title(T('로봇 승강기 운행','Robot lift trip','ロボットの昇降'))
+ lab.themeButton()
+ const nav=document.getElementById('pages')
+ nav.append(el('a',{id:'robotBack',class:'lb-page',href:'/demo/wayfinding/robots.html?lang='+lab.lang},T('← 길찾기 로봇','← Robot routes','← ロボット経路')),
+  el('a',{id:'dispatchBack',class:'lb-page',href:lab.link('index.html')},T('배차 데모','Dispatch demo','配車デモ')))
+ document.getElementById('setting').textContent=T('길찾기 모의 일정 한 건을 재생합니다. 승객 배차 계산과는 별개입니다.','One simulated wayfinding trip, independent of passenger dispatch.','経路案内の模擬運行を1件再生します。乗客の配車計算とは別です。')
+ const route=job+' · '+floor(from)+' → '+floor(to)
+ const summary=T('대기 ','Wait ','待機 ')+span(wait)+' · '+T('운행 ','Ride ','運行 ')+span(ride)
+ const stage=el('section',{id:'robotTrip',class:'lb-card','aria-label':route})
+ main.append(stage)
+ stage.innerHTML=`<div class="tripTop"><h2 class="lb-h">${route}</h2><span>${summary}</span></div>
+ <svg id="tripSection" viewBox="0 0 540 320" role="img" aria-label="${route}">
+ <rect width="540" height="320" rx="14" fill="var(--soft)"/>
+ <path fill="#19364c" d="M204 0h132v320H204z"/>
+ <path stroke="#7592a7" stroke-width="4" d="M220 0v320M320 0v320"/>
+ <g id="tripDecks"></g>
+ <g id="tripCar">
+ <path stroke="#98afc2" stroke-width="4" d="M257 -340v270M283 -340v270"/>
+ <rect x="-55" y="-76" width="110" height="76" fill="#08786d" rx="6"/>
+ <rect x="-45" y="-67" width="90" height="63" fill="#caeee9"/>
+ <path stroke="white" stroke-width="3" d="M-14 -71h28"/>
+ </g>
+ <g id="tripBot"><ellipse rx="32" ry="4" fill="#142d45" opacity=".16"/>
+ <g fill="#142d45"><circle cx="-15" cy="-6" r="6"/><circle cx="15" cy="-6" r="6"/></g>
+ <rect x="-25" y="-47" width="50" height="39" rx="10" fill="#ffb34d" stroke="#55391a" stroke-width="2"/>
+ <rect x="-19" y="-41" width="38" height="15" rx="7" fill="#19364c"/>
+ <path stroke="#b6fff3" stroke-width="5" d="M-8 -36v5M8 -36v5"/>
+ </g></svg>
+ <div class="tripTop"><b id="tripStatus"></b><time id="tripTime"></time></div>`
+ const find=id=>stage.querySelector('#'+id)
+ const y=v=>from<to?288-v*184:104+v*184
+ const distance=Math.abs(to-from)
+ for(let i=0;i<=distance;i++){
+  if(i&&i<distance&&i%Math.ceil(distance/6))continue
+  const row=el('g',{svg:true,transform:'translate(0 '+y(i/distance)+')'})
+  const endpoint=!i||i===distance
+  row.append(el('path',{svg:true,d:'M16 0H204M336 0H524',stroke:endpoint?'var(--zone)':'var(--line)','stroke-width':endpoint?6:2}),
+   el('text',{svg:true,x:i?348:24,y:-9,fill:'var(--ink)','font-size':endpoint?23:16,'font-weight':650},floor(from+Math.sign(to-from)*i)))
+  find('tripDecks').append(row)
+ }
+ const slider=el('input',{type:'range',class:'lb-range',id:'tripSeek',min:0,max:total,step:0.1,value:0,'aria-label':T('경과 시간','Elapsed time','経過時間')})
+ const play=el('button',{type:'button',id:'tripPlay',class:'lb-btn main'})
+ const speed=el('select',{id:'tripSpeed',class:'lb-select','aria-label':T('재생 속도','Playback speed','再生速度')},...[1,5,30,120].map(n=>el('option',{value:n},n+'×')))
+ const phaseNotice=el('span',{role:'status',style:'position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden'})
+ stage.append(phaseNotice)
+ const buttons=phases.map((text,i)=>el('button',{type:'button',class:'lb-btn',disabled:i===0&&!wait},text))
+ stage.append(el('div',{class:'tripControls'},play,slider,speed),el('div',{id:'tripSteps'},buttons),
+  el('p',{class:'lb-lead'},T('탑승과 하차는 운행 시간에 포함해 표현합니다. 층 간격은 도식입니다.','Boarding and exit are illustrated within the ride time. Floor spacing is schematic.','乗降は運行時間内に含めて描画します。階の間隔は模式的です。')))
+ let t=0,frame=0,last=0
+ function draw(){
+  const s=sample(t)
+  const progress=reduced.matches?Math.abs(Math.round(s.level)-from)/distance:s.travel
+  const offset=reduced.matches?Math.round(s.horizontal):s.horizontal
+  find('tripBot').setAttribute('transform','translate('+(270+offset*134)+' '+y(progress)+')')
+  find('tripCar').setAttribute('transform','translate(270 '+y(progress)+')')
+  if(phaseNotice.textContent!==phases[s.phase])phaseNotice.textContent=phases[s.phase]
+  const status=phases[s.phase]+' · '+floor(Math.round(s.level))
+  if(find('tripStatus').textContent!==status)find('tripStatus').textContent=status
+  const stamp=(Math.floor(t*10)/10).toFixed(1)+' / '+total+T('초',' s','秒')
+  find('tripTime').textContent=stamp
+  slider.value=Math.floor(t*10)/10
+  slider.setAttribute('aria-valuetext',status+' · '+stamp)
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s.phase)))
+ }
+ function pause(){
+  cancelAnimationFrame(frame);frame=0
+  play.textContent=t===total?T('다시','Replay','再度'):T('재생','Play','再生')
+ }
+ function seek(value){t=value;pause();draw()}
+ function tick(now){
+  t=Math.min(total,t+Math.max(0,now-last)*speed.value/1000)
+  last=now;draw()
+  if(t===total)pause()
+  else frame=requestAnimationFrame(tick)
+ }
+ play.onclick=()=>{
+  if(frame)return pause()
+  if(t===total)seek(0)
+  last=performance.now()
+  play.textContent=T('정지','Pause','停止')
+  frame=requestAnimationFrame(tick)
+ }
+ slider.oninput=()=>seek(+slider.value)
+ buttons.forEach((b,i)=>b.onclick=()=>seek(marks[i]))
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+ seek(0)
+}
