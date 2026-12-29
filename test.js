@@ -171,3 +171,37 @@ assert.deepEqual(simulate.queueExtremes(Array(31).fill({arr:0,board:0,q:0})),[nu
   assert.equal(simulate.robotTrip(params),null)
  }
 }
+
+// A waiting robot can defer exactly one pickup to waiting passengers.
+for(const zoned of [false,true]){
+ const replay=yieldOnce=>simulate(180,42,zoned,true,false,3600,false,{robot:60,freight:150,yieldOnce})
+ const normal=replay(false),deferred=replay(true)
+ const trip=deferred.trips.robot,t=normal.trips.robot.start
+ assert.equal(trip.yieldAt,t)
+ assert.equal(trip.yieldCount,10)
+ assert.deepEqual(normal.slice(0,t),deferred.slice(0,t))
+ assert.equal(normal[t].q-deferred[t].q,10)
+ assert.equal(deferred[t].cabins[1].count,10)
+ assert.equal(deferred[trip.start].cabins[1].job,'로봇')
+ const exits=deferred.slice(t,trip.start).filter((s,i)=>s.cabins[1].off&&!deferred[t+i-1].cabins[1].off)
+ assert.equal(exits.length,trip.yieldStops)
+ assert.equal(exits.reduce((n,s)=>n+s.cabins[1].off,0),10)
+ assert.equal(deferred.at(-1).done,180)
+ assert.ok(deferred.every(s=>s.arr===s.q+s.board&&s.board===s.done+s.cabins.reduce((n,c)=>n+c.count,0)))
+ if(!zoned)assert.deepEqual([t,normal[t].q,deferred[t].q,trip.start,trip.yieldStops,exits[0].t],[144,39,29,233,7,157])
+}
+assert.deepEqual(simulate(0,42,false,true,false,600,false,{robot:60,yieldOnce:true}).trips.robot,
+ simulate(0,42,false,true,false,600,false,{robot:60}).trips.robot)
+
+// The compact comparison reads both queues at one clock time, including after a shorter replay ends.
+{
+ const example=yieldOnce=>simulate(180,42,false,true,false,3600,false,{robot:60,freight:150,yieldOnce})
+ const base=example(false),alternative=example(true)
+ for(const [t,a,b] of [[0,0,0],[144,39,29],[157,42,32]]){
+  assert.equal(base[t].q,a)
+  assert.equal(alternative[t].q,b)
+  assert.equal(simulate.queueDifference(base,alternative,t),b-a)
+ }
+ assert.equal(simulate.queueDifference([{q:2}],[{q:2},{q:5}],1),3)
+ assert.equal(simulate.queueDifference(base,alternative,3600),0)
+}

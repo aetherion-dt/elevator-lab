@@ -122,6 +122,24 @@ function rideView(recovery){
    }
    for(let i=0;i<=N;i++)box(-half+i*pitch-.07,-1.26,0,.14,2.46,16.1,steel)
    box(-half,-1.5,16,half*2,3,.25,stone)
+   const bot=!recovery&&run.trips?.robot
+   const waiting=bot&&t>=bot.due&&(bot.start===null||t<bot.start)
+   const bay=Math.min(1,N-1),lane=-half+(bay+.5)*pitch
+   function rover(x,y,z,a){
+    box(x-.54*a,y-.36*a,z+.08*a,1.08*a,.72*a,.61*a,0xffb646)
+    box(x-.48*a,y-.38*a,z+.44*a,.96*a,.76*a,.22*a,night)
+    for(const d of [-1,1]){
+     box(x+d*.24*a-.06*a,y-.41*a,z+.5*a,.12*a,.06*a,.1*a,0x55ffe3)
+     cylinder(x+d*.34*a,y,z,.15*a,.15*a,night,8)
+    }
+    cylinder(x,y,z+.69*a,.27*a,.11*a,0xffdf8a,10)
+   }
+   if(waiting){
+    box(lane-.86,-4.22,.05,1.72,2.46,.03,night)
+    for(const d of [-1,1])box(lane+d*.79,-4.22,.09,.07,2.46,.03,0xffb646)
+    rover(lane,-3.53,.1,1.48)
+    label('holding',[-8,-3.4,1.5],T('로봇 대기','Robot waiting','ロボット待機'),lab.span(k-bot.due),orange)
+   }
    for(const c of cars){
     const {i,open,paint}=c,x=-half+(i+.5)*pitch,z=(c.f-1)*step,w=pitch*.84
     for(const d of [-1,1])box(x+d*w*.38,.23,0,.065,.09,16,edge)
@@ -132,8 +150,13 @@ function rideView(recovery){
     for(const d of [-1,1])box(x+(d<0?-w*.43:w*.43-door),-1.62,z+.12*step,door,.06,.67*step,0xbad0de)
     box(x-w/2,-1.65,z+.8*step,w,.14,.11*step,open>.5?0x15bd9e:paint)
     if(c.job&&c.phase!=='복귀'){
+     if(c.job==='로봇'&&bot){
+      const entering=c.phase==='상차'&&!reduced.matches?Math.max(0,1-(k+u-bot.start)/1.5):0
+      rover(x,-1.86-entering*1.67,z+.1*step,Math.min(.9*step,1.05)+entering*.43)
+     }else{
      box(x-.2*w,-1.89,z+.13*step,.4*w,.25,.39*step,0xffbc60)
      if(c.job==='로봇')box(x-.12*w,-1.91,z+.55*step,.24*w,.17,.14*step,night)
+    }
     }
     const content=c.stopped?T('정지','Idle','停止'):c.job&&c.phase!=='복귀'?service(c):people(c.count)
     // Keep signs above the hoistway, clear of moving doors and passengers.
@@ -145,6 +168,16 @@ function rideView(recovery){
       const px=x+(j%5-2)*radius*2.28,y=-1.83,z0=z+.16*step+Math.floor(j/5)*.31*step
       cylinder(px,y,z0,radius,.17*step,0x78f3d8,6)
       cylinder(px,y,z0+.17*step,radius*.74,.085*step,0xffd4a0,6)
+     }
+    }
+    // A short landing highlights the actual drop-off, including multiple riders.
+    if(!recovery&&c.off){
+     box(x-w*.5,-2.58,z+.015*step,w,1.03,.065*step,0x13b99e)
+     const n=Math.min(6,c.off),size=Math.min(w/(3*n),step*.14)
+     for(let j=0;j<n;j++){
+      const px=x+(j-(n-1)/2)*size*2.6
+      cylinder(px,-2.38,z+.09*step,size,.37*step,0x185270,8)
+      cylinder(px,-2.38,z+.46*step,size*.81,.18*step,0xffce93,8)
      }
     }
     // Door threshold lights follow the boarding and unloading phases.
@@ -159,7 +192,9 @@ function rideView(recovery){
    // A bounded sample keeps the queue legible for runs with thousands of arrivals.
    for(let j=0;j<Math.min(s.q,160);j++){
     const col=j%32,row=Math.floor(j/32)
-    const x=(col%2?1:-1)*(Math.floor(col/2)+.5)*.59+(row%2)*.11,y=-2.12-row*.46
+    const base=(col%2?1:-1)*(Math.floor(col/2)+.5)*.59+(row%2)*.11
+    const clear=waiting||bot&&bot.start!==null&&k>=bot.start&&k<bot.start+2
+    const x=clear?base*.9+(base<lane?-1:1)+lane*.1:base,y=-2.12-row*.46
     cylinder(x,y,.06,.15,.4,[accent,steel,0x85aabb,night][j%4],6)
     cylinder(x,y,.46,.12,.19,0xf3bd91,6)
    }

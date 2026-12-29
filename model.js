@@ -12,7 +12,7 @@ const tripJobs=jobsOf(firstBuilding)
 const middle=b=>Math.floor(b.top/2)
 // Zone priority pairs lifts: the first of a pair prefers the lower half, the second the upper half. An odd last lift follows the longest waiter.
 const zoneOf=(b,k)=>b.lifts%2&&k===b.lifts-1?'any':k%2?'high':'low'
-function dispatch({n,seed,zoned,skew=false,limit=3600,pauseA=false,robot=null,freight=null,building=firstBuilding,together=false},each){
+function dispatch({n,seed,zoned,skew=false,limit=3600,pauseA=false,robot=null,freight=null,building=firstBuilding,together=false,yieldOnce=false},each){
  if(!Number.isInteger(limit)||limit<600||limit>3600)throw new RangeError('Expected 600–3600 seconds')
  for(const due of [robot,freight])if(due!==null&&(!Number.isInteger(due)||due<0||due>3600))throw new RangeError('Expected a departure within 0–3600 seconds')
  const {top,lifts,capacity,travel,stop,lobby,transfer}=building,mid=middle(building),jobs=jobsOf(building)
@@ -51,7 +51,11 @@ function dispatch({n,seed,zoned,skew=false,limit=3600,pauseA=false,robot=null,fr
   // Finish existing trips, then withhold new A-car dispatches until 08:03.
   if(pauseA&&k===0&&t>=60&&t<180)return false
   const name=own[k].find(name=>trips[name].start===null&&t>=trips[name].due)
-  if(name){
+  // Only the robot can give up its first available lobby pickup.
+  if(name==='robot'&&yieldOnce&&live.q.length&&trips.robot.yieldAt===undefined){
+   trips.robot.yieldAt=t
+   trips.robot.yieldCount=Math.min(capacity,live.q.length)
+  }else if(name){
    trips[name].start=t
    c.trip=name
    c.job=jobs[name].job
@@ -73,6 +77,7 @@ function dispatch({n,seed,zoned,skew=false,limit=3600,pauseA=false,robot=null,fr
   }
   live.boarded+=c.load.length
   c.stops=[...new Set(c.load.map(p=>p.f).sort((a,b)=>a-b)),1]
+  if(trips.robot?.yieldAt===t&&k===jobs.robot.car)trips.robot.yieldStops=c.stops.length-1
   leave(c,t+lobby+c.load.length*transfer)
   return true
  }
@@ -96,7 +101,7 @@ function simulate(n,seed,zoned,service=true,skew=false,limit=600,pauseA=false,pl
  const {robot=null,freight=null}=service?plan:{}
  let frames=[],wait=[],sorted=[]
  const {travel}=building
- const live=dispatch({n,seed,zoned,skew,limit,pauseA,robot,freight,building},(t,{people,cars,q,arrived,done,exits})=>{
+ const live=dispatch({n,seed,zoned,skew,limit,pauseA,robot,freight,building,yieldOnce:plan.yieldOnce},(t,{people,cars,q,arrived,done,exits})=>{
   if(wait.length!==arrived-q.length){
    wait=[]
    for(let i=0;i<arrived;i++)if(people[i].boarded!==undefined)wait.push(people[i].boarded-people[i].t)
@@ -300,4 +305,10 @@ simulate.robotTrip=function(params){
   return {phase,travel,horizontal,level:from+(to-from)*travel}
  }
  return {from,to,wait,ride,total,job,marks,sample}
+}
+
+// Compare the same second even when one run has already cleared.
+simulate.queueDifference=function(base,alternative,t){
+ const waiting=run=>(run[t]??run.at(-1)).q
+ return waiting(alternative)-waiting(base)
 }

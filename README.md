@@ -201,3 +201,15 @@ The readout follows the selected simulation in both views. It counts arrivals an
 This schematic uses the supplied schedule only. It does not dispatch a lift or predict passenger waits. Boarding and exit each take the smaller of one second and 20% of the supplied ride time for illustration. The clock always ends at `waitSec + rideSec`. Long sections omit intermediate floor labels.
 
 Supply distinct integer floors `fromFloor` and `toFloor` from 1 to 100, integer seconds `waitSec` from 0 to 3600 and `rideSec` from 1 to 3600, and `job=delivery`, `cleaning` or `patrol`. Optional `lang` accepts `ko`, `en` or `ja`. Missing required fields, duplicated trip fields or invalid values keep the standard demo. Run `node test.js` to check input limits and phase boundaries.
+
+### Who boards lift B first?
+
+[Compare boarding order](index.html?lang=en&passengers=180&t=144#replay) · [로봇 양보 비교](index.html?lang=ko&passengers=180&t=144#replay) · [乗車順の比較](index.html?lang=ja&passengers=180&t=144#replay)
+
+Select **Pickup**, then switch between **Robot first** and **One passenger trip first**. The clock stays fixed. The amber robot waits in a marked lane while the car serves one passenger trip. **Yield · exit** jumps to the first passenger drop-off on that trip. A green landing marks an exit, with up to six figures per stop.
+
+In the simulated 180-person example with arrival order and seed 42, lift B is free at 08:02:24. Sending the robot leaves 39 people waiting. Giving ten riders the next trip leaves 29 at that instant. They make seven stops, starting at 08:02:37 on floor 5. The robot boards at 08:03:53, 89 seconds later.
+
+This switch changes the replay and its wait counters only. Departure recommendations and exported planning results still use robot priority. If no one is waiting when the robot can board, the page links to the example instead. Run `node test.js` for timing, stop counts and passenger conservation checks.
+
+When a pickup is contested, the replay opens in **Focus**. The clock, playback slider, two boarding choices and cutaway stay together. **Lobby change if yielding** subtracts the robot-first queue from the passenger-first queue at the displayed second. At 08:02:24 this is 29 − 39 = −10 people. The robot delay refers to the full trip decision, so it stays at 89 seconds as the queue changes. Choose **Chart & scenes** for the full timeline, speed and scene menu. **Focus** returns to the same second and boarding order.

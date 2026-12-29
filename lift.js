@@ -459,8 +459,95 @@ get('csv').onclick=()=>{
 
 /* Replay of the first morning */
 const slider=get('timeline'),ride=rideView(false)
+// Single-seed boarding order comparison. The departure planner keeps its original rules.
+const replayPanel=get('replay')
+const layoutToggle=el('button',{type:'button',id:'orderLayout',class:'lb-btn','aria-controls':'route ends scene range'})
+replayPanel.querySelector('.transport').append(layoutToggle)
+let compactOrder=true
+function applyLayout(){
+ const active=!layoutToggle.hidden&&compactOrder
+ replayPanel.classList.toggle('focusOrder',active)
+ layoutToggle.setAttribute('aria-expanded',String(!active))
+ layoutToggle.textContent=active?T('차트·장면','Chart & scenes','グラフ・場面'):T('집중 보기','Focus','集中表示')
+}
+function frameOrder(){
+ if(!replayPanel.classList.contains('focusOrder'))return
+ const top=get('play').getBoundingClientRect().top
+ const bottom=get('cutaway').getBoundingClientRect().bottom
+ if(top<100||bottom>innerHeight-8)replayPanel.scrollIntoView({block:'start',behavior:'instant'})
+}
+layoutToggle.onclick=()=>{
+ compactOrder=!compactOrder
+ applyLayout()
+ replayPanel.scrollIntoView({block:'start',behavior:'instant'})
+}
+const priorityBox=el('div',{id:'boardingOrder'})
+const fork=el('button',{type:'button',class:'lb-btn',id:'boardMoment'})
+const orderButtons=[T('로봇 먼저','Robot first','ロボット優先'),T('승객 한 차례 먼저','One passenger trip first','乗客を1便優先')].map((text,i)=>{
+ const b=el('button',{type:'button',class:'lb-btn',id:i?'yieldOnce':'robotFirst','aria-controls':'cutaway towers'},el('span',{},text),el('b'),el('small'))
+ b.onclick=()=>{stop();order=i;drawReplay();seek(Math.min(+slider.value,+slider.max))}
+ return b
+})
+const example=el('a',{id:'mixedExample',class:'lb-btn',href:lab.link('index.html',{passengers:180,t:144})+'#replay'},T('승객 180명 · 로봇 양보 비교 열기','Compare boarding order · 180 riders','乗客180人の例で乗車順を比較'))
+const scope=el('small',{id:'orderScope'})
+const firstStop=el('button',{type:'button',class:'lb-btn',id:'yieldStop'})
+priorityBox.append(example,fork,firstStop,...orderButtons,scope)
+get('towers').before(priorityBox)
+priorityBox.addEventListener('click',frameOrder)
+const difference=el('span',{id:'queueDelta'})
+
+scope.after(difference)
+let normal,alternate,order=0
+function prepareOrder(){
+ if(normal===view.runs||alternate===view.runs)return
+ normal=view.runs
+ order=0
+ const {n,low,b,due}=view
+ alternate=due.robot==null?null:normal.map((run,k)=>{
+  const t=run.trips.robot?.start
+  if(t==null||run[t].q===0&&run[t].board===(run[t-1]?.board??0))return run
+  return simulate(n,42,!!k,true,low,state.range,false,{...due,yieldOnce:true},b)
+ })
+}
+function updateOrder(){
+ const i=state.policy,robot=alternate?.[i].trips.robot
+ const t=robot?.yieldAt
+ example.hidden=t!=null
+ layoutToggle.hidden=difference.hidden=t==null
+ if(t!=null)slider.setAttribute('aria-describedby','queueDelta orderScope')
+ else slider.removeAttribute('aria-describedby')
+ applyLayout()
+ fork.hidden=scope.hidden=t==null
+ if(t==null)order=0
+ firstStop.hidden=t==null
+ if(t!=null){
+  const k=Math.min(1,view.b.lifts-1)
+  fork.textContent=T('탑승 선택','Pickup','乗車判断')+' · '+clock(t)
+  fork.onclick=()=>seek(t)
+  const first=alternate[i].find(s=>s.t>t&&s.cabins[k].off>0)
+  firstStop.disabled=!first
+  firstStop.textContent=T('양보 후 하차','Yield · exit','譲った後の降車')+' · '+(first?clock(first.t):'–')
+  firstStop.onclick=()=>{order=1;drawReplay();seek(first.t)}
+  const delay=robot.start==null?null:robot.start-t
+  const rideDelay=delay==null?T('시간 내 미탑승','Not boarded in replay','再生時間内は未乗車'):
+   T('로봇 +'+delay+'초','Robot +'+delay+' s','ロボット +'+delay+'秒')
+  scope.textContent=rideDelay+' · '+letter(k)+' · '+people(robot.yieldCount)+' · '+T(robot.yieldStops+'곳 정차 · 재생만 변경',robot.yieldStops+' stops · replay only',robot.yieldStops+'か所停車・再生のみ変更')
+ }
+ orderButtons.forEach((b,k)=>{
+  b.hidden=t==null
+  if(b.hidden)return
+  b.setAttribute('aria-pressed',String(k===order))
+  const start=(k?alternate:normal)[i].trips.robot.start
+  b.lastElementChild.textContent=T('로봇 탑승 ','Robot boards ','ロボット乗車 ')+(start==null?T('시간 내 미탑승','pending','未乗車'):clock(start))
+ })
+ view.runs=order?alternate:normal
+}
 function drawReplay(){
- const {trip,policy}=state,{runs,peak}=view
+ prepareOrder()
+ updateOrder()
+
+ const {trip,policy}=state,{runs}=view
+ const peak=order?Math.max(1,...runs.map(r=>r.reduce((n,s)=>Math.max(n,s.q),0))):view.peak
  slider.max=Math.max(...runs.map(r=>r.length-1))
  const x=t=>600*t/slider.max,y=q=>47-43*q/peak
  document.querySelectorAll('.scrub polyline').forEach((line,k)=>line.setAttribute('points',runs[k].map(s=>x(s.t).toFixed(1)+','+y(s.q).toFixed(1)).join(' ')+' 600,'+y(runs[k].at(-1).q).toFixed(1)))
@@ -490,6 +577,15 @@ function drawReplay(){
 function draw(){
  const t=+slider.value,{trip}=state,{runs,n,b}=view,{top}=b,slim=b.lifts>4
  move(t)
+ if(alternate)orderButtons.forEach((button,k)=>{
+  const r=(k?alternate:normal)[state.policy],s=r[t]||r.at(-1)
+  button.querySelector('b').textContent=T('로비 '+s.q+'명',s.q+' waiting','ロビー '+s.q+'人')
+ })
+ if(!difference.hidden){
+  const delta=simulate.queueDifference(normal[state.policy],alternate[state.policy],t)
+  const n=(delta>0?'+':'')+delta
+  difference.textContent=T('양보 시 로비 '+n+'명','Lobby change if yielding: '+n,'譲った場合の待ち人数 '+n+'人')
+ }
  set('clock',clock(t))
  slider.setAttribute('aria-valuetext',clock(t))
  const route=[...get('route').children],passed=route.filter(x=>x.dataset.t!==''&&+x.dataset.t<=t)

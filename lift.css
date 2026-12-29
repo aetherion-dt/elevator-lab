@@ -261,3 +261,39 @@
  #lift #lab #tripSteps button{font-size:12px}
  #lift #lab #tripTime{font-size:13px}
 }
+
+#lift #lab #boardingOrder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0;font-variant-numeric:tabular-nums}
+#lift #lab #boardingOrder .lb-btn{display:grid;justify-items:center;gap:2px;line-height:1.3;min-height:44px;height:auto;padding:6px 3px;font-size:13px;white-space:normal}
+#lift #lab #boardingOrder :is(#boardMoment,#yieldStop){background:var(--soft);color:var(--ink)}
+#lift #lab #boardingOrder b{font-size:17px}
+#lift #lab #boardingOrder small{font-size:12px;font-weight:500}
+#lift #lab #boardingOrder [aria-pressed=true]{background:var(--ink);color:var(--card);box-shadow:inset 0 -4px var(--zone)}
+#lift #lab #boardingOrder #mixedExample,#lift #lab #orderScope{grid-column:1/-1;text-align:center}
+#lift #lab #boardingOrder #mixedExample{color:var(--ink);background:var(--soft);text-decoration:underline}
+#lift #lab #orderScope{font-size:12px;color:var(--sub)}
+
+/* Keep the handoff and the lobby visible together. */
+#lift #lab .split #replay{scroll-margin-top:max(100px,env(safe-area-inset-top))}
+#lift #lab #queueDelta{grid-column:1/-1;text-align:center;color:var(--ink);background:var(--soft);font-weight:700;font-size:14px;border-radius:6px;line-height:24px}
+#lift #lab #orderLayout{font-size:13px;padding:4px 7px;min-height:44px}
+#lift #lab #replay:not(.focusOrder) #orderLayout{grid-column:1/-1}
+#lift #lab #replay.focusOrder .transport{grid-template-columns:minmax(68px,1fr) minmax(100px,1.4fr) minmax(100px,1.35fr);gap:5px}
+#lift #lab #replay.focusOrder #clock{grid-column:auto;font-size:21px;padding:0;justify-content:center}
+#lift #lab #replay.focusOrder :is(#scene,#range,#speed,#route,#ends,.scrub svg){display:none}
+#lift #lab #replay.focusOrder .scrub{height:32px;margin:0}
+#lift #lab #replay.focusOrder #timeline{height:36px;bottom:-2px}
+#lift #lab #replay.focusOrder .rideHead{margin:4px 0}
+#lift #lab #replay.focusOrder #boardingOrder{margin:3px 0;gap:4px}
+#lift #lab #replay.focusOrder #towers{margin-top:4px}
+#lift #lab #replay.focusOrder .spatialStage{max-height:clamp(230px,calc(100svh - 574px),405px)}
+#lift #lab #replay.focusOrder #cutaway{margin-top:4px}
+@media(max-width:620px){
+ #lift #lab #replay.focusOrder{padding:9px}
+ #lift #lab #replay.focusOrder #boardingOrder .lb-btn{padding:4px 2px}
+ #lift #lab #replay.focusOrder #orderLayout{font-size:12px;padding-inline:2px}
+}
+
+#lift #lab #replay.focusOrder #play{min-height:44px}
+#lift #lab #replay.focusOrder #timeline{height:44px;bottom:-5px}
+#lift #lab #replay.focusOrder .scrub{height:38px}
+#lift #lab #replay.focusOrder .rideHead .lb-tab{min-height:40px}
