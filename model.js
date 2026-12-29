@@ -260,3 +260,20 @@ simulate.best=function(rows,limit){
  return {spans,any:!!rows.length&&spans.length===1&&spans[0].first===0&&spans[0].last===rows.length-1,
   row:inside.length?inside.reduce((a,b)=>b.arrive<a.arrive?b:a):null}
 }
+
+// Changes between sampled frames exclude events already counted at the start.
+simulate.queueFlow=function(frames,t){
+ const end=frames[Math.min(t,frames.length-1)]
+ const start=frames[Math.min(Math.max(0,t-30),frames.length-1)]
+ return {from:Math.max(0,t-30),to:t,initial:start.q,final:end.q,
+  arrivals:end.arr-start.arr,boarded:end.board-start.board,change:end.q-start.q}
+}
+simulate.queueExtremes=function(frames){
+ let rise=null,fall=null
+ for(let t=30;t<frames.length;t++){
+  const flow=simulate.queueFlow(frames,t)
+  if(flow.change>0&&(!rise||flow.change>rise.change))rise=flow
+  if(flow.change<0&&(!fall||flow.change<fall.change))fall=flow
+ }
+ return [rise,fall]
+}

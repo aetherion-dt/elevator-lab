@@ -124,3 +124,20 @@ for(const z of [false,true]){
   assert.deepEqual(tail.map(s=>Math.round(s.mean*3)),r===normal?(z?[421,624]:[548,667]):(z?[566,696]:[616,725]))
  }
 }
+
+for(const zone of [false,true])for(const paused of [true,false]){
+ const frames=simulate.recoveryRun(180,zone,paused)
+ const changes=[]
+ for(let t=0;t<frames.length;t++){
+  const f=simulate.queueFlow(frames,t)
+  assert.equal(f.change,f.arrivals-f.boarded)
+  assert.equal(f.initial,frames[Math.max(0,t-30)].q)
+  if(t>=30)changes.push(frames[t].q-frames[t-30].q)
+ }
+ const [rise,fall]=simulate.queueExtremes(frames)
+ assert.equal(rise.to,30+changes.indexOf(Math.max(...changes)))
+ assert.equal(fall.to,30+changes.indexOf(Math.min(...changes)))
+ assert.equal(simulate.queueFlow(frames,frames.length+30).change,0)
+ if(!zone&&paused)assert.deepEqual([rise.to,rise.change,fall.to,fall.change],[230,25,374,-30])
+}
+assert.deepEqual(simulate.queueExtremes(Array(31).fill({arr:0,board:0,q:0})),[null,null])

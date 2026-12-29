@@ -187,3 +187,9 @@ The planner models one group of up to 8 lifts in which every lift serves every f
 ## License
 
 [MIT License](LICENSE) · Copyright 2026 Aetherion.
+
+### Follow the lobby queue
+
+In the recovery replay, choose **Biggest 30s rise** or **Biggest 30s drop** to jump to the end of the highlighted interval. With arrival order and the outage, the queue grows from 62 to 87 between 08:03:20 and 08:03:50. All 25 arrivals are still waiting at the end of that interval. From 08:05:44 to 08:06:14, 30 people board and the queue falls from 97 to 67.
+
+The readout follows the selected simulation in both views. It counts arrivals and boardings after the starting frame through the current second. The first 30 seconds use the available history. The shortcuts compare complete 30-second intervals and select the earliest tie. Run `node test.js` to verify both policies with and without the outage.

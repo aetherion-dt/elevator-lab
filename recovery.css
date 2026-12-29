@@ -121,3 +121,15 @@
 /* Rows kept for texts whose length changes with the setting. */
 @media(max-width:480px){#lift #lab #exits>p{min-height:93px}}
 @media(max-width:350px){#lift #lab #share{min-height:93px}#lift #lab #exits>p{min-height:116.5px}#lift #lab #exits>p:lang(en){min-height:163px}}
+
+#lift #lab #flowBand{fill:var(--ink);fill-opacity:.1;stroke:var(--ink);stroke-dasharray:4 3}
+#lift #lab #flow{margin:10px 0;font-variant-numeric:tabular-nums}
+#lift #lab #flowKeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#lift #lab #flowKeys button{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:5px 8px;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+#lift #lab #flowKeys button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+#lift #lab #flowKeys button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#lift #lab #flowRead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;margin-top:6px;font-size:13px;color:var(--ink)}
+@media(max-width:980px){
+ #lift #lab #flowKeys button{padding-inline:5px;font-size:12px}
+ #lift #lab #flowRead span:last-child{width:100%;text-align:right}
+}

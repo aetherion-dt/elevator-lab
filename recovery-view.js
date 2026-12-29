@@ -117,6 +117,24 @@ const queueKeys=queueNames.map((name,i)=>{
  queues.append(button)
  return button
 })
+slider.setAttribute('aria-describedby','flowRead')
+const flowKeys=[T('30초 최대 증가','Biggest 30s rise','30秒間の最大増加'),T('30초 최대 감소','Biggest 30s drop','30秒間の最大減少')].map(label=>{
+ const button=el('button',{type:'button','aria-controls':'timeline flowRead cutaway'},el('span',{},label),el('b'))
+ get('flowKeys').append(button)
+ return button
+})
+const net=n=>(n>0?'+':'')+n
+function displayFlow(t){
+ const f=simulate.queueFlow(run(),t)
+ const band=get('flowBand')
+ band.setAttribute('x',600*f.from/slider.max)
+ band.setAttribute('width',600*(t-f.from)/slider.max)
+ const range=clock(f.from)+' – '+clock(t)
+ const text=T('도착 '+f.arrivals+' · 탑승 '+f.boarded,f.arrivals+' arrived · '+f.boarded+' boarded','到着 '+f.arrivals+'人 · 乗車 '+f.boarded+'人')
+ const result=T('대기 ','Waiting ','待ち ')+f.initial+' → '+f.final+' ('+net(f.change)+')'
+ get('flowRead').replaceChildren(el('span',{},range),el('b',{},result),el('span',{},text))
+ flowKeys.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.time===String(t))))
+}
 function drawReplay(){
  queueKeys.forEach((key,i)=>key.setAttribute('aria-pressed',String(i===state.mode)))
  const end=Math.max(...runs.map(r=>r.length-1)),peak=Math.max(1,...runs.flatMap(r=>r.map(s=>s.q))),x=t=>600*t/end
@@ -127,6 +145,15 @@ function drawReplay(){
  get('ends').children[2].textContent=clock(end)
  const r=run(),top=r.reduce((a,b)=>a.q>=b.q?a:b).t,out=r.drain.lastDelivery??r.length-1
  steps=[[state.mode?T('중단 없음','No stop','停止なし'):T('A호기 중단','A stops','A号機停止'),OFF],[state.mode?T('비교 시각','Reference','比較時刻'):T('다시 운행','A restored','運転再開'),ON],[T('대기 최대','Longest queue','待ち最多'),top],[T('마지막 하차','Last exit','最後の降車'),out]]
+ simulate.queueExtremes(r).forEach((flow,i)=>{
+  const b=flowKeys[i]
+  b.disabled=!flow
+  b.dataset.time=flow?.to??''
+  b.lastElementChild.textContent=flow?net(flow.change):'–'
+  if(flow)b.setAttribute('aria-label',[b.firstElementChild.textContent,net(flow.change),clock(flow.from)+' – '+clock(flow.to),people(flow.initial)+' → '+people(flow.final)].join(', '))
+  else b.removeAttribute('aria-label')
+  b.onclick=flow?()=>seek(flow.to):null
+ })
  get('route').replaceChildren(...steps.map(([name,t])=>{
   const b=el('button',{class:'step',type:'button'},el('span',{},name),el('b',{},clock(t)))
   b.onclick=()=>seek(t)
@@ -138,6 +165,7 @@ const at=(r,t)=>r[t]||r.at(-1)
 function draw(t){
  const s=at(run(),t),other=at(runs[1-state.mode],t)
  set('clock',clock(t))
+ displayFlow(t)
  const queueValues=runs.map(r=>people(at(r,t).q))
  queueKeys.forEach((key,i)=>key.lastElementChild.textContent=queueValues[i])
  slider.setAttribute('aria-valuetext',[clock(t),...queueNames.map((name,i)=>name+' '+queueValues[i])].join(', '))
