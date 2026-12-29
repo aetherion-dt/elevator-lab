@@ -297,3 +297,15 @@
 #lift #lab #replay.focusOrder #timeline{height:44px;bottom:-5px}
 #lift #lab #replay.focusOrder .scrub{height:38px}
 #lift #lab #replay.focusOrder .rideHead .lb-tab{min-height:40px}
+
+/* The native time slider covers the signed destination trace. */
+#lift #lab #replay:not(.focusOrder) :is(#gapTools,#gapChart){display:none}
+#lift #lab #replay.focusOrder #gapTools{display:grid;grid-template-columns:1fr 1.2fr;gap:5px}
+#lift #lab #gapTools :is(button,select){width:100%;min-width:0;min-height:44px;padding-inline:5px;font-size:13px;font-variant-numeric:tabular-nums}
+#lift #lab #gapTools select{padding-right:22px}
+#lift #lab #replay.focusOrder .scrub{height:49px;margin:3px 0}
+#lift #lab #replay.focusOrder .scrub #gapChart{display:block;height:48px;background:var(--soft);border-radius:6px}
+#lift #lab #replay.focusOrder #timeline{bottom:0;height:48px;opacity:.01;cursor:crosshair}
+#lift #lab #replay.focusOrder .scrub:focus-within{outline:2px solid var(--ring);outline-offset:1px}
+#lift #lab #replay.focusOrder .spatialStage{max-height:clamp(223px,calc(100svh - 631px),405px)}
+@media(max-width:480px){#lift #lab #gapTools :is(button,select){font-size:12px}}

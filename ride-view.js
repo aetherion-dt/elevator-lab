@@ -56,8 +56,8 @@ function rideView(recovery){
  const gate=phase=>['탑승','하차','상차','하역'].includes(phase)
  const char=i=>String.fromCharCode(65+i)
  const service=c=>c.job==='로봇'?T('로봇','Robot','ロボット'):T('화물','Cargo','貨物')
- function paint(run,t,zoned,restricted){
-  last=[run,t,zoned,restricted]
+ function paint(run,t,zoned,restricted,destination=0){
+  last=[run,t,zoned,restricted,destination]
   const k=Math.min(run.length-1,Math.floor(t)),s=run[k],next=run[k+1]||s,prev=run[k-1]||s
   const u=reduced.matches||k===run.length-1?0:t-k
   const top=s.exits.length-1,N=s.cabins.length
@@ -117,6 +117,10 @@ function rideView(recovery){
      const z=f*step,w=(side-.16)*s.exits[f]/high
      box(x,-1.46,z-.13*step,side,3,.13*step,stone)
      box(x,-1.51,z-.13*step,side,.08,.085*step,f%4?steel:night)
+     if(f===destination){
+      box(x,-1.74,z-.98*step,side,.22,.17*step,0xffae25)
+      if(dir<0)label('destination',[x+side/2,-1.8,z-.52*step],floor(f),'',0xd47906)
+     }
      if(w>0)box(dir<0?-half-w:half,-1.59,z-.78*step,w,.12,.39*step,accent)
     }
    }

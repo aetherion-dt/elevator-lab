@@ -205,3 +205,22 @@ assert.deepEqual(simulate(0,42,false,true,false,600,false,{robot:60,yieldOnce:tr
  assert.equal(simulate.queueDifference([{q:2}],[{q:2},{q:5}],1),3)
  assert.equal(simulate.queueDifference(base,alternative,3600),0)
 }
+
+// Count the people physically waiting in the lobby for each destination.
+for(const zoned of [false,true]){
+ const replay=yieldOnce=>simulate(180,42,zoned,true,false,3600,false,{robot:60,freight:150,yieldOnce})
+ const a=replay(false),b=replay(true),last=Math.max(a.length,b.length)-1
+ const [all,...floors]=simulate.destinationGap(a,b,last)
+ for(let t=0;t<=last;t++){
+  assert.equal(all.values[t],simulate.queueDifference(a,b,t))
+  assert.equal(floors.reduce((sum,r)=>sum+r.values[t],0),all.values[t])
+ }
+ for(const row of floors){
+  const waiting=(run,t)=>run.history.filter(p=>p.f===row.floor&&p.t<=t&&!(p.boarded<=t)).length
+  for(const t of [0,143,144,157,196,row.peak,last])assert.equal(row.values[t],waiting(b,t)-waiting(a,t))
+ }
+ if(!zoned){
+  const f=floors.find(r=>r.floor===15)
+  assert.deepEqual([f.peak,f.values[143],f.values[144],f.values[195],f.values[196]],[144,0,-3,-3,0])
+ }
+}

@@ -466,6 +466,7 @@ replayPanel.querySelector('.transport').append(layoutToggle)
 let compactOrder=true
 function applyLayout(){
  const active=!layoutToggle.hidden&&compactOrder
+ if(!active)gapFloor.value='0'
  replayPanel.classList.toggle('focusOrder',active)
  layoutToggle.setAttribute('aria-expanded',String(!active))
  layoutToggle.textContent=active?T('차트·장면','Chart & scenes','グラフ・場面'):T('집중 보기','Focus','集中表示')
@@ -479,6 +480,7 @@ function frameOrder(){
 layoutToggle.onclick=()=>{
  compactOrder=!compactOrder
  applyLayout()
+ plotGap();draw()
  replayPanel.scrollIntoView({block:'start',behavior:'instant'})
 }
 const priorityBox=el('div',{id:'boardingOrder'})
@@ -497,6 +499,43 @@ priorityBox.addEventListener('click',frameOrder)
 const difference=el('span',{id:'queueDelta'})
 
 scope.after(difference)
+// The compact time axis follows the selected destination. The two policy
+// cards continue to show the entire lobby, even when one floor is selected.
+const gapFloor=el('select',{id:'gapFloor',class:'lb-select','aria-label':T('1층 대기 승객의 목적층','Destination of lobby riders','1階で待つ人の行き先')})
+const gapPeak=el('button',{id:'gapPeak',type:'button',class:'lb-btn','aria-controls':'timeline cutaway'})
+const gapTools=el('div',{id:'gapTools'},gapFloor,gapPeak)
+const gapChart=el('svg',{id:'gapChart',viewBox:'0 0 600 48',preserveAspectRatio:'none','aria-hidden':'true'})
+const gapCursor=el('path',{svg:true,stroke:'var(--ink)','stroke-width':2,'vector-effect':'non-scaling-stroke'})
+const gapArea=el('path',{svg:true,fill:'var(--zone)','fill-opacity':.26,stroke:'var(--zone)','stroke-width':1.8,'vector-effect':'non-scaling-stroke'})
+gapChart.append(el('path',{svg:true,d:'M0 24H600',stroke:'var(--sub)','stroke-dasharray':'5 4'}),gapArea,gapCursor)
+const gapThumb=el('path',{svg:true,d:'M-7 0H7L0 9Z',fill:'var(--ink)'})
+gapChart.append(gapThumb)
+slider.before(gapChart)
+slider.parentElement.before(gapTools)
+let gapRows=[],gapRow
+const signedCount=n=>(n>0?'+':'')+n
+function plotGap(){
+ gapRow=gapRows.find(row=>row.floor===+gapFloor.value)||gapRows[0]
+ const {values,peak}=gapRow,scale=Math.abs(values[peak])
+ let path='M0 24V'+(24-values[0]*20/(scale||1))
+ for(let i=1;i<values.length;i++)if(values[i]!==values[i-1])
+  path+='H'+(600*i/+slider.max).toFixed(2)+'V'+(24-values[i]*20/scale).toFixed(2)
+ gapArea.setAttribute('d',path+'H600V24Z')
+ gapPeak.disabled=!scale
+ gapPeak.textContent=scale?T('최대 차이','Max gap','最大差')+' '+signedCount(values[peak])+' · '+clock(peak):T('차이 없음','No difference','差なし')
+}
+function prepareGap(){
+ gapTools.hidden=difference.hidden
+ if(gapTools.hidden){gapRow=null;return}
+ const f=+gapFloor.value
+ gapRows=simulate.destinationGap(normal[state.policy],alternate[state.policy],+slider.max)
+ gapFloor.replaceChildren(...gapRows.map(row=>el('option',{value:row.floor},
+  row.floor?T(row.floor+'층행','To '+floor(row.floor),row.floor+'階行き')+T(' · 최대 ',' · peak ',' · 最大 ')+signedCount(row.values[row.peak]):T('모든 목적층','All destinations','全行き先'))))
+ gapFloor.value=gapRows.some(row=>row.floor===f)?f:0
+ plotGap()
+}
+gapFloor.onchange=()=>{plotGap();seek(+slider.value);frameOrder()}
+gapPeak.onclick=()=>{seek(gapRow.peak);frameOrder()}
 let normal,alternate,order=0
 function prepareOrder(){
  if(normal===view.runs||alternate===view.runs)return
@@ -548,7 +587,8 @@ function drawReplay(){
 
  const {trip,policy}=state,{runs}=view
  const peak=order?Math.max(1,...runs.map(r=>r.reduce((n,s)=>Math.max(n,s.q),0))):view.peak
- slider.max=Math.max(...runs.map(r=>r.length-1))
+ slider.max=Math.max(...runs.map(r=>r.length-1),...(!difference.hidden?[normal[state.policy].length-1,alternate[state.policy].length-1]:[]))
+ prepareGap()
  const x=t=>600*t/slider.max,y=q=>47-43*q/peak
  document.querySelectorAll('.scrub polyline').forEach((line,k)=>line.setAttribute('points',runs[k].map(s=>x(s.t).toFixed(1)+','+y(s.q).toFixed(1)).join(' ')+' 600,'+y(runs[k].at(-1).q).toFixed(1)))
  get('ends').children[1].textContent=T('1층 대기 인원 · 최대 '+peak+'명','In the lobby · max '+peak,'1階の待ち人数・最大'+peak+'人')
@@ -582,9 +622,11 @@ function draw(){
   button.querySelector('b').textContent=T('로비 '+s.q+'명',s.q+' waiting','ロビー '+s.q+'人')
  })
  if(!difference.hidden){
-  const delta=simulate.queueDifference(normal[state.policy],alternate[state.policy],t)
+  const delta=gapRow.values[t]
   const n=(delta>0?'+':'')+delta
-  difference.textContent=T('양보 시 로비 '+n+'명','Lobby change if yielding: '+n,'譲った場合の待ち人数 '+n+'人')
+  const dest=gapRow.floor
+  const prefix=dest?T(dest+'층행 · ','To '+floor(dest)+' · ',dest+'階行き・'):''
+  difference.textContent=prefix+T('양보 시 로비 '+n+'명','Lobby change if yielding: '+n,'譲った場合の待ち人数 '+n+'人')
  }
  set('clock',clock(t))
  slider.setAttribute('aria-valuetext',clock(t))
@@ -635,7 +677,12 @@ function draw(){
 }
 function move(t){
  const line=document.querySelector('.scrub line'),{runs}=view
- ride(runs[state.policy],t,!!state.policy,false)
+ if(gapRow){
+  const x=600*t/+slider.max
+  gapCursor.setAttribute('d','M'+x+' 0v48')
+  gapThumb.setAttribute('transform','translate('+x+' 0)')
+ }
+ ride(runs[state.policy],t,!!state.policy,false,gapRow?.floor||0)
  line.setAttribute('x1',600*t/slider.max);line.setAttribute('x2',600*t/slider.max)
  runs.forEach((run,k)=>{
   const i=Math.min(Math.floor(t),run.length-1),a=run[i],b=run[i+1]||a

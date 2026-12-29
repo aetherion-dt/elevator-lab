@@ -213,3 +213,9 @@ In the simulated 180-person example with arrival order and seed 42, lift B is fr
 This switch changes the replay and its wait counters only. Departure recommendations and exported planning results still use robot priority. If no one is waiting when the robot can board, the page links to the example instead. Run `node test.js` for timing, stop counts and passenger conservation checks.
 
 When a pickup is contested, the replay opens in **Focus**. The clock, playback slider, two boarding choices and cutaway stay together. **Lobby change if yielding** subtracts the robot-first queue from the passenger-first queue at the displayed second. At 08:02:24 this is 29 − 39 = −10 people. The robot delay refers to the full trip decision, so it stays at 89 seconds as the queue changes. Choose **Chart & scenes** for the full timeline, speed and scene menu. **Focus** returns to the same second and boarding order.
+
+### Trace a destination through time
+
+In **Focus**, select **To 15F** and press **Max gap**. In the 180-person arrival-order example the first largest difference is at 08:02:24. Three fewer people bound for floor 15 are waiting in the ground-floor lobby if the robot yields. The full lobby counts remain 39 and 29. The amber strip marks the destination in 3D. Scrub to 08:03:16 and the floor 15 difference returns to zero.
+
+The step chart counts simulated arrivals through each second, excluding riders who have boarded by then. It subtracts the robot-first count from the passenger-first count. Below the center line means fewer waiting when the robot yields. The vertical scale follows the selected destination's largest absolute difference. Ties use the earliest second. This measures queue length, not time saved. The expanded chart compares dispatch policies across all destinations.

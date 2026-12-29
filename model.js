@@ -312,3 +312,31 @@ simulate.queueDifference=function(base,alternative,t){
  const waiting=run=>(run[t]??run.at(-1)).q
  return waiting(alternative)-waiting(base)
 }
+
+// Index lobby occupancy by destination. Arrival counts immediately, boarding
+// removes the rider in the same second. Unfinished waits persist to the horizon.
+simulate.destinationGap=function(base,alternative,end){
+ const rows=new Map()
+ function row(f){
+  if(!rows.has(f))rows.set(f,{floor:f,values:new Int32Array(end+1),peak:0})
+  return rows.get(f)
+ }
+ row(0)
+ for(const [run,sign] of [[base,-1],[alternative,1]]){
+  for(const rider of run.history){
+   if(rider.t>end)continue
+   for(const f of [0,rider.f]){
+    const values=row(f).values
+    values[rider.t]+=sign
+    if(rider.boarded!=null&&rider.boarded<=end)values[rider.boarded]-=sign
+   }
+  }
+ }
+ for(const r of rows.values()){
+  for(let t=1;t<=end;t++){
+   r.values[t]+=r.values[t-1]
+   if(Math.abs(r.values[t])>Math.abs(r.values[r.peak]))r.peak=t
+  }
+ }
+ return [...rows.values()].sort((a,b)=>a.floor-b.floor)
+}
