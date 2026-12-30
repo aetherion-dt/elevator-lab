@@ -224,3 +224,18 @@ for(const zoned of [false,true]){
   assert.deepEqual([f.peak,f.values[143],f.values[144],f.values[195],f.values[196]],[144,0,-3,-3,0])
  }
 }
+
+// Same rider, same arrival stream, different dispatch policies.
+for(const outage of [true,false]){
+ const histories=[false,true].map(zone=>simulate.recoveryRun(180,zone,outage).history)
+ for(const i of [0,1]){
+  const r=simulate.longestRider(histories,i)
+  assert.deepEqual(r,{id:71,floor:2,arrival:291,boards:outage?[631,607]:[612,567]})
+  assert.equal(r.boards[i]-r.arrival,Math.max(...histories[i].map(p=>p.boarded-p.t)))
+ }
+}
+const riderFixture={id:0,t:10,f:2,boarded:10}
+assert.equal(simulate.longestRider([[],[]],0),null)
+assert.equal(simulate.longestRider([[riderFixture],[{...riderFixture,id:2}]],0),null)
+assert.equal(simulate.longestRider([[{...riderFixture,boarded:null}],[riderFixture]],0),null)
+assert.deepEqual(simulate.longestRider([[riderFixture],[riderFixture]],0).boards,[10,10])

@@ -219,3 +219,9 @@ When a pickup is contested, the replay opens in **Focus**. The clock, playback s
 In **Focus**, select **To 15F** and press **Max gap**. In the 180-person arrival-order example the first largest difference is at 08:02:24. Three fewer people bound for floor 15 are waiting in the ground-floor lobby if the robot yields. The full lobby counts remain 39 and 29. The amber strip marks the destination in 3D. Scrub to 08:03:16 and the floor 15 difference returns to zero.
 
 The step chart counts simulated arrivals through each second, excluding riders who have boarded by then. It subtracts the robot-first count from the passenger-first count. Below the center line means fewer waiting when the robot yields. The vertical scale follows the selected destination's largest absolute difference. Ties use the earliest second. This measures queue length, not time saved. The expanded chart compares dispatch policies across all destinations.
+
+### Follow the longest individual wait
+
+In [the recovery replay](recovery.html?lang=en), choose **Longest wait**. The highlighted interval runs from lobby arrival to boarding. The orange floor marker shows the destination. The lobby figures represent counts, not tracked individuals. Select **Arrival** or **Boarding** to seek. Switch dispatch rules without changing the clock, or choose **Queue** to return to the 30-second comparisons.
+
+In the simulated seed 42 outage, the longest-waiting rider arrives at 08:04:51 for floor 2. Arrival order boards this rider at 08:10:31 (340 seconds), zone priority at 08:10:07 (316 seconds). Both cases use the same rider ID, arrival and destination. Without the outage, boarding occurs at 08:10:12 and 08:09:27 respectively. This is one passenger, distinct from the slowest 5% mean and P95 in the minute chart. Unfinished histories are not ranked. Run `node test.js` to reproduce the comparison.

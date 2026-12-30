@@ -19,17 +19,17 @@ const fields=[
  {key:'lifts',param:'lifts',min:1,max:8,step:1,label:T('승강기(대)','Lifts','台数')},
  {key:'capacity',param:'capacity',min:4,max:30,step:1,label:T('정원(명)','Per lift','定員(人)')},
  {key:'people',param:'people',min:10,max:8000,step:10,label:T('근무 인원','People','在館人数')},
- {key:'share',param:'share',min:1,max:20,step:.5,label:T('5분 도착 %','% in 5 min','5分到着 %')},
- {key:'robotFloor',param:'robotfloor',min:2,max:40,step:1,label:T('로봇 층','Robot to','ロボット階')},
- {key:'freightFloor',param:'freightfloor',min:2,max:40,step:1,label:T('화물 층','Freight to','貨物階')}
+ {key:'share',param:'share',min:1,max:20,step:.5,label:T('5분 내 도착 비율(%)','% in 5 min','5分到着 %')},
+ {key:'robotFloor',param:'robotfloor',min:2,max:40,step:1,label:T('로봇 목적층','Robot to','ロボット階')},
+ {key:'freightFloor',param:'freightfloor',min:2,max:40,step:1,label:T('화물 목적층','Freight to','貨物階')}
 ]
 const handling=[
  {key:'travel',min:.5,max:10,step:.1,label:T('한 층 이동','Per floor','1階分の移動')},
  {key:'stop',min:1,max:60,step:.5,label:T('정차 1회','Per stop','停車1回')},
  {key:'lobby',min:1,max:60,step:.5,label:T('1층 정차','Lobby stop','1階の停車')},
  {key:'transfer',min:0,max:10,step:.1,label:T('1인 승하차','Per person','1人の乗降')},
- {key:'robotLoad',min:0,max:300,step:1,label:T('로봇 싣기','Robot in','ロボット乗車')},
- {key:'robotUnload',min:0,max:300,step:1,label:T('로봇 내리기','Robot out','ロボット降車')},
+ {key:'robotLoad',min:0,max:300,step:1,label:T('로봇 탑승','Robot in','ロボット乗車')},
+ {key:'robotUnload',min:0,max:300,step:1,label:T('로봇 하차','Robot out','ロボット降車')},
  {key:'freightLoad',min:0,max:300,step:1,label:T('화물 싣기','Freight in','貨物積込')},
  {key:'freightUnload',min:0,max:300,step:1,label:T('화물 내리기','Freight out','貨物降ろし')}
 ]
@@ -107,19 +107,19 @@ const cell=f=>{
 }
 get('inputs').prepend(...fields.map(cell))
 get('handling').append(el('h3',{},T('걸리는 시간(초)','Times in seconds','所要時間（秒）')),...handling.map(cell),
- el('label',{class:'lb-field wide'},el('span',{},T('승객이 가는 층','Where people go','乗客の行き先')),el('select',{class:'lb-select',id:'floors'},el('option',{value:'all'},T('모든 층','Every floor','すべての階')),el('option',{value:'low'},T('아래 절반만','Lower half only','下半分のみ')))))
+ el('label',{class:'lb-field wide'},el('span',{},T('승객이 가는 층','Where people go','乗客の行き先')),el('select',{class:'lb-select',id:'floors'},el('option',{value:'all'},T('모든 층','Every floor','すべての階')),el('option',{value:'low'},T('저층에 집중','Lower half only','下半分のみ')))))
 set('more',T('세부 설정','Details','詳細設定'))
 get('within').append(...[0,5,10,20].map(v=>el('option',{value:v},v?T(v+'초까지','up to '+v+' s',v+'秒まで'):T('없음','none','なし'))))
 get('within').value=state.within
-get('within').previousElementSibling.textContent=T('대기 증가 허용','Added wait allowed','待ち増加の許容')
-get('send').setAttribute('aria-label',T('이날 보내는 운행','Trips that morning','この朝の運行'))
+get('within').previousElementSibling.textContent=T('허용할 추가 대기시간','Added wait allowed','待ち増加の許容')
+get('send').setAttribute('aria-label',T('운행할 대상','Trips that morning','この朝の運行'))
 get('busy').setAttribute('aria-label',T('계산 진행','Calculation progress','計算の進み具合'))
-get('figures').append(...[T('5분 동안 도착','Arrive in 5 min','5分間の到着'),T('5분 수송 능력','Carried in 5 min','5分間の輸送能力'),T('08:10에 대기','Waiting at 08:10','08:10の待ち人数'),T('평균 대기','Average wait','平均待ち')].map(x=>el('div',{},el('dt',{},x),el('dd',{}))))
+get('figures').append(...[T('5분 동안 도착','Arrive in 5 min','5分間の到着'),T('5분 수송 능력','Carried in 5 min','5分間の輸送能力'),T('08:10 대기 인원','Waiting at 08:10','08:10の待ち人数'),T('평균 대기','Average wait','平均待ち')].map(x=>el('div',{},el('dt',{},x),el('dd',{}))))
 ;[...get('range').options].forEach((o,i)=>o.text=T(['끝까지','08:10까지','08:20까지'],['Full run','To 08:10','To 08:20'],['最後まで','08:10まで','08:20まで'])[i])
 get('range').setAttribute('aria-label',T('재생 범위','Replay range','再生範囲'))
 document.querySelector('.plotHead b').textContent=T('승객 평균 대기 증가','Added wait per passenger','乗客の平均待ち時間の増加')
-set('outcomeTitle',T('이 시각에 보냈을 때','With this departure','この時刻に出した場合'))
-get('trips').setAttribute('aria-label',T('시각을 정할 운행','Trip to schedule','時刻を決める運行'))
+set('outcomeTitle',T('선택한 시각의 운행 결과','With this departure','この時刻に出した場合'))
+get('trips').setAttribute('aria-label',T('출발 대상','Trip to schedule','時刻を決める運行'))
 get('policy').setAttribute('aria-label',T('배차 방식','Dispatch policy','配車方式'))
 get('trips').append(...Object.keys(jobs).map(key=>{
  const b=el('button',{class:'lb-tab trip',type:'button','data-trip':key})
@@ -136,9 +136,9 @@ get('speed').setAttribute('aria-label',T('재생 속도','Playback speed','再�
 get('rules').firstElementChild.textContent=T('계산 규칙','How it is calculated','計算ルール')
 const paper=(text)=>el('a',{href:'https://liftescalatorlibrary.org/paper_indexing/papers/00000049.pdf',target:'_blank',rel:'noopener noreferrer'},text)
 get('rules').lastElementChild.append(...T([
- ['승객은 08:00부터 5분 동안 1층에 고르게 오고, 2층부터 맨 위층까지 같은 확률로 갑니다. 난수 시드 42–62로 만든 모의 아침 21번을 평균하며, 재생은 시드 42입니다. 실제 건물 기록이 아닙니다.'],
+ ['승객은 08:00부터 5분 동안 1층에 고르게 오고, 2층부터 맨 위층까지 같은 확률로 갑니다. 난수 시드 42–62로 모의 운행한 21회의 평균이며, 재생에는 시드 42를 사용합니다. 실제 건물 기록이 아닙니다.'],
  ['도착순은 먼저 온 사람부터 정원까지 태웁니다. 구역 우선은 승강기를 둘씩 묶어 한 대는 아래 절반, 한 대는 위 절반 층의 승객을 먼저 태웁니다. 대수가 홀수면 마지막 승강기는 가장 오래 기다린 승객의 구역을 따릅니다. 75초 이상 기다린 승객은 먼저 탑니다.'],
- ['로봇은 B호기(한 대뿐이면 A호기), 화물은 마지막 호기로 갑니다. 보내는 시각 뒤 그 승강기가 1층에 돌아오면 승객 없이 운행하며, 늦음은 그때까지 기다린 시간입니다.'],
+ ['로봇은 B호기(한 대뿐이면 A호기), 화물은 마지막 호기로 갑니다. 예약 시각 이후 해당 승강기가 1층에서 비면 전용 운행을 시작합니다. 예약부터 운행 시작까지가 탑승 지연 시간입니다.'],
  ['5분 도착률 12%와 정차 시간은 ',paper('Peters의 승강기 설계 논문(2013)'),'을 따랐습니다. 5분에 설계 인원의 12%를 나르면 대부분의 건물에 충분할 수 있다는 내용입니다. 중층 예시가 논문의 예제 건물이며 초속 2.5m, 층고 3.8m, 문 열림 1.8초·유지 2초·닫힘 2.9초에서 한 층 1.5초, 정차 10.5초를 구했습니다. 저층·고층 예시의 규모와 이동 시간은 가정입니다.'],
  ['수송 능력은 줄이 끊기지 않을 때 5분 동안 태운 인원입니다. 승강기 설계의 왕복 시간 식으로 구한 값과 네 예시에서 3% 이내로 같습니다. 둘 다 정원까지 태운다고 봅니다. 논문의 예제는 정원의 80%만 태우므로 실제 여유는 더 작을 수 있습니다. 넘는 인원이 10% 이내면 조금 모자란다고 적습니다.'],
  ['과부하 예시는 이 실험의 처음 조건으로, 10인승 3대에 5분 동안 900명이 옵니다. 한 층 2초, 정차 4초, 1층 5초로 짧게 잡았습니다.'],
@@ -160,7 +160,7 @@ get('rules').lastElementChild.append(...T([
  ['過負荷の例はこの実験の最初の条件で、定員10人の3台に5分間で900人が来ます。1階分2秒、停車4秒、1階5秒と短く設定しています。'],
  ['すべてのエレベーターが全階に止まる1つの群を、40階、8台まで計算します。下りの利用者、戸の再開、ロボットと一緒に乗る人は含みません。']
 ]).map(x=>el('li',{},...x)))
-const scenes=[['',T('장면','Scenes','場面')],['board',T('첫 탑승','First boarding','最初の乗車')],['exit',T('첫 하차','First exit','最初の降車')],['robot',T('로봇 내리기','Robot unloads','ロボット荷降ろし')],['freight',T('화물 내리기','Freight unloads','貨物の荷降ろし')],['peak',T('대기 최대','Longest queue','待ち人数最多')],['ten',T('10분 시점','At 08:10','08:10時点')],['end',T('계산 끝','End','最後')]]
+const scenes=[['',T('장면','Scenes','場面')],['board',T('첫 탑승','First boarding','最初の乗車')],['exit',T('첫 하차','First exit','最初の降車')],['robot',T('로봇 하차','Robot unloads','ロボット荷降ろし')],['freight',T('화물 내리기','Freight unloads','貨物の荷降ろし')],['peak',T('가장 붐빌 때','Longest queue','待ち人数最多')],['ten',T('10분 시점','At 08:10','08:10時点')],['end',T('계산 끝','End','最後')]]
 get('scene').append(...scenes.map(([value,text])=>el('option',{value},text)))
 get('scene').setAttribute('aria-label',T('장면으로 이동','Jump to a scene','場面へ移動'))
 
@@ -324,7 +324,7 @@ function drawCursor(){
  g.children[2].textContent=clock(t)
  get('when').querySelectorAll('.tick').forEach(x=>x.setAttribute('visibility',Math.abs(x.getAttribute('x')-mid)<58?'hidden':'visible'))
 }
-const lateText=late=>late===null?'–':Math.round(late)?T(span(late)+' 늦음',span(late)+' late',span(late)+'遅れ'):T('바로 탑승','no delay','遅れなし')
+const lateText=late=>late===null?'–':Math.round(late)?T(span(late)+' 지연',span(late)+' late',span(late)+'遅れ'):T('바로 탑승','no delay','遅れなし')
 const more=x=>x===null?'–':signed(x)
 function describe(row){
  const job=jobs[state.trip]
@@ -340,7 +340,7 @@ function drawAnswer(){
  const near=x=>Math.round(x)<=0
  let head,body,brief
  if(stuck){
-  const clear=now.boarded===null?T('1시간 안에 모두 타지 못합니다. ','The queue does not clear within an hour. ','1時間以内に全員は乗れません。'):T('줄은 '+clock(now.boarded)+'에야 끝납니다. ','The queue clears at '+clock(now.boarded)+'. ','列がなくなるのは'+clock(now.boarded)+'です。')
+  const clear=now.boarded===null?T('1시간 안에 모두 타지 못합니다. ','The queue does not clear within an hour. ','1時間以内に全員は乗れません。'):T('마지막 승객은 '+clock(now.boarded)+'에 탑승합니다. ','The queue clears at '+clock(now.boarded)+'. ','列がなくなるのは'+clock(now.boarded)+'です。')
   head=T('승강기가 출근 승객을 다 태우지 못합니다','The lifts cannot keep up with the arrivals','エレベーターが通勤客を運びきれません')
   body=T('5분 동안 '+count(n)+'이 오는데 '+count(cap)+'까지만 태울 수 있습니다. ',count(n)+' people arrive in five minutes and only '+count(cap)+' can board. ','5分間に'+count(n)+'が来ますが、乗れるのは'+count(cap)+'までです。')+
    T('08:10에도 '+count(wait)+'이 1층에 있고, ','At 08:10, '+(wait===1?'1 person is':count(wait)+' people are')+' still waiting. ','08:10にも1階に'+count(wait)+'が残り、')+clear+
@@ -387,7 +387,7 @@ get('result').append(
  el('tbody',{},Array.from({length:5},()=>el('tr',{},el('th',{scope:'row'}),el('td'),el('td')))))
 function drawPlan(){
  const {trip,policy}=state,{due,n,rows,sweeps,times}=view,job=jobs[trip],on=due[trip]!==null
- set('setting',T('08:00부터 5분 동안 출근하는 모의 아침 21번의 평균입니다. 재생은 그중 하루입니다.','Averages of 21 simulated mornings with arrivals from 08:00 to 08:05. The replay shows one of them.','08:00から5分間に出勤する模擬の朝21回の平均です。再生はそのうちの1日です。'))
+ set('setting',T('08:00부터 5분간 승객이 도착하는 상황을 21회 모의 운행해 평균을 냈습니다. 재생 화면은 그중 한 번의 기록입니다.','Averages of 21 simulated mornings with arrivals from 08:00 to 08:05. The replay shows one of them.','08:00から5分間に出勤する模擬の朝21回の平均です。再生はそのうちの1日です。'))
  set('planTitle',T('출발 시각별 영향','Each departure','出発時刻ごとの影響'))
  document.querySelectorAll('#trips .trip').forEach(b=>{
   const key=b.dataset.trip,[name,send]=b.querySelectorAll('b,span')
@@ -414,7 +414,7 @@ function drawPlan(){
  get('send').value=state.send
  get('pickCost').replaceChildren(...on?[el('span',{},T('승객 평균 ','Passengers ','乗客平均 '),el('b',{},more(row.extra))),el('span',{},job.name+' ',el('b',{},lateText(row.late)))]:[el('span',{},T(job.name+'을 보내지 않습니다',job.name+' is not sent',job.name+'は出しません'))])
 
- const heads=[T('승객 평균 대기','Average passenger wait','乗客の平均待ち時間'),T('승객 95%가 탄 대기 (P95)','95% board within (P95)','95%が乗るまでの待ち (P95)'),
+ const heads=[T('승객 평균 대기','Average passenger wait','乗客の平均待ち時間'),T('대기시간 95백분위(P95)','95% board within (P95)','95%が乗るまでの待ち (P95)'),
   T('로봇 '+jobs.robot.to+' 도착','Robot reaches '+jobs.robot.to,'ロボット '+jobs.robot.to+'着'),T('화물 '+jobs.freight.to+' 도착','Freight reaches '+jobs.freight.to,'貨物 '+jobs.freight.to+'着'),
   T('가장 많이 늘어난 아침','Largest increase in one morning','最も増えた朝')]
  const cells=[...get('result').tBodies[0].rows]
@@ -428,12 +428,12 @@ function drawPlan(){
   ;['robot','freight'].forEach((key,i)=>r[key]?value(cells[i+2].cells[p+1],r[key].arrive===null?'–':clock(r[key].arrive),lateText(r[key].late)):value(cells[i+2].cells[p+1],T('안 보냄','Not sent','なし')))
   value(cells[4].cells[p+1],on?more(r.most):'–')
  })
- set('resultNote',T('모의 아침 21번의 평균이며, 승객이 모두 내릴 때까지 계산했습니다. +는 '+job.name+'이 없을 때보다 늘어난 시간입니다.','Averages of 21 simulated mornings, until everyone is out. + is the time added compared with no '+(trip==='robot'?'robot':'freight')+' trip.','模擬の朝21回の平均で、全員が降りるまで計算しました。＋は'+job.name+'がない場合より増えた時間です。'))
+ set('resultNote',T('승객이 모두 내릴 때까지 모의 운행한 21회의 평균입니다. +는 '+job.name+' 운행으로 늘어난 시간입니다.','Averages of 21 simulated mornings, until everyone is out. + is the time added compared with no '+(trip==='robot'?'robot':'freight')+' trip.','模擬の朝21回の平均で、全員が降りるまで計算しました。＋は'+job.name+'がない場合より増えた時間です。'))
 }
 function drawSheet(){
  if(!get('sheet').open)return
  const {trip,policy}=state,job=jobs[trip],holder=get('sheet').lastElementChild
- const head=[T('보내는 시각','Send at','出発時刻'),T(job.to+' 도착','Reaches '+job.to,job.to+'着'),T('늦음','Late','遅れ'),T('승객 평균 대기','Average wait','平均待ち'),T('증가','Added','増加'),T('가장 나쁜 아침','Worst morning','最悪の朝')]
+ const head=[T('보내는 시각','Send at','出発時刻'),T(job.to+' 도착','Reaches '+job.to,job.to+'着'),T('탑승 지연','Late','遅れ'),T('승객 평균 대기','Average wait','平均待ち'),T('증가','Added','増加'),T('가장 나쁜 아침','Worst morning','最悪の朝')]
  const time=x=>x===null?'–':span(x)
  holder.replaceChildren(el('table',{class:'lb-table'},el('thead',{},el('tr',{},head.map(x=>el('th',{scope:'col'},x)))),el('tbody',{},view.sweeps[policy].rows.map(r=>{
   const go=el('button',{class:'lb-btn',type:'button'},clock(r.due))
@@ -444,7 +444,7 @@ function drawSheet(){
 // One line per dispatch rule and departure, with the building on every line so that files can be combined.
 function csv(){
  const {trip}=state,{b,n,sweeps,low}=view,job=jobs[trip],num=(x,d=1)=>x===null?'':+x.toFixed(d)
- const head=[T('배차 방식','Dispatch','配車方式'),T('운행','Trip','運行'),T('보내는 시각','Send at','出発時刻'),T('평균 도착 시각','Average arrival','平均到着時刻'),T('평균 늦음(초)','Average lateness (s)','平均の遅れ(秒)'),T('승객 평균 대기(초)','Average wait (s)','平均待ち時間(秒)'),T('평균 대기 증가(초)','Added wait (s)','平均待ち時間の増加(秒)'),T('가장 많이 늘어난 아침(초)','Largest increase in one morning (s)','最も増えた朝(秒)'),T('95% 탑승 대기(초)','95% board within (s)','95%が乗るまでの待ち(秒)'),
+ const head=[T('배차 방식','Dispatch','配車方式'),T('운행','Trip','運行'),T('보내는 시각','Send at','出発時刻'),T('평균 도착 시각','Average arrival','平均到着時刻'),T('평균 탑승 지연(초)','Average lateness (s)','平均の遅れ(秒)'),T('승객 평균 대기(초)','Average wait (s)','平均待ち時間(秒)'),T('평균 대기 증가(초)','Added wait (s)','平均待ち時間の増加(秒)'),T('가장 많이 늘어난 아침(초)','Largest increase in one morning (s)','最も増えた朝(秒)'),T('95% 탑승 대기(초)','95% board within (s)','95%が乗るまでの待ち(秒)'),
   ...fields.map(f=>f.label),T('5분 도착 인원','Arrivals in 5 min','5分間の到着人数'),...handling.map(f=>f.label+T('(초)',' (s)','(秒)')),T('승객이 가는 층','Destinations','乗客の行き先')]
  const site=[...fields.map(f=>b[f.key]),n,...handling.map(f=>b[f.key]),low?T('아래 절반','Lower half','下半分'):T('모든 층','Every floor','すべての階')]
  const lines=sweeps.flatMap((s,p)=>s.rows.map(r=>[names[p],job.name,clock(r.due),r.arrive===null?'':clock(r.arrive),num(r.late),num(r.mean),num(r.extra),num(r.most),num(r.p95),...site]))
@@ -485,7 +485,7 @@ layoutToggle.onclick=()=>{
 }
 const priorityBox=el('div',{id:'boardingOrder'})
 const fork=el('button',{type:'button',class:'lb-btn',id:'boardMoment'})
-const orderButtons=[T('로봇 먼저','Robot first','ロボット優先'),T('승객 한 차례 먼저','One passenger trip first','乗客を1便優先')].map((text,i)=>{
+const orderButtons=[T('로봇 먼저','Robot first','ロボット優先'),T('승객 먼저 1회','One passenger trip first','乗客を1便優先')].map((text,i)=>{
  const b=el('button',{type:'button',class:'lb-btn',id:i?'yieldOnce':'robotFirst','aria-controls':'cutaway towers'},el('span',{},text),el('b'),el('small'))
  b.onclick=()=>{stop();order=i;drawReplay();seek(Math.min(+slider.value,+slider.max))}
  return b
@@ -561,16 +561,16 @@ function updateOrder(){
  firstStop.hidden=t==null
  if(t!=null){
   const k=Math.min(1,view.b.lifts-1)
-  fork.textContent=T('탑승 선택','Pickup','乗車判断')+' · '+clock(t)
+  fork.textContent=T('탑승 순서 결정','Pickup','乗車判断')+' · '+clock(t)
   fork.onclick=()=>seek(t)
   const first=alternate[i].find(s=>s.t>t&&s.cabins[k].off>0)
   firstStop.disabled=!first
-  firstStop.textContent=T('양보 후 하차','Yield · exit','譲った後の降車')+' · '+(first?clock(first.t):'–')
+  firstStop.textContent=T('승객 첫 하차','Yield · exit','譲った後の降車')+' · '+(first?clock(first.t):'–')
   firstStop.onclick=()=>{order=1;drawReplay();seek(first.t)}
   const delay=robot.start==null?null:robot.start-t
   const rideDelay=delay==null?T('시간 내 미탑승','Not boarded in replay','再生時間内は未乗車'):
-   T('로봇 +'+delay+'초','Robot +'+delay+' s','ロボット +'+delay+'秒')
-  scope.textContent=rideDelay+' · '+letter(k)+' · '+people(robot.yieldCount)+' · '+T(robot.yieldStops+'곳 정차 · 재생만 변경',robot.yieldStops+' stops · replay only',robot.yieldStops+'か所停車・再生のみ変更')
+   T('로봇 지연 +'+delay+'초','Robot +'+delay+' s','ロボット +'+delay+'秒')
+  scope.textContent=rideDelay+' · '+letter(k)+' · '+people(robot.yieldCount)+' · '+T(robot.yieldStops+'곳 정차 · 모의 재생 기준',robot.yieldStops+' stops · replay only',robot.yieldStops+'か所停車・再生のみ変更')
  }
  orderButtons.forEach((b,k)=>{
   b.hidden=t==null
@@ -626,7 +626,7 @@ function draw(){
   const n=(delta>0?'+':'')+delta
   const dest=gapRow.floor
   const prefix=dest?T(dest+'층행 · ','To '+floor(dest)+' · ',dest+'階行き・'):''
-  difference.textContent=prefix+T('양보 시 로비 '+n+'명','Lobby change if yielding: '+n,'譲った場合の待ち人数 '+n+'人')
+  difference.textContent=prefix+T('양보 시 대기 인원 차이 '+n+'명','Lobby change if yielding: '+n,'譲った場合の待ち人数 '+n+'人')
  }
  set('clock',clock(t))
  slider.setAttribute('aria-valuetext',clock(t))
@@ -759,7 +759,7 @@ for(const f of every){
   explain()
   const beyond=typed>f.max&&(f.key==='top'||f.key==='lifts')
   if(!Number.isFinite(typed)||v!==typed)warn(f.label+' '+f.min+'–'+top+'. '+(beyond?T('더 큰 건물은 함께 움직이는 승강기 묶음 하나씩 넣어 주세요.','For a larger building, enter one group of lifts at a time.','より大きな建物は、1つの群ずつ入力してください。'):T('적용값 '+v,'Using '+v,'適用値 '+v)))
-  else if(floors[0]!==state.b.robotFloor||floors[1]!==state.b.freightFloor)warn(T('맨 위층에 맞춰 로봇·화물 층을 '+state.b.top+'층 이하로 바꿨습니다.','Robot and freight floors now stop at '+state.b.top+'F.','最上階に合わせてロボットと貨物の階を'+state.b.top+'階以下にしました。'))
+  else if(floors[0]!==state.b.robotFloor||floors[1]!==state.b.freightFloor)warn(T('맨 위층에 맞춰 로봇·화물 목적층을 '+state.b.top+'층 이하로 바꿨습니다.','Robot and freight floors now stop at '+state.b.top+'F.','最上階に合わせてロボットと貨物の階を'+state.b.top+'階以下にしました。'))
   fill();later()
  }
 }
@@ -882,12 +882,12 @@ function showRobotTrip(trip){
  const main=document.getElementById('lab')
  main.classList.add('singleRide')
  main.querySelector('.split').remove()
- lab.title(T('로봇 승강기 운행','Robot lift trip','ロボットの昇降'))
+ lab.title(T('로봇 승강기 탑승 과정','Robot lift trip','ロボットの昇降'))
  lab.themeButton()
  const nav=document.getElementById('pages')
- nav.append(el('a',{id:'robotBack',class:'lb-page',href:'/demo/wayfinding/robots.html?lang='+lab.lang},T('← 길찾기 로봇','← Robot routes','← ロボット経路')),
+ nav.append(el('a',{id:'robotBack',class:'lb-page',href:'/demo/wayfinding/robots.html?lang='+lab.lang},T('← 로봇 경로로','← Robot routes','← ロボット経路')),
   el('a',{id:'dispatchBack',class:'lb-page',href:lab.link('index.html')},T('배차 데모','Dispatch demo','配車デモ')))
- document.getElementById('setting').textContent=T('길찾기 모의 일정 한 건을 재생합니다. 승객 배차 계산과는 별개입니다.','One simulated wayfinding trip, independent of passenger dispatch.','経路案内の模擬運行を1件再生します。乗客の配車計算とは別です。')
+ document.getElementById('setting').textContent=T('길찾기에서 선택한 로봇 이동 한 건을 모의 재생합니다. 승객 배차 계산과는 별개입니다.','One simulated wayfinding trip, independent of passenger dispatch.','経路案内の模擬運行を1件再生します。乗客の配車計算とは別です。')
  const route=job+' · '+floor(from)+' → '+floor(to)
  const summary=T('대기 ','Wait ','待機 ')+span(wait)+' · '+T('운행 ','Ride ','運行 ')+span(ride)
  const stage=el('section',{id:'robotTrip',class:'lb-card','aria-label':route})
@@ -948,7 +948,7 @@ function showRobotTrip(trip){
  }
  function pause(){
   cancelAnimationFrame(frame);frame=0
-  play.textContent=t===total?T('다시','Replay','再度'):T('재생','Play','再生')
+  play.textContent=t===total?T('다시 재생','Replay','再生し直す'):T('재생','Play','再生')
  }
  function seek(value){t=value;pause();draw()}
  function tick(now){
@@ -961,7 +961,7 @@ function showRobotTrip(trip){
   if(frame)return pause()
   if(t===total)seek(0)
   last=performance.now()
-  play.textContent=T('정지','Pause','停止')
+  play.textContent=T('일시정지','Pause','一時停止')
   frame=requestAnimationFrame(tick)
  }
  slider.oninput=()=>seek(+slider.value)

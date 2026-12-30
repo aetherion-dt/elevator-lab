@@ -133,3 +133,17 @@
  #lift #lab #flowKeys button{padding-inline:5px;font-size:12px}
  #lift #lab #flowRead span:last-child{width:100%;text-align:right}
 }
+
+#lift #lab #flowKeys{grid-template-columns:.85fr 1fr 1fr}
+#lift #lab #flowKeys button{justify-content:center;flex-wrap:wrap;line-height:1.25;gap:2px 6px;height:54px;padding:3px;font-size:13px}
+#lift #lab #longWait{background:var(--soft);border-color:var(--fifo)}
+#lift #lab #flow.tracking #flowKeys button[aria-pressed=true]:not(#longWait){color:var(--card);background:var(--ink)}
+#lift #lab #flowRead{min-height:44px;align-items:center}
+#lift #lab #flow.tracking #flowRead{display:grid;grid-template-columns:1fr 1.28fr 1fr;text-align:center;gap:4px;line-height:1.25}
+#lift #lab #flowRead button{font:inherit;color:var(--ink);min-height:44px;padding:2px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer}
+#lift #lab #replay:has(.tracking) #flowBand{fill:var(--fifo);fill-opacity:.22;stroke:var(--fifo)}
+@media(max-width:520px){
+ #lift #lab #flowKeys button{font-size:12px}
+ #lift #lab #flowKeys b{width:100%;text-align:center}
+ #lift #lab #flow.tracking #flowRead{font-size:12px}
+}

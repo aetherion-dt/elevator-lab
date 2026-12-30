@@ -340,3 +340,14 @@ simulate.destinationGap=function(base,alternative,end){
  }
  return [...rows.values()].sort((a,b)=>a.floor-b.floor)
 }
+
+// Compare one rider across identical arrival streams. An unfinished wait can
+// still overtake the longest completed wait, so do not rank partial histories.
+simulate.longestRider=function(histories,selected){
+ const history=histories[selected]
+ if(!history?.length||history.some(p=>p.boarded==null))return null
+ const rider=history.reduce((a,b)=>b.boarded-b.t>a.boarded-a.t?b:a)
+ const matches=histories.map(rows=>rows.find(p=>p.id===rider.id&&p.t===rider.t&&p.f===rider.f))
+ if(matches.some(p=>p?.boarded==null))return null
+ return {id:rider.id,floor:rider.f,arrival:rider.t,boards:matches.map(p=>p.boarded)}
+}

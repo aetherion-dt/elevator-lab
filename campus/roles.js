@@ -25,7 +25,7 @@ const address=role=>({role:role==='desk'?null:role,passengers:state.n===180?null
 const slotName=t=>t===null?T('보내지 않음','Not sent','出さない'):clock(t)
 
 /* Fixed labels */
-lab.title(T('역할별 승강기 화면','Elevator views by role','役割別のエレベーター画面'))
+lab.title(T('승강기 이용과 운영','Elevator views by role','役割別のエレベーター画面'))
 lab.menu('campus/index.html')
 lab.themeButton()
 ;[T('승객 수','Passengers','乗客数'),T('목적층','Destinations','行き先'),T('배차 방식','Dispatch','配車方式')].forEach((x,i)=>document.querySelectorAll('.setup label>span')[i].textContent=x)
@@ -34,10 +34,10 @@ lab.themeButton()
 ;[...get('policy').options].forEach((o,i)=>o.text=names[i])
 get('rules').firstElementChild.textContent=T('계산 규칙','How it is calculated','計算ルール')
 get('rules').lastElementChild.append(...T([
- '16층 건물에 10인승 승강기 A·B·C 3대가 있다고 보고 계산합니다. 재생 화면은 난수 시드 42의 하루이고, 평균은 시드 42–62의 모의 아침 21번으로 냅니다. 실제 승강기나 예약과 연결되어 있지 않습니다.',
+ '16층 건물에 10인승 승강기 A·B·C 3대가 있다고 보고 계산합니다. 재생 화면은 난수 시드 42의 하루이고, 평균은 시드 42–62로 모의 운행한 21회에서 구합니다. 실제 승강기나 예약과 연결되어 있지 않습니다.',
  '도착순은 먼저 온 10명부터 태웁니다. 구역 우선은 A가 2–8층, B가 9–16층, C가 가장 오래 기다린 승객의 구역을 먼저 태웁니다.',
  '로봇은 B호기로 9층, 화물은 08:02:30에 C호기로 14층에 갑니다. 지정한 승강기가 1층에 돌아와야 실을 수 있습니다.',
- '대기는 1층 도착부터 탑승까지, 타는 시간은 탑승부터 목적층에 내릴 때까지입니다.',
+ '대기는 1층 도착부터 탑승까지, 탑승 시간은 탑승부터 목적층에 내릴 때까지입니다.',
  '인·분은 기다린 사람 수에 기다린 분을 곱한 값입니다. 아직 타지 못한 승객은 고른 시각까지 기다린 시간만 셉니다.',
  '역할은 보기를 나눈 것이며 접근 권한이 아닙니다. 여기서 바꾼 배차 방식과 로봇 시각은 다른 역할 화면에도 이어집니다.'
 ],[
@@ -160,16 +160,16 @@ function floorsCard(){
   rows=list.map(f=>campus.floorTime(mornings,f));today=list.map(f=>campus.floorTime([mornings[0]],f))
   const waits=rows.map(r=>r.wait),spread=Math.max(...waits)-Math.min(...waits),mean=waits.reduce((a,b)=>a+b,0)/waits.length
   const worst=today.reduce((a,b)=>b.wait>a.wait?b:a),usual=rows[worst.floor-2]
-  title.textContent=T('모의 아침 21번을 평균하면 층별 대기 차이는 '+span(spread)+'입니다.','Across 21 simulated mornings, waits differ by '+span(spread)+' between floors.','模擬の朝21回を平均すると、階による待ち時間の差は'+span(spread)+'です。')
-  note.textContent=T('재생 중인 하루에는 '+worst.floor+'층 승객이 '+span(worst.wait)+'로 가장 오래 기다렸지만, 평균은 '+span(usual.wait)+'입니다. 높은 층은 타는 시간이 깁니다.',
+  title.textContent=T('모의 운행 21회의 평균을 보면 층별 대기 차이는 '+span(spread)+'입니다.','Across 21 simulated mornings, waits differ by '+span(spread)+' between floors.','模擬の朝21回を平均すると、階による待ち時間の差は'+span(spread)+'です。')
+  note.textContent=T('재생 중인 하루에는 '+worst.floor+'층 승객이 '+span(worst.wait)+'로 가장 오래 기다렸지만, 평균은 '+span(usual.wait)+'입니다. 높은 층은 탑승 시간이 깁니다.',
    'In the replayed morning people to '+worst.floor+'F waited longest, '+span(worst.wait)+', but their average is '+span(usual.wait)+'. Higher floors ride longer.',
    '再生中の1日では'+worst.floor+'階へ行く人が'+span(worst.wait)+'で最も長く待ちましたが、平均は'+span(usual.wait)+'です。高い階ほど乗車時間が長くなります。')
-  keys.replaceChildren(named(tone[state.policy],T('1층 대기','Lobby wait','1階の待ち')),named('is-ride',T('타는 시간','Ride','乗車')),named('is-day',T('재생 중인 하루의 대기','Wait on the replayed morning','再生中の1日の待ち')))
+  keys.replaceChildren(named(tone[state.policy],T('1층 대기','Lobby wait','1階の待ち')),named('is-ride',T('탑승 시간','Ride','乗車')),named('is-day',T('재생 중인 하루의 대기','Wait on the replayed morning','再生中の1日の待ち')))
   const most=Math.max(...rows.map(r=>r.wait+r.ride),...today.map(r=>r.wait)),step=[30,60,120,300,600].find(s=>most/s<=4)||900,scale=Math.max(most*1.02,Math.ceil(most/step*2)/2*step),ticks=[]
   for(let t=0;t<=scale;t+=step)ticks.push([t/scale,t?span(t):'0'])
   chart.draw({to:top,ticks,stack:true,mark:f=>today[f-2].wait/scale,
    bars:f=>[{tone:tone[state.policy],size:rows[f-2].wait/scale},{tone:'is-ride',size:rows[f-2].ride/scale}],
-   text:f=>[floor(f)+' · '+T('합계 ','total ','合計 ')+sum(rows[f-2].wait,rows[f-2].ride),T('1층 대기 ','Lobby ','1階の待ち ')+span(rows[f-2].wait),T('타는 시간 ','Ride ','乗車 ')+span(rows[f-2].ride),T('재생 중인 하루 ','This morning ','再生中の1日 ')+span(today[f-2].wait)]})
+   text:f=>[floor(f)+' · '+T('합계 ','total ','合計 ')+sum(rows[f-2].wait,rows[f-2].ride),T('1층 대기 ','Lobby ','1階の待ち ')+span(rows[f-2].wait),T('탑승 시간 ','Ride ','乗車 ')+span(rows[f-2].ride),T('재생 중인 하루 ','This morning ','再生中の1日 ')+span(today[f-2].wait)]})
   chart.select(Math.min(top,state.floor))
  }}
 }
@@ -226,9 +226,9 @@ function field(){
   if(!off)lastSlot=state.robot
   choice.value=off?lastSlot:state.robot
   choice.disabled=off
-  title.textContent=off?T('로봇 예약을 취소했습니다.','The robot booking is cancelled.','ロボットの予約を取り消しました。'):trip.start===trip.due?T('로봇이 예약한 시각에 바로 탑니다.','The robot boards at the booked time.','ロボットは予約どおりの時刻に乗ります。'):T('로봇이 예약보다 '+span(trip.start-trip.due)+' 늦게 탑니다.','The robot boards '+span(trip.start-trip.due)+' after the booked time.','ロボットは予約より'+span(trip.start-trip.due)+'遅れて乗ります。')
+  title.textContent=off?T('로봇 예약을 취소했습니다.','The robot booking is cancelled.','ロボットの予約を取り消しました。'):trip.start===trip.due?T('로봇이 예약 시각에 바로 탑승합니다.','The robot boards at the booked time.','ロボットは予約どおりの時刻に乗ります。'):T('로봇이 예약 시각보다 '+span(trip.start-trip.due)+' 늦게 탑니다.','The robot boards '+span(trip.start-trip.due)+' after the booked time.','ロボットは予約より'+span(trip.start-trip.due)+'遅れて乗ります。')
   note.textContent=off?T('승객과 화물만 운행합니다. 화물은 그대로 08:02:30에 예약되어 있습니다.','Only passengers and freight run. Freight stays booked for 08:02:30.','乗客と貨物だけを運びます。貨物の予約は08:02:30のままです。'):
-   T('B호기가 1층에 돌아와야 실을 수 있습니다. '+clock(trip.start)+'에 싣고 '+clock(trip.arrive)+'에 9층에 닿습니다.','Lift B has to be back in the lobby first. It loads at '+clock(trip.start)+' and reaches 9F at '+clock(trip.arrive)+'.','B号機が1階に戻らないと積み込めません。'+clock(trip.start)+'に積み込み、'+clock(trip.arrive)+'に9階へ着きます。')
+   T('로봇은 1층에서 B호기를 기다립니다. '+clock(trip.start)+'에 탑승해 '+clock(trip.arrive)+'에 9층에 도착합니다.','Lift B has to be back in the lobby first. It loads at '+clock(trip.start)+' and reaches 9F at '+clock(trip.arrive)+'.','B号機が1階に戻らないと積み込めません。'+clock(trip.start)+'に積み込み、'+clock(trip.arrive)+'に9階へ着きます。')
   // The latest slot that still catches the same trip.
   const later=off?null:slots.filter(t=>t>state.robot&&tripOf(runOf(state.policy,t)).arrive===trip.arrive).at(-1)
   same.textContent=later?T(clock(later)+'에 예약해도 도착 시각은 같습니다.','Booking '+clock(later)+' gives the same arrival.',clock(later)+'に予約しても到着時刻は同じです。'):''
@@ -259,9 +259,9 @@ function owner(){
    T('구역 우선 배차는 '+when+'까지의 1층 대기를 '+percent(change)+(change<0?' 줄입니다.':' 늘립니다.'),'Zone priority '+(change<0?'cuts':'adds')+' '+percent(change)+(change<0?' of':' to')+' the lobby wait until '+when+'.','ゾーン優先の配車は'+when+'までの1階の待ちを'+percent(change)+(change<0?'減らします。':'増やします。'))
   pair.replaceChildren(...total.map((x,i)=>el('div',{},named(tone[i],names[i]),el('b',{},minutes(x),el('small',{},T('인·분',' person-min','人分'))),el('span',{},T('1인당 '+span(x/state.n),span(x/state.n)+' each','1人あたり'+span(x/state.n))))))
   const rest=mornings[0].slice(1).map((a,i)=>{const base=campus.lobbyTime(a,t);return base?100*(campus.lobbyTime(mornings[1][i+1],t)/base-1):0}),less=rest.filter(x=>x<-.05).length,sign=x=>(x>.05?'+':x<-.05?'−':'')+percent(x)
-  others.textContent=rest.every(x=>Math.abs(x)<.05)?T('다른 모의 아침 20번에서도 차이가 없습니다.','On 20 other simulated mornings there is no difference either.','別の模擬の朝20回でも差はありません。'):T('다른 모의 아침 20번에서는 '+less+'번 줄었고, 변화는 '+sign(Math.min(...rest))+'에서 '+sign(Math.max(...rest))+' 사이입니다.','On 20 other simulated mornings it fell '+less+' times, ranging from '+sign(Math.min(...rest))+' to '+sign(Math.max(...rest))+'.','別の模擬の朝20回では'+less+'回減り、変化は'+sign(Math.min(...rest))+'から'+sign(Math.max(...rest))+'の間です。')
+  others.textContent=rest.every(x=>Math.abs(x)<.05)?T('나머지 모의 운행 20회에서도 차이가 없습니다.','On 20 other simulated mornings there is no difference either.','別の模擬の朝20回でも差はありません。'):T('나머지 모의 운행 20회에서는 '+less+'번 줄었고, 변화는 '+sign(Math.min(...rest))+'에서 '+sign(Math.max(...rest))+' 사이입니다.','On 20 other simulated mornings it fell '+less+' times, ranging from '+sign(Math.min(...rest))+' to '+sign(Math.max(...rest))+'.','別の模擬の朝20回では'+less+'回減り、変化は'+sign(Math.min(...rest))+'から'+sign(Math.max(...rest))+'の間です。')
   const cells=runs.map(run=>{const s=at(run,t);return [people(s.q),people(s.board-s.done),people(s.done),typeof s.p95==='number'?span(s.p95):'–']})
-  holder.replaceChildren(table([clock(t),...names.map((x,i)=>named(tone[i],x))],[T('1층 대기','In the lobby','1階の待ち'),T('승강기 안','Riding','乗車中'),T('내린 승객','Out','降車'),T('탑승한 승객의 95%가 탄 시간','95% of those aboard waited up to','乗車した人の95%が乗った時間')].map((x,i)=>[x,cells[0][i],cells[1][i]])))
+  holder.replaceChildren(table([clock(t),...names.map((x,i)=>named(tone[i],x))],[T('1층 대기','In the lobby','1階の待ち'),T('승강기 안','Riding','乗車中'),T('내린 승객','Out','降車'),T('탑승객 대기시간 95백분위','95% of those aboard waited up to','乗車した人の95%が乗った時間')].map((x,i)=>[x,cells[0][i],cells[1][i]])))
   pending.firstElementChild.textContent=T(when+'까지 타지 못한 승객의 목적층','Destinations of people not aboard at '+when,when+'までに乗れていない人の行き先')
   pending.lastElementChild.replaceChildren(...runs.map((run,i)=>{
    const left=run.history.filter(p=>p.t<=t&&!(p.boarded<=t)),list=[...new Set(left.map(p=>p.f))].sort((a,b)=>a-b)
@@ -271,7 +271,7 @@ function owner(){
  view.replaceChildren(el('div',{class:'two'},section('queue',title,pair,others,player.top,player.scrub,player.ends,player.steps),el('div',{class:'side'},section('then',holder,pending),section('next',el('h2',{class:'lb-h'},T('건물이 더 높다면','In a taller building','もっと高いビルなら')),el('p',{class:'lb-p'},T('20층, 32층, 48층 건물에서 구역을 나눴을 때 층마다 대기가 어떻게 달라지는지 비교합니다.','Compare how zoning changes the wait for each floor of a 20, 32 or 48-floor building.','20階、32階、48階建てのビルでゾーンを分けたとき、階ごとの待ち時間がどう変わるかを比べます。')),el('a',{class:'lb-btn',id:'peakLink',href:link('campus/peak.html',{role:'owner'})},T('고층 건물 비교','Compare tall buildings','高層ビルを比較'))))))
  return ()=>{
   const runs=both(),end=Math.max(...runs.map(r=>r.drain.lastDelivery??r.length-1))
-  player.fill(runs,{end,bands:[[0,300,'arrive']],jumps:[[T('도착 끝','Arrivals end','到着終了'),300],[T('10분 시점','At 08:10','08:10時点'),600],[T('마지막 하차','Last exit','最後の降車'),end]]})
+  player.fill(runs,{end,bands:[[0,300,'arrive']],jumps:[[T('유입 종료','Arrivals end','到着終了'),300],[T('10분 시점','At 08:10','08:10時点'),600],[T('마지막 하차','Last exit','最後の降車'),end]]})
   player.seek(Math.min(600,end))
   sync()
  }
@@ -282,10 +282,10 @@ function journey(){
  const worker=state.role==='staff'
  const choice=el('select',{class:'lb-select',id:'floor'},Array.from({length:15},(_,i)=>el('option',{value:i+2},floor(i+2))))
  const title=heading('answer'),note=text('share'),legs=el('div',{class:'legs'}),holder=el('div'),compare=worker?el('div'):el('details',{class:'lb-more'},el('summary',{},T('배차 방식별 비교','By dispatch rule','配車方式ごとの比較')),holder)
- if(worker)compare.append(el('h2',{class:'lb-h'},T('배차 방식이 바뀌면','If the dispatch rule changes','配車方式が変わると')),holder,el('p',{class:'lb-p fine'},T('배차 방식은 건물에서 정하며 승객이 고를 수 없습니다.','The building sets the rule; passengers cannot choose it.','配車方式は建物側が決めるもので、乗客は選べません。')))
- const come=heading('comeTitle'),columns=el('div',{class:'plot',id:'arrivals',role:'group','aria-label':T('1층에 오는 시각','Arrival time','1階に来る時刻')}),said=el('p',{class:'lb-p',id:'said',role:'status'})
- const visit=el('a',{class:'lb-btn',id:'visit'},T('방문객 화면으로 보기','Open the visitor view','来訪者の画面で見る')),tall=el('a',{class:'lb-btn',id:'peakLink'},T('고층 건물의 같은 층','Same floor in a tall building','高層ビルの同じ階'))
- const cards=[section('trip',el('label',{class:'lb-field wide'},el('span',{},T('1층에서 가는 층','From the lobby to','1階からの行き先')),choice),title,note,legs,compare)]
+ if(worker)compare.append(el('h2',{class:'lb-h'},T('배차 방식별 이동 시간','If the dispatch rule changes','配車方式が変わると')),holder,el('p',{class:'lb-p fine'},T('실제 배차 방식은 건물에서 정합니다.','The building sets the rule; passengers cannot choose it.','配車方式は建物側が決めるもので、乗客は選べません。')))
+ const come=heading('comeTitle'),columns=el('div',{class:'plot',id:'arrivals',role:'group','aria-label':T('1층 도착 시각','Arrival time','1階に来る時刻')}),said=el('p',{class:'lb-p',id:'said',role:'status'})
+ const visit=el('a',{class:'lb-btn',id:'visit'},T('방문객 화면 열기','Open the visitor view','来訪者の画面で見る')),tall=el('a',{class:'lb-btn',id:'peakLink'},T('고층 건물에서도 비교','Same floor in a tall building','高層ビルの同じ階'))
+ const cards=[section('trip',el('label',{class:'lb-field wide'},el('span',{},T('목적층','From the lobby to','1階からの行き先')),choice),title,note,legs,compare)]
  cards.push(section('come',come,columns,said))
  view.replaceChildren(el('div',{class:'two journey'},cards,worker?el('div',{class:'line links'},visit,tall):null))
  let half=null
@@ -303,18 +303,18 @@ function journey(){
    return sync()
   }
   title.textContent=T('1층에서 '+name+'까지 평균 '+sum(mine.wait,mine.ride)+' 걸립니다.','From the lobby to '+name+' takes '+sum(mine.wait,mine.ride)+' on average.','1階から'+name+'まで平均'+sum(mine.wait,mine.ride)+'かかります。')
-  note.textContent=T('모의 아침 21번의 '+name+' 승객 '+mine.count+'명 기준입니다. 10명 중 9명은 '+span(mine.low)+'에서 '+span(mine.high)+' 사이였습니다.','Based on '+mine.count+' passengers to '+name+' over 21 simulated mornings. Nine in ten took between '+span(mine.low)+' and '+span(mine.high)+'.','模擬の朝21回で'+name+'へ行った'+mine.count+'人の結果です。10人中9人は'+span(mine.low)+'から'+span(mine.high)+'の間でした。')
+  note.textContent=T('모의 운행 21회에서 '+name+'으로 간 '+mine.count+'명의 기록입니다. 이동 시간은 하위 5%와 상위 5%를 제외하면 '+span(mine.low)+'~'+span(mine.high)+'입니다.','Based on '+mine.count+' passengers to '+name+' over 21 simulated mornings. Nine in ten took between '+span(mine.low)+' and '+span(mine.high)+'.','模擬の朝21回で'+name+'へ行った'+mine.count+'人の結果です。10人中9人は'+span(mine.low)+'から'+span(mine.high)+'の間でした。')
   const total=mine.wait+mine.ride,part=(cls,label,s)=>{const x=el('div',{class:cls},el('i',{}),named(cls,label),el('b',{},span(s)));x.style.setProperty('--w',100*s/total+'%');return x}
-  legs.replaceChildren(part(tone[state.policy],T('1층 대기','Lobby wait','1階の待ち'),mine.wait),part('is-ride',T('타는 시간','Ride','乗車'),mine.ride))
+  legs.replaceChildren(part(tone[state.policy],T('1층 대기','Lobby wait','1階の待ち'),mine.wait),part('is-ride',T('탑승 시간','Ride','乗車'),mine.ride))
   const rules=[0,1].map(p=>campus.floorTime(morningsOf(p),state.floor))
-  holder.replaceChildren(table(['',T('1층 대기','Lobby wait','1階の待ち'),T('타는 시간','Ride','乗車'),T('합계','Total','合計')],rules.map((r,i)=>[named(tone[i],names[i]),span(r.wait),span(r.ride),sum(r.wait,r.ride)])))
+  holder.replaceChildren(table(['',T('1층 대기','Lobby wait','1階の待ち'),T('탑승 시간','Ride','乗車'),T('합계','Total','合計')],rules.map((r,i)=>[named(tone[i],names[i]),span(r.wait),span(r.ride),sum(r.wait,r.ride)])))
   const arrivals=campus.arrivalTimes(mornings),most=Math.max(...arrivals.map(a=>a.wait+mine.ride)),first=arrivals[0],last=arrivals.at(-1)
   come.textContent=T('08:00에 오면 '+sum(first.wait,mine.ride)+', 08:04:30에 오면 '+sum(last.wait,mine.ride)+' 걸립니다.','Arriving at 08:00 takes '+sum(first.wait,mine.ride)+'; at 08:04:30, '+sum(last.wait,mine.ride)+'.','08:00に来ると'+sum(first.wait,mine.ride)+'、08:04:30に来ると'+sum(last.wait,mine.ride)+'かかります。')
   function choose(i){
    half=i
    ;[...columns.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
    const a=arrivals[i]
-   said.textContent=T(clock(a.from)+'–'+clock(a.to)+'에 1층에 오면 평균 '+span(a.wait)+' 기다린 뒤 '+span(mine.ride)+' 동안 타고 올라갑니다.','Arriving between '+clock(a.from)+' and '+clock(a.to)+', people wait '+span(a.wait)+' and ride '+span(mine.ride)+' on average.',clock(a.from)+'〜'+clock(a.to)+'に1階へ来ると、平均'+span(a.wait)+'待ち、'+span(mine.ride)+'乗ります。')
+   said.textContent=T(clock(a.from)+'–'+clock(a.to)+'에 1층에 오면 평균 '+span(a.wait)+' 기다린 뒤 '+span(mine.ride)+' 동안 이동합니다.','Arriving between '+clock(a.from)+' and '+clock(a.to)+', people wait '+span(a.wait)+' and ride '+span(mine.ride)+' on average.',clock(a.from)+'〜'+clock(a.to)+'に1階へ来ると、平均'+span(a.wait)+'待ち、'+span(mine.ride)+'乗ります。')
   }
   columns.replaceChildren(...arrivals.map((a,i)=>{
    const ride=el('i',{class:'is-ride'}),wait=el('i',{class:tone[state.policy]})
@@ -342,7 +342,7 @@ function open(role){
  time=null
  state.role=role
  confirming=false
- document.title=roles[role][0]+' · '+T('승강기 모의 화면','Elevator simulation','エレベーターの模擬画面')+' · Aetherion'
+ document.title=roles[role][0]+' · '+T('승강기 모의 운행','Elevator simulation','エレベーターの模擬画面')+' · Aetherion'
  for(const a of get('roles').querySelectorAll('a'))a.dataset.role===role?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')
  root.dataset.role=role
  update={desk,field,owner,staff:journey,guest:journey}[role]()
@@ -350,8 +350,8 @@ function open(role){
 }
 function refresh(){
  const own=['staff','guest'].includes(state.role)
- if(own)set('setting',T('모의 계산이며 실시간 안내가 아닙니다. 08:00부터 5분 동안 승객 '+state.n+'명이 오는 아침, '+names[state.policy]+' 배차 기준입니다.','Simulated, not live guidance. A morning with '+state.n+' passengers between 08:00 and 08:05, dispatched by '+names[state.policy].toLowerCase()+'.','模擬計算で、リアルタイムの案内ではありません。08:00から5分間に乗客'+state.n+'人が来る朝を、'+names[state.policy]+'の配車で計算しています。'))
- else set('setting',T('모의 계산입니다. 08:00부터 5분 동안 승객 '+state.n+'명이 1층에 오고, 10인승 승강기 3대가 '+(state.low?'2–8층':'2–16층')+'으로 나릅니다.','Simulated. '+state.n+' passengers reach the lobby between 08:00 and 08:05, and three 10-person lifts take them to floors '+(state.low?'2–8':'2–16')+'.','模擬計算です。08:00から5分間に乗客'+state.n+'人が1階に来て、定員10人のエレベーター3台が'+(state.low?'2〜8階':'2〜16階')+'へ運びます。'))
+ if(own)set('setting',T('모의 운행 결과입니다. 실시간 정보는 아닙니다. 08:00부터 5분간 1층에 도착한 '+state.n+'명에게 '+names[state.policy]+' 방식으로 배차했습니다.','Simulated, not live guidance. A morning with '+state.n+' passengers between 08:00 and 08:05, dispatched by '+names[state.policy].toLowerCase()+'.','模擬計算で、リアルタイムの案内ではありません。08:00から5分間に乗客'+state.n+'人が来る朝を、'+names[state.policy]+'の配車で計算しています。'))
+ else set('setting',T('모의 계산입니다. 08:00부터 5분 동안 승객 '+state.n+'명이 1층에 오고, 10인승 승강기 3대가 '+(state.low?'2–8층':'2–16층')+'까지 운행합니다.','Simulated. '+state.n+' passengers reach the lobby between 08:00 and 08:05, and three 10-person lifts take them to floors '+(state.low?'2–8':'2–16')+'.','模擬計算です。08:00から5分間に乗客'+state.n+'人が1階に来て、定員10人のエレベーター3台が'+(state.low?'2〜8階':'2〜16階')+'へ運びます。'))
  get('demand').value=state.n
  get('floors').value=state.low?'low':'all'
  get('policy').value=state.policy
