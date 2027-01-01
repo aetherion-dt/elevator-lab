@@ -12,6 +12,8 @@ Switch between the two dispatch diagrams and a 3D section of the selected policy
 
 ![Eight-floor dispatch replay with lift positions and simultaneous lobby counts](docs/planner.png)
 
+**Watch in 30 seconds:** [Why does the faster elevator policy flip after 10 minutes?](https://www.youtube.com/shorts/yNSkeFBwzhI) · [한국어](https://www.youtube.com/shorts/VFDkm4RDAJI) · [日本語](https://www.youtube.com/shorts/cEqAGa_dVnQ)
+
 **Reading the picture.** An 8-floor building with two 13-person lifts and 400 people gets 48 arrivals in five minutes and can carry 59. A robot sent at 08:02:45 adds 5 seconds to the average passenger wait. From 08:05:30 on it adds less than half a second.
 
 ## Compare two lobby queues
