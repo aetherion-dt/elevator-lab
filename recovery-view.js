@@ -128,27 +128,50 @@ get('flowKeys').prepend(longest)
 let following=false,rider
 const shortLabels=flowKeys.map(b=>b.firstChild.textContent)
 const arrival=el('button',{type:'button',id:'riderArrival'})
+let journey
+const exitRide=el('button',{type:'button',id:'riderExit'})
+const travelBand=el('rect',{svg:true,id:'travelBand',y:0,height:50,fill:'var(--zone)',opacity:.55})
+scrub.querySelector('polyline').before(travelBand)
+const reason=el('div',{id:'riderReason'})
+get('route').after(reason)
+const events=el('div',{id:'rideEvents'},arrival)
+reason.append(events,el('div',{id:'riderImpact'}))
 const boarding=el('button',{type:'button',id:'riderBoard'})
 const progress=el('b',{id:'riderState'})
+events.append(boarding,exitRide)
 arrival.onclick=()=>seek(rider.arrival)
+exitRide.onclick=()=>seek(journey.delivered)
 boarding.onclick=()=>seek(rider.boards[state.policy])
 longest.onclick=()=>{
  following=!following
  refresh(following?rider.arrival:+slider.value)
+ if(following)get('replay').scrollIntoView({block:'start',behavior:'instant'})
 }
 function riderKeys(){
  rider=simulate.longestRider([0,1].map(i=>memo[i][state.mode].history),state.policy)
- if(!rider)following=false
- longest.disabled=!rider
+ journey=rider&&simulate.riderJourney(runs,rider.id,state.mode)
+ if(!journey)following=false
+ longest.disabled=!journey
  longest.setAttribute('aria-label',following?T('대기열 변화로 돌아가기','Back to queue changes','待ち列の変化に戻る'):T('최장 대기 승객의 도착 시각으로 이동','Go to the arrival of the passenger with the longest wait','最も長く待った乗客の到着時刻へ'))
  longest.textContent=following?T('← 대기열','← Queue','← 待ち列'):T('최장 대기','Longest wait','最長待ち')
  longest.setAttribute('aria-pressed',String(following))
  get('flow').classList.toggle('tracking',following)
+ slider.setAttribute('aria-describedby',following?'flowRead riderImpact':'flowRead')
+ reason.hidden=!following
+ get('route').hidden=following
+ travelBand.setAttribute('visibility',following?'visible':'hidden')
  if(!following)return
  const board=rider.boards[state.policy]
- arrival.textContent=T('도착 ','Arrival ','到着 ')+clock(rider.arrival)
- boarding.textContent=T('탑승 ','Boarding ','乗車 ')+clock(board)
- if(arrival.parentNode!==get('flowRead'))get('flowRead').replaceChildren(arrival,progress,boarding)
+ const car='ABC'[journey.car]
+ const points=[[arrival,T('호출','Call','呼出'),journey.t],[boarding,T(car+'호기 탑승','Board '+car,car+'号機乗車'),board],[exitRide,T(floor(journey.f)+' 하차','Exit '+floor(journey.f),floor(journey.f)+'降車'),journey.delivered]]
+ for(const [button,name,time] of points)button.replaceChildren(el('span',{},name),el('b',{},clock(time)))
+ const delta=signed(journey.extra)
+ const load=runs.map(r=>r.history.filter(p=>p.car===0&&p.boarded>=OFF&&p.boarded<ON).length)
+ const change=load[1]+' → '+load[0]
+ const effect=T('정상 → 중단 · 이 승객 대기 '+delta,'Normal → outage · rider wait '+delta,'通常 → 停止・この乗客の待ち時間 '+delta)
+ get('riderImpact').replaceChildren(el('span',{},T('08:01–08:03 A호기 탑승 ','08:01–08:03 · A boardings ','08:01–08:03 A号機乗車 ')+change),el('b',{},effect))
+ const source=el('span',{},T('모의 운행 · 1층 도착을 호출로 가정','Simulation · lobby arrival counts as a call','模擬運行・1階到着を呼出と仮定'))
+ get('flowRead').replaceChildren(progress,source)
  flowKeys.forEach((b,i)=>{
   b.disabled=false
   b.removeAttribute('aria-label')
@@ -164,7 +187,13 @@ function displayFlow(t){
   const {arrival,boards}=rider,board=boards[state.policy],band=get('flowBand')
   band.setAttribute('x',600*arrival/slider.max)
   band.setAttribute('width',600*(board-arrival)/slider.max)
-  const status=t<arrival?T('도착 전','Not here yet','到着前'):t>=board?T('탑승 완료','Boarded','乗車済み'):T('대기 ','Wait ','待ち ')+span(t-arrival)
+  travelBand.setAttribute('x',600*board/slider.max)
+  travelBand.setAttribute('width',600*(journey.delivered-board)/slider.max)
+  const done=t>=journey.delivered,aboard=t>=board&&!done
+  const car='ABC'[journey.car]
+  const status=t<arrival?T('호출 전','Before call','呼出前'):done?T('하차 완료','Exited','降車済み'):aboard?
+   T(car+'호기 탑승 중', 'In car '+car,car+'号機乗車中'):T('대기 ','Wait ','待ち ')+span(t-arrival)
+  ;[...events.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(t<arrival?-1:done?2:aboard?1:0))))
   progress.textContent=T(rider.floor+'층행','To '+floor(rider.floor),floor(rider.floor)+'行き')+' · '+status
   return
  }
@@ -230,7 +259,7 @@ function draw(t){
 function move(t){
  const r=run()
  scrub.querySelector('line').setAttribute('x1',600*t/slider.max);scrub.querySelector('line').setAttribute('x2',600*t/slider.max)
- ride(r,t,!!state.policy,paused(t),following?rider.floor:0)
+ ride(r,t,!!state.policy,paused(t),following?rider.floor:0,following?journey:null)
 }
 const ride=rideView(true)
 

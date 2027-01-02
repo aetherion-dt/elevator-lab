@@ -69,11 +69,11 @@ function dispatch({n,seed,zoned,skew=false,limit=3600,pauseA=false,robot=null,fr
    const zone=zoneOf(building,k),low=zone==='any'?live.q[0].f<=mid:zone==='low',ranks=[[],[],[]]
    for(const p of live.q)ranks[t-p.t>=75?0:(p.f<=mid)===low?1:2].push(p)
    c.load=ranks.flat().slice(0,capacity)
-   for(const p of c.load)p.boarded=t
+   for(const p of c.load){p.boarded=t;p.car=k}
    live.q=live.q.filter(p=>p.boarded===undefined)
   }else{
    c.load=live.q.splice(0,capacity)
-   for(const p of c.load)p.boarded=t
+   for(const p of c.load){p.boarded=t;p.car=k}
   }
   live.boarded+=c.load.length
   c.stops=[...new Set(c.load.map(p=>p.f).sort((a,b)=>a-b)),1]
@@ -350,4 +350,13 @@ simulate.longestRider=function(histories,selected){
  const matches=histories.map(rows=>rows.find(p=>p.id===rider.id&&p.t===rider.t&&p.f===rider.f))
  if(matches.some(p=>p?.boarded==null))return null
  return {id:rider.id,floor:rider.f,arrival:rider.t,boards:matches.map(p=>p.boarded)}
+}
+
+// Lobby arrival stands in for a call. The two runs share passenger IDs.
+simulate.riderJourney=function(runs,id,mode){
+ const pair=runs.map(run=>run.history.find(p=>p.id===id))
+ if(pair.some(p=>!p||p.boarded==null||p.delivered==null||p.car==null))return null
+ if(pair[0].f!==pair[1].f||pair[0].t!==pair[1].t)return null
+ const waits=pair.map(p=>p.boarded-p.t)
+ return {...pair[mode],waits,extra:waits[0]-waits[1]}
 }

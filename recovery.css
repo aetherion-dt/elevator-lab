@@ -147,3 +147,21 @@
  #lift #lab #flowKeys b{width:100%;text-align:center}
  #lift #lab #flow.tracking #flowRead{font-size:12px}
 }
+
+#lift #lab #rideEvents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+#lift #lab #rideEvents button{display:grid;align-content:center;border:1px solid var(--line);border-radius:8px;min-height:48px;font:inherit;font-size:13px;background:var(--card);color:var(--ink);cursor:pointer}
+#lift #lab #rideEvents [aria-pressed=true]{background:var(--soft);box-shadow:inset 0 -3px var(--fifo)}
+#lift #lab #rideEvents button:focus-visible{outline:2px solid var(--ring)}
+#lift #lab #riderImpact{font-size:13px;text-align:center;margin-top:4px;color:var(--ink)}
+#lift #lab #flow.tracking #flowRead{display:flex;flex-direction:column;justify-content:center;gap:2px}
+#lift #lab #flow.tracking #flowRead span{width:auto;text-align:center;color:var(--sub)}
+#lift #lab #replay:has(.tracking){scroll-margin-top:90px}
+#lift #lab #replay:has(.tracking) .spatialStage{max-height:clamp(193px,calc(100svh - 651px),405px)}
+
+#lift #lab #riderImpact{display:flex;justify-content:center;flex-wrap:wrap;gap:0 12px;line-height:1.3}
+#lift #lab #flow.tracking{margin:5px 0}
+#lift #lab #flow.tracking #flowRead{margin-top:2px}
+@media(max-width:520px){
+ #lift #lab #riderImpact{font-size:12px}
+ #lift #lab #rideEvents button{font-size:12px;padding:2px}
+}

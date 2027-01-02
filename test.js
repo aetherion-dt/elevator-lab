@@ -239,3 +239,26 @@ assert.equal(simulate.longestRider([[],[]],0),null)
 assert.equal(simulate.longestRider([[riderFixture],[{...riderFixture,id:2}]],0),null)
 assert.equal(simulate.longestRider([[{...riderFixture,boarded:null}],[riderFixture]],0),null)
 assert.deepEqual(simulate.longestRider([[riderFixture],[riderFixture]],0).boards,[10,10])
+
+// Trace boarding assignment through the last in-car frame and the exit.
+for(const zone of [false,true]){
+ const runs=[true,false].map(outage=>simulate.recoveryRun(180,zone,outage))
+ for(const [mode,run] of runs.entries()){
+  const journey=simulate.riderJourney(runs,71,mode)
+  assert.equal(journey.extra,zone?40:19)
+  assert.equal(journey.car,!zone&&mode===1?0:2)
+  assert.equal(journey.delivered,journey.boarded+7)
+  assert.equal(run[journey.boarded].cabins[journey.car].position,1)
+  assert.equal(run[journey.delivered].cabins[journey.car].position,journey.f)
+  assert.ok(run[journey.delivered].cabins[journey.car].off>0)
+  assert.equal(run.history.filter(p=>p.car===0&&p.boarded>=60&&p.boarded<180).length,mode?10:0)
+  for(const frame of run){
+   const loads=frame.cabins.map(()=>0)
+   for(const rider of run.history)if(rider.boarded<=frame.t&&frame.t<rider.delivered)loads[rider.car]++
+   assert.deepEqual(loads,frame.cabins.map(c=>c.count))
+  }
+ }
+ assert.equal(simulate.riderJourney(runs,-1,0),null)
+}
+const unfinished={history:[{id:1,t:0,f:2,car:0,boarded:2}]}
+assert.equal(simulate.riderJourney([unfinished,unfinished],1,0),null)

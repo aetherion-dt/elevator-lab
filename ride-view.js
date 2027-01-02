@@ -56,8 +56,8 @@ function rideView(recovery){
  const gate=phase=>['탑승','하차','상차','하역'].includes(phase)
  const char=i=>String.fromCharCode(65+i)
  const service=c=>c.job==='로봇'?T('로봇','Robot','ロボット'):T('화물','Cargo','貨物')
- function paint(run,t,zoned,restricted,destination=0){
-  last=[run,t,zoned,restricted,destination]
+ function paint(run,t,zoned,restricted,destination=0,rider=null){
+  last=[run,t,zoned,restricted,destination,rider]
   const k=Math.min(run.length-1,Math.floor(t)),s=run[k],next=run[k+1]||s,prev=run[k-1]||s
   const u=reduced.matches||k===run.length-1?0:t-k
   const top=s.exits.length-1,N=s.cabins.length
@@ -168,7 +168,7 @@ function rideView(recovery){
     else label('cab'+i,[x,-.58,16.65],char(i),'',paint)
     if(!c.job){
      const radius=Math.min(.14,w/13,.145*step)
-     for(let j=0;j<Math.min(c.count,10);j++){
+     for(let j=0;j<Math.min(c.count-(rider&&rider.car===i&&k>=rider.boarded&&k<rider.delivered?1:0),10);j++){
       const px=x+(j%5-2)*radius*2.28,y=-1.83,z0=z+.16*step+Math.floor(j/5)*.31*step
       cylinder(px,y,z0,radius,.17*step,0x78f3d8,6)
       cylinder(px,y,z0+.17*step,radius*.74,.085*step,0xffd4a0,6)
@@ -193,8 +193,22 @@ function rideView(recovery){
      }
     }
    }
+   // One highlighted passenger replaces a figure in the queue or cabin.
+   if(rider&&k>=rider.t){
+    const inLobby=k<rider.boarded,exited=k>=rider.delivered
+    const x=-half+(rider.car+.5)*pitch
+    const px=inLobby?0:exited?half+side*.48:x
+    const py=inLobby?-4.16:exited?-1.91:-2.05
+    const z=inLobby ? .07:((exited?rider.f:cars[rider.car].f)-1)*step+.1
+    cylinder(px,py,z,.46,.06,night,16)
+    cylinder(px,py,z+.06,.38,.055,0xffbc15,16)
+    cylinder(px,py,z+.12,.2,.43,0xc52264,12)
+    cylinder(px,py,z+.55,.16,.22,0xffd29b,12)
+    const tag=inLobby?T('대기','Waiting','待機'):exited?T('하차','Exited','降車'):char(rider.car)
+    label('rider',[px,py,z+2.3],'● '+tag,'',0xc52264)
+   }
    // A bounded sample keeps the queue legible for runs with thousands of arrivals.
-   for(let j=0;j<Math.min(s.q,160);j++){
+   for(let j=0;j<Math.min(s.q-(rider&&k>=rider.t&&k<rider.boarded?1:0),160);j++){
     const col=j%32,row=Math.floor(j/32)
     const base=(col%2?1:-1)*(Math.floor(col/2)+.5)*.59+(row%2)*.11
     const clear=waiting||bot&&bot.start!==null&&k>=bot.start&&k<bot.start+2
